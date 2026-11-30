@@ -553,7 +553,7 @@ optional — several of these topics are unwritable until somebody checks Google
 - [x] Why Two Agencies Quote Wildly Different Prices for the Same Job — target: "why marketing
       quotes differ", "how much should marketing cost small business UK" (explain what is
       actually being bought in each case. Name no competitor and give no price range as a norm.)
-- [ ] The Quiet Months: What to Cut and What to Keep — target: "marketing in quiet months small
+- [x] The Quiet Months: What to Cut and What to Keep — target: "marketing in quiet months small
       business", "should I pause ads when business is quiet" (seasonal planning. Honest about the
       cost of switching things off and on, including the learning-phase point already covered in
       the budget post — link to it rather than repeating it.)

@@ -16,6 +16,74 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "the-quiet-months-what-to-cut-and-what-to-keep",
+    title: "The Quiet Months: What to Cut and What to Keep",
+    description:
+      "Trade slows down, so the marketing gets switched off. Here is what that actually costs you in January, and what is genuinely worth cutting instead.",
+    publishedAt: "2026-11-30",
+    keywords: [
+      "marketing in quiet months small business",
+      "should I pause ads when business is quiet",
+      "winter marketing small business UK",
+      "cutting marketing costs seasonal",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Every year, around now, a lot of small businesses have the same thought: it is going quiet, so let us turn the marketing off until it picks up.",
+          "It is a reasonable instinct. Money going out, less coming in, and marketing is one of the few costs you can stop with a button. Rent and vans and wages are not.",
+          "The problem is that switching it off is not free, and the bill does not arrive until the month you most need the work.",
+        ],
+      },
+      {
+        heading: "What a pause actually costs",
+        paragraphs: [
+          "Three things happen when you stop, and none of them is obvious at the time.",
+          "Your ads lose what they learned. A campaign that has been running a while has built up a picture of who actually enquires. Stop it for six weeks and you are largely starting that again — we have written about the learning phase before, and the short version is that the restart is the expensive part, not the running.",
+          "Your enquiry pipeline empties before your diary does. There is a gap between somebody finding you and somebody booking. If you stop in December, the hole does not appear in December. It appears in late January, when you want the phone going.",
+          "And your competitors get cheaper access to the same people. Advertising is an auction. When several local firms pull out at once, whoever is left is bidding against fewer people for the same attention.",
+        ],
+      },
+      {
+        heading: "What is genuinely worth cutting",
+        paragraphs: [
+          "This is not an argument for spending the same all winter. Some things really are worth stopping, and they are rarely the things people stop first.",
+        ],
+        bullets: [
+          "Anything you cannot trace. If you cannot say what came from a line on the invoice, that is the first candidate, in any month.",
+          "Campaigns aimed at work you cannot do right now. If your fitters are off for two weeks, advertising installations is buying enquiries you will annoy.",
+          "Broad brand awareness, before anything that catches people already looking. Someone searching for your trade today is worth more than someone who might think of you in spring.",
+          "Directory and listing subscriptions you have never checked. Renewal season is a good time to work out whether any work has ever come from them.",
+        ],
+      },
+      {
+        heading: "What is worth keeping, even on a small budget",
+        paragraphs: [
+          "If the budget has to come down, bring it down rather than off. A smaller campaign that keeps running holds what it has learned; a stopped one does not.",
+          "Keep whatever catches people who are already looking. Search advertising and your Google listing are the two cheapest things to leave on, because they only cost you when somebody is actively looking for what you sell.",
+          "Keep the listing itself alive. Photographs of recent work, correct opening hours over Christmas, and answering the questions people leave. It costs nothing and it is the first thing a lot of people see.",
+          "And keep answering quickly. Enquiries are scarcer in a quiet month, which makes each one worth more, not less. A missed call in January costs you more than a missed call in June.",
+        ],
+      },
+      {
+        heading: "What the quiet weeks are actually good for",
+        paragraphs: [
+          "The work you never have time for in summer is sitting there, and most of it is free.",
+          "Photograph the jobs you finished this year properly. Write the service page you have been meaning to write. Ask the customers who were pleased with you to leave a review, while they still remember. Go through the enquiries you lost and work out where they went.",
+          "Fix the things that leak. The form that does not work on a phone. The voicemail that still says last year's opening hours. The page that takes nine seconds to load. None of it is exciting and all of it is cheaper than buying more traffic to push through a broken funnel.",
+        ],
+      },
+      {
+        heading: "The honest version",
+        paragraphs: [
+          "Nobody can tell you that keeping your marketing on through a quiet month will pay for itself by February. It depends on the trade, the town, and how far ahead people book you.",
+          "What can be said plainly is that stopping and starting is the most expensive way to run it. If the money genuinely is not there, reduce it, keep the cheapest things that catch active demand, and spend the quiet weeks on the jobs that cost time instead of money.",
+          "The businesses that come out of a slow winter well are usually not the ones that spent the most through it. They are the ones that did not have to rebuild from nothing in February.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "what-happens-in-the-first-thirty-days-of-a-new-ad-account",
     title: "What Happens in the First Thirty Days of a New Ad Account",
     description:
