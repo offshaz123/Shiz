@@ -335,9 +335,13 @@ keywords, dealership social strategy).
 ## Backlog — local search (added 2026-10-08 research round)
 - [x] Choosing the Right Primary Category on Google Business Profile — target: "Google Business
       Profile primary category", "which category should I choose Google"
-- [ ] Duplicate Google Listings, and How to Get Rid of Them — target: "duplicate Google Business
+- [x] Duplicate Google Listings, and How to Get Rid of Them — target: "duplicate Google Business
       Profile", "merge Google listings UK"
-      BLOCKED 2026-10-24: Google's own "resolve duplicates" page would not load (404 on the
+      UNBLOCKED 2026-12-01: the official page reads now and the post was written from it,
+      covering only what Google states (remove-a-duplicate-you-made, report-on-Maps to merge,
+      reviews combine but replies may be lost). The 3-vs-7-day claim window and the
+      storefront/service-area question are STILL unverified and were deliberately left out.
+      Earlier note, kept for context — BLOCKED 2026-10-24: Google's own "resolve duplicates" page would not load (404 on the
       obvious URL, absent from search). Third-party guides contradict each other on the actual
       procedure — 3 days vs 7 days to claim an unresponsive owner's listing, and whether a
       storefront and a service-area profile can merge at all. Don't write the steps until the

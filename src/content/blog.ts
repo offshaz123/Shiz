@@ -16,6 +16,74 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "duplicate-google-listings-and-how-to-get-rid-of-them",
+    title: "Duplicate Google Listings, and How to Get Rid of Them",
+    description:
+      "Two listings for one business splits your reviews and your ranking. Here is how duplicates happen, how to check, and what Google actually says about fixing it.",
+    publishedAt: "2026-12-01",
+    keywords: [
+      "duplicate Google Business Profile",
+      "merge Google listings UK",
+      "two Google listings same business",
+      "remove duplicate Google listing",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Search your own business name and you find yourself twice. Same trade, same town, slightly different address or phone number, and one of them has reviews you have never seen.",
+          "This is more common than people expect, and it quietly costs you. Reviews land on whichever listing the customer happened to find, so neither one builds up properly. Google is deciding which of the two to show for a search, and it may well pick the one you do not control and have never updated.",
+          "The fix is usually straightforward. The part people get wrong is which fix applies to them.",
+        ],
+      },
+      {
+        heading: "Where the second one came from",
+        paragraphs: [
+          "You rarely create it on purpose. The common causes are all mundane.",
+        ],
+        bullets: [
+          "You moved premises and set up a new listing instead of changing the address on the old one.",
+          "Somebody else in the business created one without knowing there was already one.",
+          "A listing was generated from other sources before you ever claimed anything, and has been sitting there since.",
+          "You changed the business name or the trading style and started again rather than editing.",
+          "You set up a second profile deliberately, for a second town or a second service. This is the one worth knowing about: it is not how Google wants local listings used, and it tends to produce exactly the split you are now trying to undo.",
+        ],
+      },
+      {
+        heading: "Checking properly",
+        paragraphs: [
+          "Search your business name in Google Maps rather than ordinary search, and look at the map rather than the first result. A duplicate often sits a street or two away from the real one.",
+          "Then search your phone number on its own, and your old address if you have moved. Both will surface listings that do not carry the exact business name.",
+          "Write down what each one has on it before you touch anything: the reviews, the photographs, the opening hours, and whether you can actually sign in and manage it. Which of those two you can manage decides which route you take.",
+        ],
+      },
+      {
+        heading: "If you created it by mistake and you manage both",
+        paragraphs: [
+          "This is the simple case. Google's position is that a duplicate profile you created by mistake can be removed without affecting your verified listing.",
+          "The thing to be careful about is what goes with it. Google is explicit that when you remove a duplicate profile, all of its content and its linked managers are removed too. So check first whether the one you are about to delete is holding anything you want — reviews in particular, which do not come across by deleting.",
+          "Make absolutely sure which profile you are in before you remove anything. Two listings with near-identical names are very easy to mix up, and this is not a step with an undo button.",
+        ],
+      },
+      {
+        heading: "If the two need merging rather than deleting",
+        paragraphs: [
+          "Where both listings carry something worth keeping, deleting one throws away whatever is on it. Merging is the route, and it works differently.",
+          "Google's own route is to report a suggestion on Google Maps, and every merge request is reviewed rather than applied automatically. For it to go through, the profiles have to represent the same business and should carry the same information — so getting the name, address and phone number matching across both before you ask is worth the ten minutes.",
+          "One consequence worth knowing in advance: Google says that when two profiles are merged the reviews are combined, but replies to reviews may be lost. If you have written thoughtful replies to twenty reviews, save them somewhere first.",
+          "There are a lot of third-party guides describing other routes through support, and they contradict each other on the detail. We are not going to repeat steps we cannot verify — start from Google's own help pages, because the procedure changes and the unofficial versions go stale quietly.",
+        ],
+      },
+      {
+        heading: "After it is sorted",
+        paragraphs: [
+          "Put the surviving listing in order while you are in there. Correct opening hours, including whatever you are doing over Christmas. Recent photographs of real work. The services you actually offer.",
+          "Then make sure the same name, address and phone number appear identically on your website, because inconsistency between them is part of what produces duplicates in the first place.",
+          "And resist the urge to create another one next time something changes. If you move, change the address on the listing you have. The listing that has your reviews on it is worth more than a tidy fresh start.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "the-quiet-months-what-to-cut-and-what-to-keep",
     title: "The Quiet Months: What to Cut and What to Keep",
     description:
