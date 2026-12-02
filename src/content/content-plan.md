@@ -544,7 +544,7 @@ optional — several of these topics are unwritable until somebody checks Google
       business enquiries UK", "best way to receive customer enquiries" (VERIFY current
       WhatsApp-on-Google-Business availability in the UK before claiming any eligibility — one
       source says it is limited to single-location food and drink businesses.)
-- [ ] Writing Service Page Content When You've Never Written Anything Before — target: "how to
+- [x] Writing Service Page Content When You've Never Written Anything Before — target: "how to
       write a service page", "what to put on a service page small business"
 - [x] The Photos That Actually Get a Trade Hired — target: "business photos that win work",
       "before and after photos small business marketing"

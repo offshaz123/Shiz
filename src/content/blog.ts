@@ -16,6 +16,75 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "writing-service-page-content-when-youve-never-written-anything",
+    title: "Writing a Service Page When You've Never Written Anything",
+    description:
+      "You know the job better than any copywriter does. Here is a structure that turns what you already know into a service page, without sounding like everyone else.",
+    publishedAt: "2026-12-02",
+    keywords: [
+      "how to write a service page",
+      "what to put on a service page small business",
+      "service page content trades",
+      "writing website copy small business",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "The blank page is where most website projects stall. Not the design, not the photographs — the moment somebody has to write what goes on the bathroom fitting page, and nothing comes out that does not sound like every other bathroom fitting page.",
+          "The good news is that you are not short of material. You answer these questions on the phone every week. The problem is that nobody has ever asked you to write the answers down, so when you try, you reach for the language you think a website is supposed to use.",
+          "Here is a way through it that does not require you to become a writer.",
+        ],
+      },
+      {
+        heading: "Start by writing down a real conversation",
+        paragraphs: [
+          "Before you write a word of the page, write down the last enquiry you took for that service. Not a summary — what they actually asked.",
+          "What did they want done? What were they worried about? What did they ask the price of? What did they not know that you had to explain? What made them decide?",
+          "That list is your page. Everything on it is something the next person will want to know, and it is already in your own words. Most bad service pages are bad because they answer questions nobody asked while skipping the four that everybody asks.",
+        ],
+      },
+      {
+        heading: "The order that works",
+        paragraphs: [
+          "Somebody landing on a service page is deciding two things, in this order: are you the right people for this job, and what happens if I get in touch. Write to that.",
+        ],
+        bullets: [
+          "What the service is, in the words a customer would use. If people ring you asking about \"damp\", do not call the page \"moisture ingress remediation\".",
+          "Who it is for and where you do it. Named towns, not \"the surrounding areas\".",
+          "What actually happens, step by step. First we come and look, then you get a price in writing, then we book a date. This is the part people quietly want most and almost nobody writes down.",
+          "What it costs, or how the cost is worked out. A range with the reasons, if a single number is impossible.",
+          "Proof. Photographs of your own work and a couple of real reviews beat any amount of description.",
+          "The questions you get asked every time. Write them as questions, answer them in two sentences.",
+          "What to do next, and what happens when they do it. \"Ring us and we will usually come and look within a week\" is better than \"contact us today\".",
+        ],
+      },
+      {
+        heading: "Say the specific thing",
+        paragraphs: [
+          "Almost every page on the internet claims quality work, reliable service and competitive prices. Those words have stopped meaning anything because everybody uses them, including the firms that are none of those things.",
+          "The things that are actually persuasive are the ones your competitors cannot copy without lying. How long you have done it. How many of your jobs are repeats or referrals. What you do that costs you money and saves the customer hassle — taking the rubbish away, working around their kids being home, cleaning up properly at the end of each day.",
+          "A good test for any sentence on the page: could the firm down the road put their name on it unchanged? If yes, it is doing no work. Cut it or make it specific.",
+        ],
+      },
+      {
+        heading: "Write it badly first",
+        paragraphs: [
+          "The fastest way to write a page is to stop trying to write well. Open a voice note and talk through the job as if a customer had rung you. Say it the way you would say it. Then type out what you said and tidy up the obvious repetitions.",
+          "What comes out of that is almost always better than what people produce by staring at a screen, because it sounds like a person who does the work rather than a business describing itself.",
+          "Do not worry about length. A page that answers every real question in four hundred words is better than one that takes a thousand to say nothing. Write what needs saying and stop.",
+        ],
+      },
+      {
+        heading: "One page per thing you sell",
+        paragraphs: [
+          "The common mistake is one page listing everything. It feels efficient and it works badly, because somebody searching for one specific job lands on a page that is mostly about other jobs, and because the page cannot rank clearly for anything.",
+          "If you fit bathrooms and kitchens, that is two pages. If you do emergency callouts as well as planned work, that is a third, and the emergency one should read completely differently — somebody with water coming through the ceiling is not browsing.",
+          "Then do the unglamorous bit: read each page back and ask what a person would still have to ring you to find out. Whatever that is, add it. The page is finished when the phone call it produces starts with \"I'd like to book\" rather than with five questions you have already answered somewhere.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "duplicate-google-listings-and-how-to-get-rid-of-them",
     title: "Duplicate Google Listings, and How to Get Rid of Them",
     description:
