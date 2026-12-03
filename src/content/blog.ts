@@ -16,6 +16,84 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "what-to-do-with-an-enquiry-you-cant-help",
+    title: "What to Do With an Enquiry You Can't Help",
+    description:
+      "Wrong job, wrong area, wrong month. The enquiries you turn down are still worth something, and how you handle them decides whether they come back or tell people you never replied.",
+    publishedAt: "2026-12-03",
+    keywords: [
+      "turning down work professionally",
+      "referring enquiries you cannot take",
+      "how to say no to a customer politely",
+      "what to do with leads outside your area",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Every business gets them. Somebody rings about a job you do not do, or a town you do not cover, or a date you are already booked solid through. There is no money in it, so the enquiry goes to the bottom of the pile and usually nowhere.",
+          "That is the wrong instinct, and not for sentimental reasons. You paid for that enquiry. If it came through an ad, you paid in cash. If it came through your listing or your website, you paid in the months of work that got you found. The person on the other end does not know any of that. All they know is whether you got back to them.",
+          "What you do with a no is a small thing that compounds.",
+        ],
+      },
+      {
+        heading: "Silence is the only genuinely bad option",
+        paragraphs: [
+          "People forgive being turned down. They remember being ignored. The customer who never hears back does not conclude that you were busy or that the job was not a fit — they conclude that you do not answer, and that is the version they repeat when somebody asks them for a recommendation.",
+          "It is also the version that ends up in a review, occasionally, and a one-star review from a job you never did is a particularly annoying thing to carry.",
+          "A reply that takes thirty seconds removes all of that. You are not obliged to help. You are obliged to answer.",
+        ],
+      },
+      {
+        heading: "There are three different nos, and they need different replies",
+        paragraphs: [
+          "Lumping them together is why most turn-downs read badly. Work out which one you are dealing with before you reply.",
+        ],
+        bullets: [
+          "Wrong job. They want something you genuinely do not do. This is the clean one — say so plainly and point them at somebody who does.",
+          "Wrong area. You could do it, but the travel makes it not worth either of your while. Say that it is the distance rather than the job, because that is a different message about you.",
+          "Wrong time. You want this work, you just cannot start when they need you. This is the one people get wrong most often, because it is treated like a no when it is really a not yet.",
+        ],
+      },
+      {
+        heading: "Build the referral list before you need it",
+        paragraphs: [
+          "The useful version of \"I can't help\" is \"I can't, but try these people.\" That requires you to have a list, and almost nobody does until the third time they wish they had one.",
+          "Write down two or three names for each of the things you regularly get asked for and cannot do. The tiler you trust. The electrician who is good with older properties. The firm two towns over who covers the postcodes you do not. Keep it somewhere you can get at it from your phone, because the moment you need it is always the moment you are standing on somebody's drive.",
+          "Only put people on it you would actually be happy to have your name attached to. A referral is a small loan of your reputation. Send somebody to a firm that lets them down and you own part of that.",
+          "The reason to do this is not charity. Trades and small firms refer work to each other constantly, and the people who send work out are the ones who get sent work back. You do not need to keep score for that to be true over a couple of years.",
+        ],
+      },
+      {
+        heading: "What to actually say",
+        paragraphs: [
+          "Short is fine. Two or three lines, sent the same day, will do more for you than a long apologetic message sent a week later.",
+        ],
+        bullets: [
+          "Wrong job: \"Thanks for getting in touch. That one is outside what we do, but Dave at [firm] does this sort of work and I would be comfortable sending my own mother to him. His number is [X].\"",
+          "Wrong area: \"We would take this on but we are the wrong side of [town] for it and you would be paying for the travel. [Firm] is local to you and does the same work.\"",
+          "Wrong time: \"We are booked until [month]. If that works for you I will pencil you in now. If it does not, I completely understand, and do come back to us next time.\"",
+          "Nobody to refer them to: \"Not something we do, I am afraid, and I do not know anybody local I would confidently recommend. Worth asking on the [town] community page — people usually have strong opinions.\"",
+        ],
+      },
+      {
+        heading: "Keep a note of the not-yets",
+        paragraphs: [
+          "The wrong-time enquiries are the ones worth recording properly. Somebody who wanted work doing in February and could not have it is a warm lead in March, and you already know what they want.",
+          "Put them wherever you keep your enquiries, with the month they were after and one line about the job, and set yourself something that will actually make you look at it again. A note in a system you check beats a note in a notebook you do not.",
+          "That is the quiet argument for having anywhere at all to put an enquiry that is not your inbox. The ones you can act on today look after themselves. It is the ones with a date on them that disappear.",
+        ],
+      },
+      {
+        heading: "The point of all this",
+        paragraphs: [
+          "None of it generates work this week. That is why it gets skipped.",
+          "What it generates is a reputation as somebody who answers, which is a lower bar than most people assume and still clears half the market. The person you turned down politely in March is the person who gives your number to their neighbour in September, and the firm you sent a job to is the one who sends you two back when they are flat out.",
+          "It costs thirty seconds and a list of names you could write this afternoon.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "writing-service-page-content-when-youve-never-written-anything",
     title: "Writing a Service Page When You've Never Written Anything",
     description:

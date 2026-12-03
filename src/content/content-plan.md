@@ -108,6 +108,7 @@ keywords, dealership social strategy).
 - How to Tell If Your Website Is Actually Slow (website & technical)
 - What You're Actually Buying From a Shared Lead Platform (practical how-to)
 - Call Tracking for Google Ads: Knowing Which Ad Made the Phone Ring (Google Ads)
+- What to Do With an Enquiry You Can't Help (lead handling)
 
 ## Backlog — industry-specific guides
 - [x] Meta & Instagram Ads for Home & Trade Services (plumbers, electricians, builders) —
@@ -548,7 +549,7 @@ optional — several of these topics are unwritable until somebody checks Google
       write a service page", "what to put on a service page small business"
 - [x] The Photos That Actually Get a Trade Hired — target: "business photos that win work",
       "before and after photos small business marketing"
-- [ ] What to Do With an Enquiry You Can't Help — target: "turning down work professionally",
+- [x] What to Do With an Enquiry You Can't Help — target: "turning down work professionally",
       "referring enquiries you cannot take" (angle: the referral you make today is the one you
       get back in March. No claims about reciprocity rates.)
 - [x] What Happens in the First Thirty Days of a New Ad Account — target: "new Facebook ad
