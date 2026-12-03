@@ -1,5 +1,5 @@
-import nodemailer from "nodemailer";
 import { siteConfig } from "./site-config";
+import { sendMail } from "./mailer";
 import { pounds, type Invoice, type InvoiceSender } from "./invoices";
 
 /**
@@ -18,7 +18,8 @@ import { pounds, type Invoice, type InvoiceSender } from "./invoices";
  * paid. Their name on the From line is what the customer reads.
  */
 
-const { SMTP_HOST, SMTP_PORT = "465", SMTP_USER, SMTP_PASS, MAIL_FROM } = process.env;
+// The port is the mailer's business now, not this file's.
+const { SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM } = process.env;
 
 function escape(text: string): string {
   return text
@@ -234,27 +235,29 @@ export async function sendInvoice(
   if (!invoice.customerEmail) return { ok: false, reason: "no_customer_email" };
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return { ok: false, reason: "no_mail_set_up" };
 
-  try {
-    const transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(SMTP_PORT),
-      secure: Number(SMTP_PORT) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    });
+  // An invoice is the one email in this system that is about money
+  // somebody owes, so it draws on the allowance held back for exactly
+  // this and is never stopped by the cold sequence having run long.
+  const posted = await sendMail("reply", {
+    from: `"${sender.name}" <${MAIL_FROM || SMTP_USER}>`,
+    to: invoice.customerEmail,
+    replyTo: sender.email || siteConfig.email,
+    subject: `${invoice.kind === "quote" ? "Quote" : "Invoice"} ${String(
+      invoice.number,
+    ).padStart(4, "0")} from ${sender.name}`,
+    text: plainText(invoice, sender),
+    html: invoiceEmailHtml(invoice, sender),
+  });
 
-    await transporter.sendMail({
-      from: `"${sender.name}" <${MAIL_FROM || SMTP_USER}>`,
-      to: invoice.customerEmail,
-      replyTo: sender.email || siteConfig.email,
-      subject: `${invoice.kind === "quote" ? "Quote" : "Invoice"} ${String(
-        invoice.number,
-      ).padStart(4, "0")} from ${sender.name}`,
-      text: plainText(invoice, sender),
-      html: invoiceEmailHtml(invoice, sender),
-    });
-    return { ok: true };
-  } catch (err) {
-    console.error(`Invoice ${invoice.id}:`, err);
-    return { ok: false, reason: "send_failed" };
-  }
+  if (posted.ok) return { ok: true };
+  console.error(`Invoice ${invoice.id}:`, posted.reason, posted.error ?? "");
+  // Said apart from a generic failure: "the mailbox is out of sends for
+  // today" is a thing to act on, and reading it as a bad address would
+  // have somebody chasing a customer's spam folder for nothing.
+  return {
+    ok: false,
+    reason: posted.reason === "over_budget" || posted.reason === "paused"
+      ? "mailbox_limit_reached"
+      : "send_failed",
+  };
 }

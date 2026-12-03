@@ -1,7 +1,7 @@
-import nodemailer from "nodemailer";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { withDb } from "./db";
 import { siteConfig } from "./site-config";
+import { sendMail, smtpConfigured } from "./mailer";
 
 /**
  * Asking a client's customer for a review, the day after the job.
@@ -41,17 +41,6 @@ interface DueRow extends RowDataPacket {
   review_link: string;
 }
 
-function transport() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) return null;
-  return nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-}
-
 export async function sendReviewRequests(): Promise<ReviewRun> {
   const run: ReviewRun = { sent: 0, failed: 0, considered: 0 };
 
@@ -78,8 +67,7 @@ export async function sendReviewRequests(): Promise<ReviewRun> {
   if (!due || due.length === 0) return run;
   run.considered = due.length;
 
-  const mail = transport();
-  if (!mail) return run;
+  if (!smtpConfigured()) return run;
 
   for (const row of due) {
     // Written as the business, in the plainest possible words. A review
@@ -103,16 +91,19 @@ export async function sendReviewRequests(): Promise<ReviewRun> {
       row.client_name,
     ].join("\n");
 
-    try {
-      await mail.sendMail({
-        from: `"${row.client_name}" <${process.env.MAIL_FROM || process.env.SMTP_USER || siteConfig.email}>`,
-        to: row.email,
-        // A reply belongs to the business that did the work, not to us.
-        replyTo: row.client_email || siteConfig.email,
-        subject: `Quick favour, ${first}?`,
-        text: body,
-      });
+    // Client work rather than cold mail, so it keeps sending after the
+    // outreach has stopped for the day — but it still stops short of the
+    // allowance kept back for invoices and enquiry replies.
+    const posted = await sendMail("client", {
+      from: `"${row.client_name}" <${process.env.MAIL_FROM || process.env.SMTP_USER || siteConfig.email}>`,
+      to: row.email,
+      // A reply belongs to the business that did the work, not to us.
+      replyTo: row.client_email || siteConfig.email,
+      subject: `Quick favour, ${first}?`,
+      text: body,
+    });
 
+    if (posted.ok) {
       // Only after it has gone, so a failure is retried rather than lost.
       await withDb(async (db) => {
         await db.execute<ResultSetHeader>(
@@ -121,10 +112,15 @@ export async function sendReviewRequests(): Promise<ReviewRun> {
         );
       });
       run.sent += 1;
-    } catch (err) {
-      console.error(`Review request for booking ${row.booking_id}:`, err);
-      run.failed += 1;
+      continue;
     }
+
+    // Nothing is stamped, so this customer is asked again tomorrow. The
+    // rest of the batch would hit the same wall, so stop here.
+    if (posted.reason === "over_budget" || posted.reason === "paused") break;
+
+    console.error(`Review request for booking ${row.booking_id}:`, posted.error);
+    run.failed += 1;
   }
 
   return run;

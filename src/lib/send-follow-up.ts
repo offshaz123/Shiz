@@ -1,9 +1,9 @@
-import nodemailer from "nodemailer";
 import type { RowDataPacket } from "mysql2";
 import { withDb } from "./db";
 import { mintToken } from "./lead-tokens";
 import { buildFollowUp, type EmailLead, type StoredAudit } from "./follow-up-emails";
 import { siteConfig } from "./site-config";
+import { sendMail, smtpConfigured } from "./mailer";
 
 /**
  * Sends one follow-up email to one lead.
@@ -24,7 +24,19 @@ import { siteConfig } from "./site-config";
 
 export type SendResult =
   | { ok: true }
-  | { ok: false; reason: "no_database" | "no_lead" | "already_sent" | "no_smtp" | "send_failed" };
+  | {
+      ok: false;
+      reason:
+        | "no_database"
+        | "no_lead"
+        | "already_sent"
+        | "no_smtp"
+        /** The mailbox's allowance for the day is spent. Nothing was sent
+         *  and nothing is wrong with the address: this step is still owed
+         *  and will be offered again tomorrow. */
+        | "over_budget"
+        | "send_failed";
+    };
 
 interface LeadRow extends RowDataPacket {
   id: number;
@@ -36,8 +48,7 @@ interface LeadRow extends RowDataPacket {
 }
 
 export async function sendFollowUp(leadId: number, step: number): Promise<SendResult> {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) return { ok: false, reason: "no_smtp" };
+  if (!smtpConfigured()) return { ok: false, reason: "no_smtp" };
 
   const lead = await withDb(async (db) => {
     const [rows] = await db.query<LeadRow[]>(
@@ -88,15 +99,7 @@ export async function sendFollowUp(leadId: number, step: number): Promise<SendRe
   });
   if (!claimed) return { ok: false, reason: "already_sent" };
 
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-
-  try {
-    await transporter.sendMail({
+  const posted = await sendMail("outreach", {
       // Follow-ups go out from their own address rather than the inbox
       // clients write to. Two reasons: a sequence that gets marked as spam
       // then damages the reputation of the sending address, and that must
@@ -108,7 +111,7 @@ export async function sendFollowUp(leadId: number, step: number): Promise<SendRe
       //
       // Deliberately a human address, never noreply@: these emails are
       // written to be replied to, and that is the only thing they are for.
-      from: `"Walid at Shaz Marketing Group" <${process.env.MAIL_FROM || SMTP_USER}>`,
+      from: `"Walid at Shaz Marketing Group" <${process.env.MAIL_FROM || process.env.SMTP_USER}>`,
       to: lead.email,
       replyTo: siteConfig.email,
       subject: email.subject,
@@ -118,8 +121,9 @@ export async function sendFollowUp(leadId: number, step: number): Promise<SendRe
         "List-Unsubscribe": `<${unsubscribeUrl}>`,
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
       },
-    });
+  });
 
+  if (posted.ok) {
     await withDb(async (db) => {
       await db.execute("UPDATE lead_emails SET status = 'sent' WHERE lead_id = ? AND step = ?", [
         lead.id,
@@ -127,14 +131,27 @@ export async function sendFollowUp(leadId: number, step: number): Promise<SendRe
       ]);
     });
     return { ok: true };
-  } catch (err) {
-    console.error(`Follow-up step ${step} failed for lead ${lead.id}:`, err);
-    await withDb(async (db) => {
-      await db.execute(
-        "UPDATE lead_emails SET status = 'failed', error = ? WHERE lead_id = ? AND step = ?",
-        [String(err).slice(0, 500), lead.id, step],
-      );
-    });
-    return { ok: false, reason: "send_failed" };
   }
+
+  // Out of allowance is not a failed step. The claim above is withdrawn
+  // so the scheduler offers this one again tomorrow, rather than leaving
+  // a lead stuck at a step that was never sent and can never be retried.
+  if (posted.reason === "over_budget" || posted.reason === "paused") {
+    await withDb(async (db) => {
+      await db.execute("DELETE FROM lead_emails WHERE lead_id = ? AND step = ? AND status = 'sending'", [
+        lead.id,
+        step,
+      ]);
+    });
+    return { ok: false, reason: "over_budget" };
+  }
+
+  console.error(`Follow-up step ${step} failed for lead ${lead.id}:`, posted.error);
+  await withDb(async (db) => {
+    await db.execute(
+      "UPDATE lead_emails SET status = 'failed', error = ? WHERE lead_id = ? AND step = ?",
+      [String(posted.error ?? posted.reason).slice(0, 500), lead.id, step],
+    );
+  });
+  return { ok: false, reason: "send_failed" };
 }

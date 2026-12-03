@@ -64,21 +64,21 @@ test("the first batch opens at ten, the second at two", () => {
   assert.deepEqual([...SLOTS], [10, 14]);
 });
 
-test("a batch is twenty, and two batches are forty", () => {
+test("one batch is a batch, and two batches are two", () => {
   assert.equal(allowanceNow("uk", 0, winter("10:30")), PER_SLOT);
   assert.equal(allowanceNow("uk", 0, winter("15:00")), PER_SLOT * 2);
 });
 
 test("what has already gone out comes off the allowance", () => {
-  assert.equal(allowanceNow("uk", 20, winter("10:30")), 0);
-  assert.equal(allowanceNow("uk", 20, winter("15:00")), 20);
-  assert.equal(allowanceNow("uk", 8, winter("10:30")), 12);
+  assert.equal(allowanceNow("uk", PER_SLOT, winter("10:30")), 0);
+  assert.equal(allowanceNow("uk", PER_SLOT, winter("15:00")), PER_SLOT);
+  assert.equal(allowanceNow("uk", 2, winter("10:30")), PER_SLOT - 2);
 });
 
 test("sending more than the allowance by hand does not borrow from tomorrow", () => {
-  assert.equal(allowanceNow("uk", 60, winter("15:00")), 0);
+  assert.equal(allowanceNow("uk", PER_SLOT * 3, winter("15:00")), 0);
   // A nonsense count is still not a licence to send.
-  assert.equal(allowanceNow("uk", -5, winter("15:00")), 40);
+  assert.equal(allowanceNow("uk", -5, winter("15:00")), PER_SLOT * 2);
 });
 
 /**
@@ -89,7 +89,7 @@ test("sending more than the allowance by hand does not borrow from tomorrow", ()
  * afternoon would send twenty and silently drop the morning's twenty.
  */
 test("a single run in the afternoon sends both batches", () => {
-  assert.equal(allowanceNow("uk", 0, winter("15:00")), 40);
+  assert.equal(allowanceNow("uk", 0, winter("15:00")), PER_SLOT * 2);
 });
 
 test("the day closes, and a late run sends nothing", () => {
@@ -113,13 +113,13 @@ test("the next batch is named while there is one left today", () => {
 test("the wording says their time first, because ours is not the point", () => {
   const words = sendingWords("us", 0, winter("16:00"));
   assert.match(words, /^10:00 there/);
-  assert.match(words, /20 still to go/);
+  assert.match(words, new RegExp(`${PER_SLOT} still to go`));
 });
 
 test("the wording says when the next one is, not just that nothing is due", () => {
   assert.match(sendingWords("uk", 0, winter("08:00")), /next batch at 10am/);
-  assert.match(sendingWords("uk", 20, winter("10:30")), /next batch at 2pm/);
-  assert.match(sendingWords("uk", 40, winter("15:00")), /have gone/);
+  assert.match(sendingWords("uk", PER_SLOT, winter("10:30")), /next batch at 2pm/);
+  assert.match(sendingWords("uk", PER_SLOT * 2, winter("15:00")), /have gone/);
 });
 
 /**

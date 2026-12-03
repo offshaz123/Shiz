@@ -1,7 +1,7 @@
-import nodemailer from "nodemailer";
 import type { RowDataPacket } from "mysql2";
 import { withDb } from "./db";
 import { siteConfig } from "./site-config";
+import { sendMail, smtpConfigured } from "./mailer";
 
 /**
  * The reply a new enquiry gets within seconds of arriving.
@@ -40,8 +40,7 @@ interface ClientRow extends RowDataPacket {
 export async function sendAutoReply(clientId: number, leadId: number, to: string): Promise<void> {
   if (!to || !to.includes("@")) return;
 
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) return;
+  if (!smtpConfigured()) return;
 
   const client = await withDb(async (db) => {
     const [rows] = await db.query<ClientRow[]>(
@@ -60,34 +59,31 @@ export async function sendAutoReply(clientId: number, leadId: number, to: string
     client.name,
   ].join("\n");
 
-  try {
-    const transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(SMTP_PORT),
-      secure: Number(SMTP_PORT) === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    });
+  // Somebody has just filled in a form and is sitting there waiting for
+  // this, so it takes the allowance that cold mail is never allowed to
+  // touch. An instant reply that arrives tomorrow is not an instant reply.
+  const posted = await sendMail("reply", {
+    // Their name, our address: sending as their domain would fail SPF and
+    // land in spam, which is worse for them than an unfamiliar address.
+    from: `"${client.name}" <${process.env.MAIL_FROM || process.env.SMTP_USER}>`,
+    to,
+    // A reply belongs to the business, not to us.
+    replyTo: client.contact_email || siteConfig.email,
+    subject: `Thanks for getting in touch`,
+    text: body,
+  });
 
-    await transporter.sendMail({
-      // Their name, our address: sending as their domain would fail SPF and
-      // land in spam, which is worse for them than an unfamiliar address.
-      from: `"${client.name}" <${process.env.MAIL_FROM || SMTP_USER}>`,
-      to,
-      // A reply belongs to the business, not to us.
-      replyTo: client.contact_email || siteConfig.email,
-      subject: `Thanks for getting in touch`,
-      text: body,
-    });
-
+  if (posted.ok) {
     await withDb(async (db) => {
       await db.execute(
         "UPDATE client_leads SET auto_replied_at = NOW() WHERE id = ? AND client_id = ?",
         [leadId, clientId],
       );
     });
-  } catch (err) {
-    // Said out loud but never raised. The enquiry is already saved, and
-    // that is the thing worth protecting.
-    console.error(`Auto-reply for lead ${leadId}:`, err);
+    return;
   }
+
+  // Said out loud but never raised. The enquiry is already saved, and
+  // that is the thing worth protecting.
+  console.error(`Auto-reply for lead ${leadId}:`, posted.reason, posted.error ?? "");
 }

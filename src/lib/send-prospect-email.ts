@@ -1,5 +1,5 @@
-import nodemailer from "nodemailer";
 import MailComposer from "nodemailer/lib/mail-composer";
+import { sendMail, smtpConfigured } from "./mailer";
 import { getProspect, recordProspectEmail } from "./prospects";
 import { siteConfig } from "./site-config";
 import { fileInSent } from "./mail-store";
@@ -46,6 +46,10 @@ export type SendProspectResult =
       ok: false;
       reason:
         | "no_smtp"
+        /** Today's allowance for cold mail is spent, or the mail server
+         *  has told us to stop. Nothing was sent and nothing is wrong
+         *  with the message — it should be tried again tomorrow. */
+        | "over_budget"
         | "no_database"
         | "no_prospect"
         | "no_email"
@@ -67,8 +71,7 @@ export async function sendProspectEmail(
    *  rule. */
   sentBy: "auto" | "hand" = "auto",
 ): Promise<SendProspectResult> {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) return { ok: false, reason: "no_smtp" };
+  if (!smtpConfigured()) return { ok: false, reason: "no_smtp" };
 
   const cleanSubject = subject.trim().slice(0, MAX_SUBJECT);
   const cleanBody = body.trim().slice(0, MAX_BODY);
@@ -81,7 +84,7 @@ export async function sendProspectEmail(
   // button in the admin page cannot do it either.
   if (prospect.unsubscribedAt) return { ok: false, reason: "unsubscribed" };
 
-  const fromAddress = process.env.MAIL_FROM || SMTP_USER;
+  const fromAddress = process.env.MAIL_FROM || process.env.SMTP_USER || "";
   const unsubscribeUrl = prospectUnsubscribeUrl(id);
 
   // The raw message is built once and then both sent and filed, so the copy
@@ -115,20 +118,23 @@ export async function sendProspectEmail(
     .compile()
     .build();
 
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
+  // Cold mail, so it is first in line to be stopped when the day's
+  // allowance runs short. See send-budget.ts for why there is an
+  // allowance at all.
+  const posted = await sendMail("outreach", {
+    raw,
+    envelope: { from: fromAddress, to: [prospect.email] },
   });
 
-  try {
-    await transporter.sendMail({
-      raw,
-      envelope: { from: fromAddress, to: [prospect.email] },
-    });
-  } catch (err) {
-    console.error(`Outreach email to prospect ${id} failed:`, err);
+  if (!posted.ok) {
+    // Being over the allowance is not a failed email and must not be
+    // recorded as one. Nothing left the building, the address is fine,
+    // and writing a failure row here would retire a good prospect on the
+    // strength of our own budget. The sequence picks it up tomorrow.
+    if (posted.reason === "over_budget" || posted.reason === "paused") {
+      return { ok: false, reason: "over_budget" };
+    }
+    console.error(`Outreach email to prospect ${id} failed:`, posted.error);
     await recordProspectEmail(id, {
       recipient: prospect.email,
       subject: cleanSubject,
@@ -137,7 +143,7 @@ export async function sendProspectEmail(
       status: "failed",
       sentBy,
       sentFrom: fromAddress,
-      error: String(err),
+      error: String(posted.error ?? posted.reason),
     });
     return { ok: false, reason: "send_failed" };
   }

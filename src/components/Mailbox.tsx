@@ -5,7 +5,7 @@ import Link from "next/link";
 import { REGIONS, REGION_INFO, type Region } from "@/lib/regions";
 import type { SentEmail, MailboxCounts } from "@/lib/mailbox-view";
 import type { QueuedBatch } from "@/lib/sending-queue";
-import { PER_SLOT, slotWords } from "@/lib/sending-hours";
+import { slotWords } from "@/lib/sending-hours";
 
 /**
  * The mailbox, as a page.
@@ -64,6 +64,15 @@ type Payload = {
   inbox: InboxMessage[] | null;
   /** What is still to go out, and when. Null means the forecast failed. */
   queued: QueuedBatch[] | null;
+  /** The mailbox's day: how much of its allowance is gone. */
+  budget: {
+    used: number;
+    cap: number;
+    leftForOutreach: number;
+    reserve: number;
+    perSlot: number;
+    pausedUntil: string | null;
+  } | null;
 };
 
 function when(iso: string): string {
@@ -251,14 +260,6 @@ export function Mailbox({ regions }: { regions: Region[] }) {
           </p>
         )}
 
-        {/* Hostinger's free plan caps outbound at 100 a day across every
-            address on the domain. Worth seeing next to the day's count
-            rather than finding out when sends start failing. */}
-        <p className="mt-1.5 text-[11px] text-muted">
-          The mailbox allows 100 outgoing emails a day in total, shared across both countries and
-          anything you send by hand.
-        </p>
-
         {error && (
           <p className="mt-3 rounded-xl border border-red-500/40 bg-red-500/5 px-4 py-2.5 text-sm text-foreground">
             {error}
@@ -274,8 +275,12 @@ export function Mailbox({ regions }: { regions: Region[] }) {
           batch you can still stop. */}
       <section id="queued" className="scroll-mt-6">
         <h2 className="text-sm font-bold text-foreground">Going out next</h2>
+
+        <MailboxDay budget={data?.budget ?? null} />
+
         <p className="mt-1 text-xs text-muted">
-          Two batches of {PER_SLOT} a day for each country, at {SLOT_WORDS} in that country&rsquo;s
+          Two batches of {data?.budget?.perSlot ?? "a few"} a day for each country, at{" "}
+          {SLOT_WORDS} in that country&rsquo;s
           own time, so nothing lands in the middle of somebody&rsquo;s night. These are the
           businesses next in line. Anyone who replies or unsubscribes before then drops out.
         </p>
@@ -596,6 +601,69 @@ function Tile({
  * than naming an hour, since the hour has already passed and the only
  * honest answer is "the next time the cron runs".
  */
+/**
+ * How much of the mailbox's day is left.
+ *
+ * On this page because this is the page somebody opens when the email
+ * has stopped working, and because the first time the limit was reached
+ * nobody found out from here — they found out from a complaint from the
+ * hosting company, after a hundred and three messages had already been
+ * refused. A number that is visible before it runs out is a number
+ * somebody can act on.
+ */
+function MailboxDay({
+  budget,
+}: {
+  budget: {
+    used: number;
+    cap: number;
+    leftForOutreach: number;
+    reserve: number;
+    perSlot: number;
+    pausedUntil: string | null;
+  } | null;
+}) {
+  if (!budget) return null;
+
+  const share = Math.min(100, Math.round((budget.used / Math.max(1, budget.cap)) * 100));
+  const tight = budget.leftForOutreach === 0;
+
+  return (
+    <div className="mt-3 rounded-xl border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-xs font-semibold text-foreground">
+          {budget.used} of {budget.cap} emails sent today
+        </span>
+        <span className="text-[11px] text-muted">
+          {tight
+            ? "cold email has stopped for today"
+            : `${budget.leftForOutreach} left for cold email`}
+        </span>
+      </div>
+
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
+        <div
+          className={`h-full rounded-full ${tight ? "bg-red-500" : "bg-brand-green"}`}
+          style={{ width: `${share}%` }}
+        />
+      </div>
+
+      {budget.pausedUntil ? (
+        <p className="mt-2 text-[11px] font-medium text-red-500">
+          The mail server has refused us for going over the limit, so nothing new is being
+          tried until tomorrow. Replies to customers are still attempted.
+        </p>
+      ) : (
+        <p className="mt-2 text-[11px] leading-relaxed text-muted">
+          The mailbox plan allows {budget.cap} a day in total, and the last {budget.reserve} of
+          those are held back for invoices and replies to people who have just filled in a form.
+          A busy day of cold email can never stop those going out.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function QueueCard({ batch }: { batch: QueuedBatch }) {
   const info = REGION_INFO[batch.region];
   const when =

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { sendMail } from "@/lib/mailer";
 import type { ResultSetHeader } from "mysql2";
 import { siteConfig } from "@/lib/site-config";
 import { withDb } from "@/lib/db";
@@ -72,12 +72,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false }, { status: 500 });
   }
 
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
 
   const lines = [
     `Name: ${name}`,
@@ -92,16 +86,15 @@ export async function POST(request: Request) {
       : "NOT SAVED to the database — this email is the only record of it.",
   ];
 
-  try {
-    await transporter.sendMail({
-      from: `"Shaz Marketing Group Website" <${SMTP_USER}>`,
-      to: siteConfig.email,
-      replyTo: email,
-      subject: `Website scan: ${website}`,
-      text: lines.join("\n"),
-    });
-  } catch (err) {
-    console.error("Scan lead: failed to send email", err);
+  const posted = await sendMail("reply", {
+    from: `"Shaz Marketing Group Website" <${process.env.SMTP_USER}>`,
+    to: siteConfig.email,
+    replyTo: email,
+    subject: `Website scan: ${website}`,
+    text: lines.join("\n"),
+  });
+  if (!posted.ok) {
+    console.error("Scan lead: failed to send email", posted.reason, posted.error ?? "");
     return NextResponse.json({ success: false }, { status: 500 });
   }
 

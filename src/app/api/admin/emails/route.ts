@@ -5,6 +5,7 @@ import { classify } from "@/lib/inbox-sort";
 import { listSent, mailboxCounts, sentBody, sendersWeKnow } from "@/lib/mailbox-view";
 import { toRegion, type Region } from "@/lib/regions";
 import { nextBatches } from "@/lib/sending-queue";
+import { budgetToday } from "@/lib/send-budget";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ export async function GET(request: Request) {
   // Two passes over the mailbox, because which messages are worth
   // opening depends on which senders we recognise, and that is a
   // database question. The first pass is envelopes only and cheap.
-  const [sent, counts, envelopes, queued] = await Promise.all([
+  const [sent, counts, envelopes, queued, budget] = await Promise.all([
     listSent(region, 120),
     mailboxCounts(),
     // Never allowed to fail the response. A mailbox refusing a login is
@@ -71,6 +72,10 @@ export async function GET(request: Request) {
     // What has not gone yet. Same rule: a forecast that cannot be made
     // is a missing panel, not a failed page.
     nextBatches(region ? [region] : who?.regions).catch(() => null),
+    // How much of the mailbox's day is left. This page is where the
+    // limit was discovered by reading a complaint from the host, which
+    // is the wrong way to find out.
+    budgetToday().catch(() => null),
   ]);
 
   const known = await sendersWeKnow((envelopes ?? []).map((m) => m.from));
@@ -118,5 +123,8 @@ export async function GET(request: Request) {
     // be made; an empty list means nothing is waiting, which is a
     // different thing and says the prospect list needs filling.
     queued,
+    // What the mailbox has sent today against what its plan allows,
+    // and whether the mail server is currently refusing us.
+    budget,
   });
 }

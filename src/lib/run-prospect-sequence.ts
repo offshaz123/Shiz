@@ -160,6 +160,11 @@ export type SequenceSummary = {
    *  it should not look identical to a day where nothing happened. */
   bounced: number;
   considered: number;
+  /** True when the run stopped because the mailbox's daily allowance was
+   *  spent, rather than because there was nobody left to write to. The
+   *  difference is the whole point: one is a quiet list and the other is
+   *  a list that is being held back by the email plan. */
+  outOfAllowance: boolean;
   /** False when the inbox could not be read, which is why nothing was sent. */
   repliesChecked: boolean;
   /** Live sequences left untouched because the inbox could not be read. The
@@ -425,6 +430,15 @@ async function startNewSequences(summary: SequenceSummary): Promise<void> {
     // them back rather than leaving a business marked as contacted that
     // never heard from us.
     if (!delivered) await releaseForFirstEmail(prospect.id);
+
+    // The day's allowance is gone. Stop here rather than walking the
+    // rest of the batch: each one of those costs a website read and a
+    // page build before it reaches the send that cannot happen, and
+    // every one of them would come back the same way.
+    if (!result.ok && result.reason === "over_budget") {
+      summary.outOfAllowance = true;
+      break;
+    }
   }
 }
 
@@ -438,6 +452,7 @@ export async function runProspectSequence(): Promise<SequenceSummary> {
     replied: 0,
     bounced: 0,
     considered: 0,
+    outOfAllowance: false,
     repliesChecked: true,
     held: 0,
     whyNothingNew: "",
@@ -518,6 +533,15 @@ export async function runProspectSequence(): Promise<SequenceSummary> {
     if (result.ok) summary.sent += 1;
     else if (result.reason === "send_failed") summary.failed += 1;
     else summary.skipped += 1;
+
+    // Chases come before openers in this run on purpose, so if the
+    // allowance runs out here there is certainly none left for new
+    // businesses either. Stopping now leaves what is left of the day
+    // for the invoices and the enquiry replies.
+    if (!result.ok && result.reason === "over_budget") {
+      summary.outOfAllowance = true;
+      return summary;
+    }
   }
 
   await startNewSequences(summary);

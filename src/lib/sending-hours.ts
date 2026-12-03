@@ -1,4 +1,5 @@
 import { REGIONS, type Region } from "./regions";
+import { dailyCap, openersPerSlot } from "./mail-limits";
 
 /**
  * When cold email may leave, in the hours of the country it is going to.
@@ -41,8 +42,25 @@ export const SENDING_ZONE: Record<Region, string> = {
 /** The hours, local to that country, when a batch becomes due. */
 export const SLOTS: readonly number[] = [10, 14];
 
-/** How many brand-new first emails each batch may send, per country. */
-export const PER_SLOT = 20;
+/**
+ * How many brand-new first emails each batch may send, per country.
+ *
+ * Worked out from the mailbox's daily allowance rather than chosen,
+ * because choosing it is what went wrong. It was twenty, which read as
+ * forty a day per country and sounded modest. What nobody counted was
+ * that an opener is not one email: it is three, because every opener is
+ * chased on day three and day five. Forty openers a day across two
+ * countries is two hundred and forty messages a day once the sequence
+ * fills up, against a mailbox allowed one hundred. The mail server
+ * started refusing, a hundred and three messages failed, and some of
+ * them were invoices.
+ *
+ * So the number comes from the allowance now. On the current plan that
+ * is six per batch — twenty-four new businesses a day — and on a bigger
+ * mailbox plan it rises on its own as soon as MAIL_DAILY_CAP is raised,
+ * with no code change and nothing to remember.
+ */
+export const PER_SLOT = openersPerSlot(dailyCap(), SLOTS.length, REGIONS.length);
 
 /**
  * The hour the working day closes for this purpose, local to that country.

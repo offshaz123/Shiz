@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { sendMail } from "@/lib/mailer";
 import { siteConfig } from "@/lib/site-config";
 import { sendMetaLeadEvent } from "@/lib/meta-conversions-api";
 
@@ -57,26 +57,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false }, { status: 500 });
   }
 
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
 
   const rows = FIELDS.filter((f) => data[f.key]).map((f) => `${f.label}: ${data[f.key]}`).join("\n");
 
-  try {
-    await transporter.sendMail({
-      from: `"Shaz Marketing Group Website" <${SMTP_USER}>`,
-      to: siteConfig.email,
-      replyTo: data.email,
-      subject: `New lead: ${data.business || data.name}`,
-      text: attachments.length ? `${rows}\n\nAttachment: ${attachments[0].filename}` : rows,
-      ...(attachments.length ? { attachments } : {}),
-    });
-  } catch (err) {
-    console.error("Lead form: failed to send email", err);
+  const posted = await sendMail("reply", {
+    from: `"Shaz Marketing Group Website" <${process.env.SMTP_USER}>`,
+    to: siteConfig.email,
+    replyTo: data.email,
+    subject: `New lead: ${data.business || data.name}`,
+    text: attachments.length ? `${rows}\n\nAttachment: ${attachments[0].filename}` : rows,
+    ...(attachments.length ? { attachments } : {}),
+  });
+  if (!posted.ok) {
+    console.error("Lead form: failed to send email", posted.reason, posted.error ?? "");
     return NextResponse.json({ success: false }, { status: 500 });
   }
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { sendMail } from "@/lib/mailer";
 import { siteConfig } from "@/lib/site-config";
 
 /** Deliberately loose — this catches typos, not every invalid address. */
@@ -23,23 +23,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false }, { status: 500 });
   }
 
-  const transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
 
-  try {
-    await transporter.sendMail({
-      from: `"Shaz Marketing Group Website" <${SMTP_USER}>`,
-      to: siteConfig.email,
-      replyTo: email,
-      subject: "New newsletter subscriber",
-      text: `${email} subscribed to marketing tips from the website footer.`,
-    });
-  } catch (err) {
-    console.error("Subscribe: failed to send email", err);
+  const posted = await sendMail("reply", {
+    from: `"Shaz Marketing Group Website" <${process.env.SMTP_USER}>`,
+    to: siteConfig.email,
+    replyTo: email,
+    subject: "New newsletter subscriber",
+    text: `${email} subscribed to marketing tips from the website footer.`,
+  });
+  if (!posted.ok) {
+    console.error("Subscribe: failed to send email", posted.reason, posted.error ?? "");
     return NextResponse.json({ success: false }, { status: 500 });
   }
 

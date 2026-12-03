@@ -1,6 +1,6 @@
-import nodemailer from "nodemailer";
 import { listRemindersDue, listTodayByClient, markReminded, type DueReminder } from "./bookings";
 import { siteConfig } from "./site-config";
+import { sendMail, smtpConfigured } from "./mailer";
 
 /**
  * The two emails that make the diary worth keeping.
@@ -23,19 +23,6 @@ import { siteConfig } from "./site-config";
  * such stamp and does not need one: it is one email per client per run, and
  * running it twice sends the same list again rather than something wrong.
  */
-
-type Transport = ReturnType<typeof nodemailer.createTransport>;
-
-function transport(): Transport | null {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) return null;
-  return nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-}
 
 function from(): string {
   return process.env.MAIL_FROM || process.env.SMTP_USER || siteConfig.email;
@@ -70,8 +57,7 @@ export async function sendTomorrowReminders(): Promise<ReminderRun> {
   const due = await listRemindersDue();
   if (!due || due.length === 0) return run;
 
-  const mail = transport();
-  if (!mail) return run;
+  if (!smtpConfigured()) return run;
 
   for (const [, jobs] of byClient(due)) {
     const client = jobs[0];
@@ -95,21 +81,23 @@ export async function sendTomorrowReminders(): Promise<ReminderRun> {
       siteConfig.name,
     ].join("\n");
 
-    try {
-      await mail.sendMail({
-        from: `"${siteConfig.shortName}" <${from()}>`,
-        to: client.clientEmail,
-        replyTo: siteConfig.email,
-        subject: `Tomorrow: ${jobs.length} job${jobs.length === 1 ? "" : "s"} booked in`,
-        text: body,
-      });
+    // A reminder about tomorrow is no use the day after, so it draws on
+    // the allowance kept back from cold mail.
+    const posted = await sendMail("reply", {
+      from: `"${siteConfig.shortName}" <${from()}>`,
+      to: client.clientEmail,
+      replyTo: siteConfig.email,
+      subject: `Tomorrow: ${jobs.length} job${jobs.length === 1 ? "" : "s"} booked in`,
+      text: body,
+    });
+    if (posted.ok) {
       // Only after it has actually gone. Stamping first would lose the
       // reminder entirely if the send then failed.
       await markReminded(jobs.map((j) => j.bookingId));
       run.clients += 1;
       run.jobs += jobs.length;
-    } catch (err) {
-      console.error(`Tomorrow reminder for client ${client.clientId}:`, err);
+    } else {
+      console.error(`Tomorrow reminder for client ${client.clientId}:`, posted.reason, posted.error ?? "");
       run.failed += 1;
     }
   }
@@ -123,8 +111,7 @@ export async function sendTodaySummaries(): Promise<ReminderRun> {
   const today = await listTodayByClient();
   if (!today || today.length === 0) return run;
 
-  const mail = transport();
-  if (!mail) return run;
+  if (!smtpConfigured()) return run;
 
   for (const [, jobs] of byClient(today)) {
     const client = jobs[0];
@@ -140,18 +127,18 @@ export async function sendTodaySummaries(): Promise<ReminderRun> {
       siteConfig.name,
     ].join("\n");
 
-    try {
-      await mail.sendMail({
-        from: `"${siteConfig.shortName}" <${from()}>`,
-        to: client.clientEmail,
-        replyTo: siteConfig.email,
-        subject: `Today: ${jobs.length} job${jobs.length === 1 ? "" : "s"}`,
-        text: body,
-      });
+    const posted = await sendMail("reply", {
+      from: `"${siteConfig.shortName}" <${from()}>`,
+      to: client.clientEmail,
+      replyTo: siteConfig.email,
+      subject: `Today: ${jobs.length} job${jobs.length === 1 ? "" : "s"}`,
+      text: body,
+    });
+    if (posted.ok) {
       run.clients += 1;
       run.jobs += jobs.length;
-    } catch (err) {
-      console.error(`Today summary for client ${client.clientId}:`, err);
+    } else {
+      console.error(`Today summary for client ${client.clientId}:`, posted.reason, posted.error ?? "");
       run.failed += 1;
     }
   }

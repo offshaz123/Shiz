@@ -423,6 +423,27 @@ export const SCHEMA = [
     KEY idx_until (until_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
+  // One row a day, holding every message this site has sent that day,
+  // whatever sent it. The mailbox's allowance is a single number and this
+  // is the only honest way to count against it. See send-budget.ts.
+  `CREATE TABLE IF NOT EXISTS mail_budget (
+    day DATE NOT NULL,
+    used SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (day)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  // When the mail server itself told us to stop, and what it said. Kept
+  // apart from the counter above because this is the server's opinion
+  // rather than ours, and when the two disagree the server is right.
+  `CREATE TABLE IF NOT EXISTS mail_pauses (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    until_at DATETIME NOT NULL,
+    reason VARCHAR(300) NOT NULL DEFAULT '',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_until (until_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
   `CREATE TABLE IF NOT EXISTS settings (
     name VARCHAR(40) NOT NULL,
     value VARCHAR(255) NOT NULL DEFAULT '',

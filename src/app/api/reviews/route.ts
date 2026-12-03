@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { sendMail } from "@/lib/mailer";
 import { createReview } from "@/lib/reviews";
 import { siteConfig } from "@/lib/site-config";
 
@@ -51,15 +51,12 @@ export async function POST(request: Request) {
   // for a fortnight. A failure here doesn't matter — the row is already saved.
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   if (SMTP_HOST && SMTP_PORT && SMTP_USER && SMTP_PASS) {
-    try {
-      const transporter = nodemailer.createTransport({
-        host: SMTP_HOST,
-        port: Number(SMTP_PORT),
-        secure: Number(SMTP_PORT) === 465,
-        auth: { user: SMTP_USER, pass: SMTP_PASS },
-      });
-      await transporter.sendMail({
-        from: `"Shaz Marketing Group Website" <${SMTP_USER}>`,
+    {
+      // The review itself is already saved. A notification that cannot be
+      // sent is logged and nothing more: telling the person who left the
+      // review that something failed would be both untrue and alarming.
+      const posted = await sendMail("reply", {
+        from: `"Shaz Marketing Group Website" <${process.env.SMTP_USER}>`,
         to: siteConfig.email,
         replyTo: email ?? undefined,
         subject: `New review awaiting approval — ${rating}/5 from ${name}`,
@@ -73,8 +70,9 @@ export async function POST(request: Request) {
           `Approve or hide it at ${siteConfig.url}/admin`,
         ].join("\n"),
       });
-    } catch (err) {
-      console.error("Review notification failed to send", err);
+      if (!posted.ok) {
+        console.error("Review notification failed to send", posted.reason, posted.error ?? "");
+      }
     }
   }
 
