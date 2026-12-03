@@ -197,6 +197,121 @@ const SHOULD_HAVE: { label: string; checks: string[]; why: string }[] = [
   },
 ];
 
+
+/**
+ * The questions a customer asks, answered from what their site says.
+ *
+ * Walid's ask: the rebuilt page should have an FAQ, because every good
+ * site has one and theirs usually does not.
+ *
+ * The rule it is built to is the one that governs this whole file —
+ * nothing is invented about their business. Every answer here is a
+ * fact the scan read off their own pages: the phone number they
+ * publish, the address in their own markup, the hours they declare,
+ * the services under their own headings. A question we cannot answer
+ * from their site is left out rather than filled in with something
+ * plausible, because a confident wrong answer on a page with their
+ * name at the top is worse than no page at all.
+ *
+ * That means the section is short for a thin site and long for a
+ * detailed one, which is honest: it is a rebuild of what they have,
+ * not a rewrite of who they are.
+ *
+ * Fewer than three answerable questions and the whole section is
+ * dropped. Two questions under an FAQ heading looks like an unfinished
+ * page, and this one is trying to look finished.
+ */
+function askedQuestions(them: Rebuilt, name: string): { q: string; a: string }[] {
+  const out: { q: string; a: string }[] = [];
+
+  if (them.services.length >= 2) {
+    const list = them.services.slice(0, 5).join(", ");
+    out.push({
+      q: `What does ${name} do?`,
+      a: `${list}. Every one of those is listed on your own site today.`,
+    });
+  }
+
+  if (them.address) {
+    out.push({ q: "Where are you based?", a: them.address });
+  }
+
+  if (them.hours) {
+    out.push({ q: "When are you open?", a: them.hours });
+  }
+
+  if (them.phone) {
+    out.push({
+      q: "How do I get in touch?",
+      a: `Call ${them.phone}${them.email ? ` or email ${them.email}` : ""}. On this page that number is a button, so on a phone it dials in one tap.`,
+    });
+  } else if (them.email) {
+    out.push({ q: "How do I get in touch?", a: `Email ${them.email}.` });
+  }
+
+  if (them.since) {
+    out.push({
+      q: "How long have you been going?",
+      a: `Since ${them.since}, according to your own site.`,
+    });
+  }
+
+  if (them.rating && them.reviewCount) {
+    out.push({
+      q: "What do your customers say?",
+      a: `Your site publishes ${them.rating} out of 5 from ${them.reviewCount} reviews.`,
+    });
+  }
+
+  return out.length >= 3 ? out.slice(0, 6) : [];
+}
+
+/**
+ * The question somebody types into Google before they ring.
+ *
+ * Attached to each service card. Walid's point was that a card with a
+ * service name on it and nothing else is a label, not a reason to
+ * read on — and he is right: somebody scanning a page is looking for
+ * their own problem, not your product list.
+ *
+ * These are questions, never answers, which is what makes them safe.
+ * "How much does a bathroom fit cost?" invents nothing about this
+ * business; it is the thing their customer is already wondering, put
+ * on the page so the page looks like it was written for them. The
+ * answer is the call button underneath.
+ */
+function askedAbout(service: string): string {
+  const s = service.toLowerCase();
+
+  // Something already phrased as a question, or shouted in capitals,
+  // is a heading the scan picked up off their page rather than a
+  // service. "READY TO JOIN?" followed by "What does this cost?"
+  // reads like a machine filled a slot, which is exactly the thing
+  // this page must not look like.
+  if (service.trim().endsWith("?")) return "";
+  if (service.length > 6 && service === service.toUpperCase()) return "";
+  if (service.split(/\s+/).length > 6) return "";
+
+  if (/repair|fix|fault|broken|emergency|callout|breakdown/.test(s)) return "How soon can someone come out?";
+  if (/member|join|subscription|plan|pass/.test(s)) return "What is included, and can I cancel?";
+  if (/class|training|coaching|lesson|pt\b|personal train/.test(s)) return "Do I need to book ahead?";
+  if (/menu|food|dish|pizza|curry|breakfast|lunch|dinner|coffee|drink/.test(s)) return "Can I order this for collection?";
+  if (/book|appointment|reservation|table/.test(s)) return "How far ahead do I need to book?";
+  if (/install|fit|fitting|supply|replace/.test(s)) return "How long does it take to fit?";
+  if (/mot|servicing|maintenance|inspection/.test(s)) return "How often does this need doing?";
+  if (/clean|valet|detail|wash|polish/.test(s)) return "What does a full job include?";
+  if (/hair|nail|lash|brow|beauty|massage|facial|barber/.test(s)) return "How long does an appointment take?";
+  if (/treatment|therapy|course|session|consultation/.test(s)) return "How many sessions will I need?";
+  if (/design|build|website|branding|app\b/.test(s)) return "What do you need from me to start?";
+  if (/advice|survey|quote|estimate|valuation/.test(s)) return "Is the first visit free?";
+  if (/deliver|collect|transport|tow|removal|haulage/.test(s)) return "How far do you cover?";
+  if (/hire|rent|lease/.test(s)) return "What is the minimum hire?";
+  if (/finance|mortgage|insurance|tax|account|legal|solicit/.test(s)) return "What will this cost me?";
+  if (/equipment|gym|facilit|studio|space/.test(s)) return "Can I come and look round first?";
+  if (/sale|buy|purchase|stock|used|new\b/.test(s)) return "What have you got available?";
+  return "What does this cost?";
+}
+
 export function previewPage(input: PreviewInput): string {
   const { them, website, findings, score, expires, from } = input;
   const failed = (input.missing ?? []).map((m) => m.toLowerCase());
@@ -209,6 +324,10 @@ export function previewPage(input: PreviewInput): string {
   const ink = inkOn(brand);
   const name = them.name || website.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const hero = them.images[0] ?? "";
+  // Built only from what the scan actually read off their pages. An
+  // empty list means their site did not say enough for an honest one,
+  // and the section is dropped rather than padded.
+  const faqs = askedQuestions(them, name);
   // The rest, shared between the service cards and the showcase band.
   // Both are on the home page now: their photographs were sitting on a
   // separate tab in a grid of equal boxes, which is where Walid found
@@ -239,6 +358,7 @@ export function previewPage(input: PreviewInput): string {
     ...(gallery.length ? [{ id: "work", label: "Our work" }] : []),
     { id: "reviews", label: "Reviews" },
     ...(them.about ? [{ id: "about", label: "About" }] : []),
+    ...(faqs.length ? [{ id: "faq", label: "FAQs" }] : []),
     { id: "contact", label: "Contact" },
   ];
 
@@ -420,6 +540,32 @@ export function previewPage(input: PreviewInput): string {
      photograph in it is the difference between "somebody built this" and
      "somebody generated this", and they already own the pictures. */
   .cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+
+  /* The question a customer is already asking, under the service
+     name. A card with only a label on it is a list item; a card with
+     their own question on it is a reason to keep reading. */
+  .card.svc .ask { margin: 10px 0 0; font-size: 15px; line-height: 1.5;
+    color: color-mix(in srgb, var(--fg) 62%, transparent); }
+  .card.svc .svccall { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 650;
+    color: var(--brand); text-decoration: none; }
+  .card.svc .svccall:hover { text-decoration: underline; }
+
+  /* Questions and answers. <details> rather than JavaScript: it opens
+     without a script, it is keyboard-operable for free, and the text
+     of a closed answer is still in the page for Google to read. */
+  .faq { display: grid; gap: 12px; max-width: 760px; }
+  .faq details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
+    padding: 0 20px; transition: border-color .2s ease; }
+  .faq details:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+  .faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-size: 17px;
+    font-weight: 650; color: var(--fg); display: flex; align-items: center;
+    justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--brand);
+    transition: transform .25s ease; line-height: 1; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0 0 18px; font-size: 16px; line-height: 1.65;
+    color: color-mix(in srgb, var(--fg) 72%, transparent); }
   .card.shot-card { padding: 0; overflow: hidden; }
   .card .pic { position: relative; aspect-ratio: 16/11; overflow: hidden; background: var(--panel); }
   .card .pic img { width: 100%; height: 100%; object-fit: cover; display: block;
@@ -766,7 +912,7 @@ ${
       ${them.services
         .map(
           (s, i) =>
-            `<div class="card rise" style="transition-delay:${(i % 6) * 70}ms"><div class="mark">${String(i + 1).padStart(2, "0")}</div><h3>${esc(s)}</h3></div>`,
+            `<div class="card rise svc" style="transition-delay:${(i % 6) * 70}ms"><div class="mark">${String(i + 1).padStart(2, "0")}</div><h3>${esc(s)}</h3>${askedAbout(s) ? `<p class="ask">${esc(askedAbout(s))}</p>` : ""}${them.phone ? `<a class="svccall" href="tel:${esc(them.phone.replace(/\s+/g, ""))}">Ask us &rarr;</a>` : ""}</div>`,
         )
         .join("\n      ")}
     </div>
@@ -828,6 +974,28 @@ ${
   <h2 class="rise">About ${esc(name)}</h2>
   <p class="about rise">${esc(them.about)}</p>
 </div></section></div>`
+    : ""
+}
+
+${
+  faqs.length
+    ? `<div class="page" id="page-faq">
+  <div class="banner"><div class="glowbg"></div><div class="wrap">
+    <span class="tag">Questions</span>
+    <h1>The things people ask before they ring</h1>
+    <p>Every answer here is already somewhere on your own site. On a page like this they are in one place, which is also the shape Google reads to put answers straight into search results.</p>
+  </div></div>
+  <section><div class="wrap">
+    <div class="faq">
+      ${faqs
+        .map(
+          (f, i) =>
+            `<details class="rise"${i === 0 ? " open" : ""} style="transition-delay:${i * 60}ms"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`,
+        )
+        .join("\n      ")}
+    </div>
+  </div></section>
+</div>`
     : ""
 }
 

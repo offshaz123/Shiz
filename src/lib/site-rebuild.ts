@@ -44,6 +44,16 @@ export type Rebuilt = {
    *  these two numbers mean what they say. */
   rating: string;
   reviewCount: string;
+  /** Their postal address, when the page declares one in schema.org
+   *  markup. Only from there: a loose text match for something
+   *  address-shaped finds the accountant's address in the footer, and
+   *  a rebuilt page that puts the wrong address on a business is the
+   *  single worst mistake this generator could make. */
+  address: string;
+  /** Opening hours, in their own words, when the markup carries them.
+   *  Shown on a restaurant or a salon rebuild, where "are they open"
+   *  is the only question the visitor has. */
+  hours: string;
 };
 
 const EMPTY: Rebuilt = {
@@ -60,6 +70,8 @@ const EMPTY: Rebuilt = {
   since: "",
   rating: "",
   reviewCount: "",
+  address: "",
+  hours: "",
 };
 
 /** Tags whose contents are never page text. */
@@ -433,11 +445,56 @@ function colourOf(html: string): string {
   return best;
 }
 
+/**
+ * Numbers that are on a page but are not anybody's phone number.
+ *
+ * Found the hard way. A real coffee shop's site had
+ * tel:+11234567890 in it — the placeholder a theme ships with, left
+ * in — and the rebuilt page put it on a button saying "call us". A
+ * page with somebody's name at the top telling their customers to
+ * ring 123 456 7890 is worse than a page with no number at all, so
+ * anything this obviously fake is treated as no number found.
+ *
+ * Deliberately narrow. It catches the handful of numbers that appear
+ * in every theme and tutorial, not anything merely unusual: a real
+ * business with a memorable number should keep it.
+ */
+function isPlaceholderPhone(digits: string): boolean {
+  const bare = digits.replace(/\D/g, "");
+  if (bare.length < 7) return true;
+
+  // Compared with the country code and any trunk zero taken off, so
+  // +1 123 456 7890, +44 1234 567890 and 01234567890 are all seen as
+  // the same counting sequence rather than three different numbers.
+  const national = bare
+    .replace(/^(?:00)?(?:44|1)(?=\d{7,})/, "")
+    .replace(/^0+/, "");
+
+  for (const form of new Set([bare, national])) {
+    if (!form) continue;
+    // Counting up or down: 1234567890, 0987654321.
+    if ("1234567890".includes(form) || "0987654321".includes(form)) return true;
+    // One digit over and over.
+    if (/^(\d)\1{6,}$/.test(form)) return true;
+    // 555-01xx is reserved for fiction in North America, and 555
+    // numbers generally are what every tutorial uses.
+    if (/^\d{3}5550\d{3}$/.test(form) || /^555\d{7}$/.test(form)) return true;
+    // The ones that ship in themes verbatim.
+    if (/^(1800123456|1234567890|9876543210)$/.test(form)) return true;
+  }
+  return false;
+}
+
 function phoneOf(html: string): string {
   const tel = html.match(/href\s*=\s*["']tel:([^"']+)["']/i);
-  if (tel) return decodeURIComponent(tel[1]).replace(/\s+/g, " ").trim();
+  if (tel) {
+    const found = decodeURIComponent(tel[1]).replace(/\s+/g, " ").trim();
+    if (!isPlaceholderPhone(found)) return found;
+  }
   const loose = text(stripNoise(html)).match(/\b0\d[\d\s()-]{8,13}\d\b/);
-  return loose ? loose[0].replace(/\s+/g, " ").trim() : "";
+  if (!loose) return "";
+  const found = loose[0].replace(/\s+/g, " ").trim();
+  return isPlaceholderPhone(found) ? "" : found;
 }
 
 function emailOf(html: string): string {
@@ -503,6 +560,67 @@ function reviewsOf(html: string): { rating: string; count: string } {
   const rating = html.match(/"ratingValue"\s*:\s*"?([0-9](?:\.[0-9])?)"?/i);
   const count = html.match(/"(?:reviewCount|ratingCount)"\s*:\s*"?(\d{1,6})"?/i);
   return { rating: rating?.[1] ?? "", count: count?.[1] ?? "" };
+}
+
+/**
+ * Where they are, from schema.org markup only.
+ *
+ * The same rule as the review numbers, for a stronger reason. A loose
+ * match for something address-shaped finds the web designer's address
+ * in the footer, the accountant's in the small print, or the address
+ * of the first business in a directory listing. Putting the wrong
+ * address on a rebuilt page with somebody's name at the top is the
+ * worst thing this generator could do, so it reads the one place on a
+ * page where an address means what it says, and otherwise says
+ * nothing.
+ */
+function addressOf(html: string): string {
+  const block = html.match(/"address"\s*:\s*\{([^}]{0,400})\}/i);
+  if (!block) return "";
+  const parts: string[] = [];
+  for (const key of ["streetAddress", "addressLocality", "addressRegion", "postalCode"]) {
+    const found = block[1].match(new RegExp(`"${key}"\\s*:\\s*"([^"]{1,80})"`, "i"));
+    if (found?.[1]) parts.push(text(found[1]).trim());
+  }
+  const joined = parts.filter(Boolean).join(", ").slice(0, 160);
+  // One fragment on its own is usually a town with no street, which
+  // reads as a guess rather than an address.
+  return parts.length >= 2 ? joined : "";
+}
+
+/**
+ * Opening hours, when the markup declares them.
+ *
+ * Turned into the shorthand a person writes rather than the schema
+ * form: "Mo-Fr 09:00-17:30" becomes "Mon to Fri, 9am to 5:30pm". A
+ * rebuilt page for a salon or a takeaway lives or dies on whether the
+ * visitor can see at a glance that it is open.
+ */
+function hoursOf(html: string): string {
+  const found = html.match(/"openingHours"\s*:\s*"([^"]{3,120})"/i);
+  if (!found) return "";
+  const DAYS: Record<string, string> = {
+    mo: "Mon", tu: "Tue", we: "Wed", th: "Thu", fr: "Fri", sa: "Sat", su: "Sun",
+  };
+  const said = (clock: string) => {
+    const [h, m] = clock.split(":").map(Number);
+    if (!Number.isFinite(h)) return clock;
+    const hour = h % 12 === 0 ? 12 : h % 12;
+    const half = m ? `:${String(m).padStart(2, "0")}` : "";
+    return `${hour}${half}${h < 12 ? "am" : "pm"}`;
+  };
+  const parts = found[1].trim().split(/\s+/);
+  const days = (parts[0] ?? "").toLowerCase();
+  const times = parts[1] ?? "";
+  const [from, to] = times.split("-");
+  if (!from || !to) return "";
+  const range = days
+    .split("-")
+    .map((d) => DAYS[d.slice(0, 2)] ?? "")
+    .filter(Boolean);
+  if (range.length === 0) return "";
+  const when = range.length === 2 ? `${range[0]} to ${range[1]}` : range[0];
+  return `${when}, ${said(from)} to ${said(to)}`;
 }
 
 /**
@@ -623,6 +741,11 @@ export function merge(main: Rebuilt, extra: Rebuilt[]): Rebuilt {
     ),
     phone: main.phone || extra.map((e) => e.phone).find(Boolean) || "",
     email: main.email || extra.map((e) => e.email).find(Boolean) || "",
+    // A contact page carries the address and the hours far more often
+    // than a homepage does, and those two are what make an honest FAQ
+    // possible on the rebuilt page.
+    address: main.address || extra.map((e) => e.address).find(Boolean) || "",
+    hours: main.hours || extra.map((e) => e.hours).find(Boolean) || "",
   };
 }
 
@@ -660,5 +783,7 @@ export function rebuildFrom(html: string, baseUrl: string): Rebuilt {
     // stripNoise has just taken out.
     rating: reviewsOf(html).rating,
     reviewCount: reviewsOf(html).count,
+    address: addressOf(html),
+    hours: hoursOf(html),
   };
 }
