@@ -76,7 +76,12 @@ export default async function ServicePage({
             used to be a section of its own below this one, which made the
             page longer to say the same thing. Beside the words it reads as
             one idea, and the page is shorter than before it existed. */}
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-20 sm:px-8 sm:pt-24 lg:grid-cols-[1fr_0.95fr]">
+        {/* [&>*]:min-w-0 for the same reason as the homepage hero: a grid
+            item will not shrink below the intrinsic width of its content
+            unless told it may, so something wide in the right-hand column
+            pushed this heading and its paragraph past the right edge of a
+            phone, where they were quietly cut off. */}
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-20 sm:px-8 sm:pt-24 lg:grid-cols-[1fr_0.95fr] [&>*]:min-w-0">
           <div className="text-center lg:text-left">
           <Link href="/services" className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-pink hover:underline">
             ← All services

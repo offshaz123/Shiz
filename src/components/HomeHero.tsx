@@ -10,7 +10,17 @@ export function HomeHero() {
     <section className="relative overflow-hidden">
       <HeroBackdrop />
 
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-10 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:pb-12 lg:pt-12">
+      {/* min-w-0 on the grid, and on both children below.
+          A grid item defaults to min-width:auto, which means it refuses
+          to shrink below the intrinsic width of its content. Something
+          in the right-hand card was wider than a phone, so on a 375px
+          screen the single column grew to 390 and the headline and the
+          paragraph in the left column were pushed 35px past the right
+          edge. The section has overflow-hidden, so the page did not
+          scroll sideways and nothing looked broken to any check that
+          measures scrollWidth — the words were simply cut off, and the
+          only way to see it was to look at a screenshot. */}
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-10 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:pb-12 lg:pt-12 [&>*]:min-w-0">
         {/* Copy */}
         <div className="text-center lg:text-left">
           <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-pink">

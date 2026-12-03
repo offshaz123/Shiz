@@ -28,7 +28,7 @@ const SECONDS_PER_CARD = 9;
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="flex gap-0.5" aria-label={`${rating} out of 5`}>
+    <span className="flex gap-0.5" role="img" aria-label={`${rating} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <svg
           key={n}

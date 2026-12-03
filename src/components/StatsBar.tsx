@@ -10,7 +10,14 @@ const stats = [
 
 function Stars() {
   return (
-    <div className="mt-2 flex justify-center gap-0.5 lg:justify-start" aria-label="5 out of 5">
+    <div
+      className="mt-2 flex justify-center gap-0.5 lg:justify-start"
+      // role="img" because a bare div cannot carry aria-label: with no
+      // role there is nothing for the label to name, so a screen reader
+      // may drop it and the five stars are announced as nothing at all.
+      role="img"
+      aria-label="5 out of 5"
+    >
       {Array.from({ length: 5 }).map((_, i) => (
         <svg key={i} viewBox="0 0 20 20" className="h-3.5 w-3.5 fill-[#f7941e]" aria-hidden="true">
           <path d="M10 1.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L10 14.9l-5.25 2.75 1-5.85L1.5 7.65l5.9-.85L10 1.5z" />

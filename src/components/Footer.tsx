@@ -109,9 +109,9 @@ export function Footer() {
 
           {/* Services */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
               Our Services
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-3 text-sm text-muted">
               {services.map((service) => (
                 <li key={service.slug}>
@@ -129,9 +129,9 @@ export function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
               Company
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-3 text-sm text-muted">
               {companyLinks.map((link) => (
                 <li key={link.href}>
@@ -146,9 +146,9 @@ export function Footer() {
 
           {/* Get in touch */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">
               Get In Touch
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-4 text-sm text-muted">
               <li>
                 <a href={`tel:${siteConfig.phoneE164}`} className="flex items-start gap-3 hover:text-foreground">
@@ -209,22 +209,22 @@ export function Footer() {
             </ul>
 
             <div className="mt-8">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 shrink-0 text-brand-pink">
                   <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
                   <path d="m3.8 7 8.2 5.6L20.2 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                 </svg>
                 Get free marketing tips
-              </h3>
+              </h2>
               <NewsletterForm />
             </div>
           </div>
         </div>
 
         <div className="mt-14 border-t border-border pt-9">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             Areas we cover
-          </h3>
+          </h2>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5 text-sm text-muted">
             {locations.map((location) => (
               <Link key={location.slug} href={`/locations/${location.slug}`} className="hover:text-foreground">
@@ -233,9 +233,9 @@ export function Footer() {
             ))}
           </div>
 
-          <h3 className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+          <h2 className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             Industries we work with
-          </h3>
+          </h2>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5 text-sm text-muted">
             {industries.map((industry) => (
               <Link key={industry.slug} href={`/industries/${industry.slug}`} className="hover:text-foreground">
@@ -249,9 +249,9 @@ export function Footer() {
               worse because nothing internal vouches for them. These are the
               most specific commercial pages we have, so they are the last
               ones that should have been hard to reach. */}
-          <h3 className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+          <h2 className="mt-8 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             Marketing for your trade
-          </h3>
+          </h2>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5 text-sm text-muted">
             {niches.map((niche) => (
               <Link

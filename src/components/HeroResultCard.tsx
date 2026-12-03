@@ -128,10 +128,22 @@ export function HeroResultCard() {
                 setActive(i);
                 setPicked(true);
               }}
-              className={`h-1.5 rounded-full transition-all ${
-                i === active ? "w-7 bg-white" : "w-1.5 bg-white/30 hover:bg-white/60"
-              }`}
-            />
+              // The dot you see is 6px; the button you tap is 24px.
+              // Lighthouse was right to complain — a 6px target is not
+              // hittable with a thumb, and the dots sat close enough
+              // together to catch the wrong one. The padding does the
+              // work so the design does not change.
+              className="group/dot -mx-0.5 flex h-6 w-6 items-center justify-center"
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-1.5 rounded-full transition-all ${
+                  i === active
+                    ? "w-7 bg-white"
+                    : "w-1.5 bg-white/30 group-hover/dot:bg-white/60"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}
