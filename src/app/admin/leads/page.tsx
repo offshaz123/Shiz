@@ -266,18 +266,72 @@ export default async function AdminLeadsPage() {
           </div>
 
           {stats.topPages.length > 0 && (
-            <div id="traffic" className="mt-6 scroll-mt-6 rounded-2xl border border-border bg-surface p-5">
-              <h2 className="text-sm font-semibold text-foreground">
-                Most viewed pages, last 7 days
-              </h2>
-              <ul className="mt-3 flex flex-col gap-1.5">
-                {stats.topPages.map((page) => (
-                  <li key={page.path} className="flex justify-between gap-4 text-sm">
-                    <span className="truncate text-muted">{page.path}</span>
-                    <span className="shrink-0 font-semibold text-foreground">{page.views}</span>
-                  </li>
-                ))}
-              </ul>
+            <div id="traffic" className="mt-6 scroll-mt-6 grid gap-4 lg:grid-cols-3">
+              <div className="rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-sm font-semibold text-foreground">
+                  Most viewed pages
+                </h2>
+                <p className="mt-0.5 text-[11px] text-muted">Last 7 days</p>
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {stats.topPages.map((page) => (
+                    <li key={page.path} className="flex justify-between gap-4 text-sm">
+                      <span className="truncate text-muted">{page.path}</span>
+                      <span className="shrink-0 font-semibold text-foreground">{page.views}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Collected since this site went up and never shown
+                  anywhere until now. "Where do my visitors come from" is
+                  the most useful question on this page and the answer
+                  was already in the table. */}
+              <div className="rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-sm font-semibold text-foreground">Where they came from</h2>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  Counted for everybody, whether or not they accept cookies
+                </p>
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {stats.topSources.length === 0 ? (
+                    <li className="text-sm text-muted">Nothing yet this week.</li>
+                  ) : (
+                    stats.topSources.map((s) => (
+                      <li key={s.source} className="flex justify-between gap-4 text-sm">
+                        <span className="truncate text-muted">
+                          {s.source === "direct" ? "Typed in or bookmarked" : s.source}
+                        </span>
+                        <span className="shrink-0 font-semibold text-foreground">{s.views}</span>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-surface p-5">
+                <h2 className="text-sm font-semibold text-foreground">What they are on</h2>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  Decides what the site should be built for
+                </p>
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {stats.devices.length === 0 ? (
+                    <li className="text-sm text-muted">Nothing yet this week.</li>
+                  ) : (
+                    stats.devices.map((d) => {
+                      const total = stats.devices.reduce((a, b) => a + b.views, 0) || 1;
+                      const share = Math.round((d.views / total) * 100);
+                      return (
+                        <li key={d.device} className="flex justify-between gap-4 text-sm">
+                          <span className="truncate capitalize text-muted">{d.device}</span>
+                          <span className="shrink-0 font-semibold text-foreground">
+                            {d.views}{" "}
+                            <span className="font-normal text-muted">({share}%)</span>
+                          </span>
+                        </li>
+                      );
+                    })
+                  )}
+                </ul>
+              </div>
             </div>
           )}
 

@@ -27,6 +27,14 @@ export type AdminStats = {
   uncontacted: number;
   viewsThisWeek: number;
   topPages: { path: string; views: number }[];
+  /** Which sites send people here. Collected since the beginning and
+   *  never shown, which made it the most useful thing in the database
+   *  that nobody could see. */
+  topSources: { source: string; views: number }[];
+  /** Phone, tablet or desktop. Decides what the site should be built
+   *  for, and is one of the few things Google Analytics cannot tell us
+   *  about the people who refuse the cookie banner. */
+  devices: { device: string; views: number }[];
 };
 
 interface LeadRow extends RowDataPacket {
@@ -169,6 +177,22 @@ export async function getStats(): Promise<AdminStats | null> {
        WHERE created_at >= ${week}
        GROUP BY path ORDER BY views DESC LIMIT 8`,
     );
+    // A null referrer means they typed the address, used a bookmark, or
+    // came from a link in an app that sends none. Said as "direct"
+    // rather than hidden, because it is usually the biggest single
+    // number and leaving it out makes every other figure look wrong.
+    const [topSources] = await db.query<(RowDataPacket & { source: string; views: number })[]>(
+      `SELECT COALESCE(NULLIF(referrer, ''), 'direct') AS source, COUNT(*) AS views
+         FROM page_views
+        WHERE created_at >= ${week}
+        GROUP BY source ORDER BY views DESC LIMIT 8`,
+    );
+    const [devices] = await db.query<(RowDataPacket & { device: string; views: number })[]>(
+      `SELECT COALESCE(device, 'unknown') AS device, COUNT(*) AS views
+         FROM page_views
+        WHERE created_at >= ${week}
+        GROUP BY device ORDER BY views DESC`,
+    );
 
     return {
       totalLeads: total?.n ?? 0,
@@ -177,6 +201,8 @@ export async function getStats(): Promise<AdminStats | null> {
       uncontacted: uncontacted?.n ?? 0,
       viewsThisWeek: views?.n ?? 0,
       topPages: topPages.map((row) => ({ path: row.path, views: Number(row.views) })),
+      topSources: topSources.map((row) => ({ source: row.source, views: Number(row.views) })),
+      devices: devices.map((row) => ({ device: row.device, views: Number(row.views) })),
     };
   });
 }

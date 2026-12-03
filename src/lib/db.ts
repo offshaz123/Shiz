@@ -125,10 +125,16 @@ export const SCHEMA = [
     path VARCHAR(255) NOT NULL,
     referrer VARCHAR(255) NULL,
     country VARCHAR(2) NULL,
+    -- phone, tablet or desktop, worked out from the user-agent the
+    -- browser sends with every request. Nothing is stored on the
+    -- visitor's device to get it, so it needs no consent and it is
+    -- there for the people who refuse the banner.
+    device VARCHAR(10) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_created (created_at),
-    KEY idx_path (path)
+    KEY idx_path (path),
+    KEY idx_referrer (referrer)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
   // Every time the follow-up scheduler runs, what it did.
@@ -636,6 +642,9 @@ export const ADDED_COLUMNS: {
    *  that existed before it. Never run again. */
   backfill?: string;
 }[] = [
+  // Added after the table existed, so a live database gets it by ALTER
+  // rather than by the CREATE above, which only runs on a fresh one.
+  { table: "page_views", column: "device", definition: "VARCHAR(10) NULL AFTER country" },
   { table: "scan_leads", column: "audit_json", definition: "MEDIUMTEXT NULL AFTER score" },
   { table: "scan_leads", column: "unsubscribed_at", definition: "DATETIME NULL AFTER notes" },
   { table: "prospects", column: "industry", definition: "VARCHAR(40) NULL AFTER found_for" },

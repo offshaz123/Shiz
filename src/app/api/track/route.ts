@@ -20,6 +20,28 @@ export const runtime = "nodejs";
 
 const MAX_PATH = 255;
 
+/**
+ * Phone, tablet or desktop.
+ *
+ * Read from the user-agent header the browser sends with every request
+ * anyway. Nothing is stored on or read from the visitor's device to get
+ * it, which is what PECR's cookie rules are about, so this keeps working
+ * for the people who refuse the banner — and they are the ones Google
+ * Analytics will never tell us anything about.
+ *
+ * Three buckets and no version numbers on purpose. "How many of them are
+ * on a phone" is a question worth answering because it changes what the
+ * site should look like; which build of Chrome they are on is not, and
+ * collecting it would start turning an anonymous count into something
+ * that could single somebody out.
+ */
+function deviceFrom(agent: string | null): string | null {
+  if (!agent) return null;
+  if (/\b(iPad|Tablet|Silk)\b/i.test(agent)) return "tablet";
+  if (/Mobi|Android|iPhone|iPod|Windows Phone/i.test(agent)) return "phone";
+  return "desktop";
+}
+
 /** Obvious junk, so a bot probing for /wp-admin doesn't fill the table. */
 function looksReal(path: string): boolean {
   if (!path.startsWith("/")) return false;
@@ -63,8 +85,8 @@ export async function POST(request: Request) {
 
   await withDb(async (db) => {
     await db.execute(
-      "INSERT INTO page_views (path, referrer, country) VALUES (?, ?, ?)",
-      [path, referrer, country],
+      "INSERT INTO page_views (path, referrer, country, device) VALUES (?, ?, ?, ?)",
+      [path, referrer, country, deviceFrom(request.headers.get("user-agent"))],
     );
   });
 
