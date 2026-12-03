@@ -117,7 +117,7 @@ export function HeroResultCard() {
       </div>
 
       {clientResults.length > 1 && (
-        <div className="mt-5 flex items-center gap-2">
+        <div className="mt-5 flex items-center">
           {clientResults.map((r, i) => (
             <button
               key={r.slug}
@@ -133,7 +133,7 @@ export function HeroResultCard() {
               // hittable with a thumb, and the dots sat close enough
               // together to catch the wrong one. The padding does the
               // work so the design does not change.
-              className="group/dot -mx-0.5 flex h-6 w-6 items-center justify-center"
+              className="group/dot flex h-6 w-6 items-center justify-center"
             >
               <span
                 aria-hidden="true"

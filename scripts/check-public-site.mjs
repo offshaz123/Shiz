@@ -225,17 +225,32 @@ async function checkPage(browser, path) {
           (n) => n.nodeType === 3 && (n.textContent || "").trim().length > 0,
         );
         if (!ownText) continue;
-        // Something inside a deliberate sideways scroller is meant to
-        // start off screen — a tab strip you swipe is not clipped text.
-        let scroller = false;
+        // Two things are meant to run past the edge and are not
+        // clipped text: a sideways scroller you swipe, and a marquee
+        // that slides. A marquee is a track wider than its clipping
+        // parent with an animation moving it, which is exactly what
+        // "text cut off" looks like from the outside — so it has to
+        // be recognised rather than reported.
+        let intentional = false;
         for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) {
-          const how = getComputedStyle(up).overflowX;
-          if ((how === "auto" || how === "scroll") && up.scrollWidth > up.clientWidth + 2) {
-            scroller = true;
+          const style = getComputedStyle(up);
+          const swipeable =
+            (style.overflowX === "auto" || style.overflowX === "scroll") &&
+            up.scrollWidth > up.clientWidth + 2;
+          // A marquee splits the two halves across two elements: the
+          // outer one clips, the inner track is wider than it and
+          // carries the animation. Checking for both on the same
+          // element finds neither.
+          const sliding =
+            style.overflowX === "hidden" &&
+            up.scrollWidth > up.clientWidth + 2 &&
+            [...up.children].some((kid) => getComputedStyle(kid).animationName !== "none");
+          if (swipeable || sliding) {
+            intentional = true;
             break;
           }
         }
-        if (scroller) continue;
+        if (intentional) continue;
         if (r.right > vw + 2 || r.left < -2) {
           out.push(`<${el.tagName.toLowerCase()}> "${text.slice(0, 40)}" ends at ${Math.round(r.right)}`);
         }

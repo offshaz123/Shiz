@@ -1319,3 +1319,45 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .office-sleeper { animation: none !important; }
 }
+
+/* ----------------------------------------------------------------
+   The moving strip of platforms, and the arc on "Where we work".
+
+   One animation on a doubled track. The track holds two identical
+   copies side by side and slides left by exactly half its own width,
+   at which point the second copy sits precisely where the first
+   started and the loop restarts with nothing to see. Done with a
+   transform, so the compositor runs it on its own thread and the main
+   thread is free while somebody scrolls past.
+
+   Slow on purpose: a name nobody can read is decoration, and this is
+   meant to be read.
+   ---------------------------------------------------------------- */
+.marquee {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide 42s linear infinite;
+  will-change: transform;
+}
+
+/* Stops while somebody is reading it. */
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-slide {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Held still rather than hidden. The names are the point; the
+     sliding is not, and for somebody who gets motion sick it is the
+     part that does the harm. */
+  .marquee-track { animation: none !important; }
+  .arc-pulse { display: none !important; }
+}

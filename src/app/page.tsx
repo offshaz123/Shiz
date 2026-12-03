@@ -14,6 +14,8 @@ import { siteConfig } from "@/lib/site-config";
 import { blogPosts } from "@/content/blog";
 import { Reveal } from "@/components/Reveal";
 import { PhotoBand } from "@/components/PhotoBand";
+import { ToolStrip } from "@/components/ToolStrip";
+import { WhereWeWork } from "@/components/WhereWeWork";
 
 /**
  * The reviews section reads from the database, so a fully static homepage
@@ -61,6 +63,12 @@ export default function Home() {
       <Reveal>
         <StatsBar />
       </Reveal>
+      {/* Directly under the hero, because "do they work where I am"
+          is the question an American visitor has before any other and
+          the site used to read as London-only. */}
+      <Reveal variant="soft">
+        <ToolStrip />
+      </Reveal>
       <Reveal variant="soft">
         <ProblemGrid />
       </Reveal>
@@ -75,6 +83,9 @@ export default function Home() {
       </Reveal>
       <Reveal>
         <HowWeWork />
+      </Reveal>
+      <Reveal variant="soft">
+        <WhereWeWork />
       </Reveal>
       <Reveal>
         <RealResultsSection />

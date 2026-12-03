@@ -1,8 +1,12 @@
 export const siteConfig = {
   name: "Shaz Marketing Group",
   shortName: "Shaz Marketing",
+  // Used as the default meta description across the site and in the
+  // structured data, so this one sentence is what Google and every
+  // link preview show. It said "UK marketing agency", which quietly
+  // ruled out half the market the outreach already writes to.
   description:
-    "UK marketing agency running Meta, Instagram and Google Ads, SEO, websites and social media, with every enquiry landing in one inbox so none go unanswered.",
+    "Marketing agency for UK and US businesses, running Meta, Instagram and Google Ads, SEO, websites and social media, with every enquiry landing in one inbox so none go unanswered.",
   url: "https://shazmarketing.com",
   email: "info@shazmarketing.com",
   phoneDisplay: "07539 559947",

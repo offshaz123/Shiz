@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ReviewBadge } from "./ReviewBadge";
+import { HeroField } from "./HeroField";
 import { HeroBackdrop } from "./HeroBackdrop";
 import { HeroResultCard } from "./HeroResultCard";
 import { AskAi } from "./AskAi";
@@ -9,6 +10,12 @@ export function HomeHero() {
   return (
     <section className="relative overflow-hidden">
       <HeroBackdrop />
+      {/* The moving part, over the static gradient rather than
+          replacing it. The gradient is the brand and carries the look
+          on its own if the canvas never starts — on an old browser,
+          with JavaScript off, or for somebody who has asked for less
+          motion. */}
+      <HeroField />
 
       {/* min-w-0 on the grid, and on both children below.
           A grid item defaults to min-width:auto, which means it refuses
@@ -24,7 +31,14 @@ export function HomeHero() {
         {/* Copy */}
         <div className="text-center lg:text-left">
           <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-pink">
-            A UK leading marketing agency, built for enquiries not impressions
+            {/* Both countries, in the first line somebody reads. The
+                site said "a UK leading marketing agency", and a
+                business in Dallas reading that has no reason to think
+                we would take their call — while the outreach has been
+                running on an American list, on American hours, for
+                months. Walid's wording: we work worldwide, and right
+                now that is Britain and America. */}
+            Marketing for UK &amp; US businesses &mdash; built for enquiries, not impressions
           </span>
 
           <h1 className="mt-4 text-4xl font-bold leading-[1.06] tracking-tight text-foreground sm:text-5xl lg:text-[3.05rem]">
