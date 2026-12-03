@@ -90,6 +90,50 @@ export async function checkClientLogin(
   typed: string,
   password: string,
 ): Promise<ClientAccount | null> {
+  const found = await findClient(typed);
+  if (!found || !found.is_active) return null;
+  if (!found.password_hash || !found.password_salt) return null;
+  if (!passwordMatches(password, found.password_hash, found.password_salt)) return null;
+
+  // Stamped here rather than in currentClient, which runs on every page
+  // view: this answers "when did they last come to look", and a write on
+  // each request would answer "when did they last load a page", besides
+  // writing to the clients table a few times a minute while they read.
+  // A failure to record it must not stop them signing in.
+  await withDb(async (db) => {
+    await db.execute("UPDATE clients SET last_login_at = NOW() WHERE id = ?", [found.id]);
+    return true;
+  });
+
+  return { id: found.id, slug: found.slug, name: found.name };
+}
+
+/**
+ * The password check, with one concession to how these are delivered.
+ *
+ * We generate these passwords and send them to a client in a message.
+ * They read them off a phone and paste them, and a paste off a phone
+ * very often carries a trailing space. The password is tried exactly as
+ * typed first, so nothing about an existing password changes; only if
+ * that fails is the trimmed version tried. A password that genuinely
+ * ends in a space still works, and somebody whose paste picked one up
+ * gets in instead of being told their password is wrong when it is not.
+ */
+function passwordMatches(typed: string, hash: string, salt: string): boolean {
+  if (verifyPassword(typed, hash, salt)) return true;
+  const trimmed = typed.trim();
+  return trimmed !== typed && verifyPassword(trimmed, hash, salt);
+}
+
+/**
+ * Finds the row whoever is typing meant, or null.
+ *
+ * Pulled out of checkClientLogin so that the admin page's "why can't
+ * this client get in" check runs the same lookup rather than its own.
+ * A diagnosis that does not use the real lookup is a diagnosis that
+ * will one day disagree with it, and be believed.
+ */
+async function findClient(typed: string): Promise<ClientRow | null> {
   const name = normaliseAccountName(typed);
   const squashed = squashAccountName(typed);
   const email = typed.trim().toLowerCase();
@@ -122,21 +166,58 @@ export async function checkClientLogin(
     return rows.find((row) => row.slug === name) ?? rows[0];
   });
 
-  if (!found || !found.is_active) return null;
-  if (!found.password_hash || !found.password_salt) return null;
-  if (!verifyPassword(password, found.password_hash, found.password_salt)) return null;
+  return found ?? null;
+}
 
-  // Stamped here rather than in currentClient, which runs on every page
-  // view: this answers "when did they last come to look", and a write on
-  // each request would answer "when did they last load a page", besides
-  // writing to the clients table a few times a minute while they read.
-  // A failure to record it must not stop them signing in.
-  await withDb(async (db) => {
-    await db.execute("UPDATE clients SET last_login_at = NOW() WHERE id = ?", [found.id]);
-    return true;
-  });
+/**
+ * Why a client cannot get in, for the admin page only.
+ *
+ * This exists because of a morning spent on "Plated Up will not log in
+ * and I do not know why". The login tells everybody the same thing
+ * whatever went wrong, which is right — telling a stranger that an
+ * account name exists but the password is wrong is telling them half of
+ * what they need. But it left the one person entitled to know with the
+ * same four words as an attacker, and no way to find out which of four
+ * quite different things had happened: the name was not the one we
+ * stored, the account had been switched off, no password had ever been
+ * set on it, or the password really was wrong.
+ *
+ * So the detail goes here, behind the admin login, where the person
+ * reading it already has every one of these clients' data in front of
+ * them anyway.
+ */
+export type LoginVerdict =
+  | "ok"
+  | "no-account"
+  | "switched-off"
+  | "no-password"
+  | "wrong-password"
+  | "no-database";
 
-  return { id: found.id, slug: found.slug, name: found.name };
+export async function diagnoseClientLogin(
+  typed: string,
+  password: string,
+): Promise<{ verdict: LoginVerdict; accountName: string | null; businessName: string | null }> {
+  // Told apart from "no such account" on purpose: a database that is
+  // down looks exactly like a client who does not exist, and that is
+  // the wrong thing to tell somebody who is trying to fix a login.
+  const reachable = await withDb(async () => true);
+  if (!reachable) {
+    return { verdict: "no-database", accountName: null, businessName: null };
+  }
+
+  const found = await findClient(typed);
+  if (!found) return { verdict: "no-account", accountName: null, businessName: null };
+
+  const who = { accountName: found.slug, businessName: found.name };
+  if (!found.is_active) return { verdict: "switched-off", ...who };
+  if (!found.password_hash || !found.password_salt) {
+    return { verdict: "no-password", ...who };
+  }
+  if (!passwordMatches(password, found.password_hash, found.password_salt)) {
+    return { verdict: "wrong-password", ...who };
+  }
+  return { verdict: "ok", ...who };
 }
 
 export async function startClientSession(clientId: number): Promise<void> {

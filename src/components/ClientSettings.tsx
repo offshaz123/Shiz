@@ -450,6 +450,19 @@ export function ClientSettings({ client }: { client: AdminClient }) {
           title="The account"
           note="A new password is shown to you once here and stored hashed, so nobody can read it back afterwards, including us. Switching a client off takes their login away without deleting anything."
         >
+          <div className="rounded-xl border border-border bg-background p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+              What they type to sign in
+            </p>
+            <p className="mt-1 font-mono text-sm text-foreground">{client.slug}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">
+              Capitals, spaces and missing hyphens are all forgiven, so &ldquo;{client.name}&rdquo;
+              works too. Their email address works as well, if we hold the right one.
+            </p>
+          </div>
+
+          <LoginCheck client={client} />
+
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -474,6 +487,120 @@ export function ClientSettings({ client }: { client: AdminClient }) {
         </Group>
         </div>
       </section>
+    </div>
+  );
+}
+
+/**
+ * "Why will this client not log in?", answered.
+ *
+ * Walid spent a morning on exactly that question about one client and
+ * had nothing to go on, because the portal says the same thing for a
+ * wrong account name, a switched-off account, an account with no
+ * password on it and a wrong password. It has to: a login box on the
+ * open internet that distinguishes those is a login box that confirms
+ * which account names are real.
+ *
+ * This runs the same lookup the portal runs and says which of the four
+ * it was. It starts no session and changes nothing — the client is not
+ * signed in by somebody checking.
+ */
+function LoginCheck({ client }: { client: AdminClient }) {
+  const [typed, setTyped] = useState(client.slug);
+  const [password, setPassword] = useState("");
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const WORDS: Record<string, string> = {
+    ok: "That works. These details sign in to the portal.",
+    "no-account": "Nothing matches what is typed in the box. Check the account name above.",
+    "switched-off":
+      "The account name and password are fine, but this account is switched off. Switch it back on below.",
+    "no-password":
+      "This account has no password on it at all, so nothing will sign in. Reset the password below.",
+    "wrong-password": "The account is found and active. The password is wrong.",
+    "no-database": "Could not reach the database, so this could not be checked.",
+  };
+
+  async function check() {
+    setChecking(true);
+    setAnswer(null);
+    try {
+      const res = await fetch("/api/admin/clients", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ typed, password }),
+      });
+      const data = (await res.json()) as { verdict?: string };
+      setAnswer(WORDS[data.verdict ?? ""] ?? "Could not check that.");
+    } catch {
+      setAnswer("Could not check that.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-background p-3">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+        Check a login
+      </p>
+      <p className="mt-1 text-[11px] leading-relaxed text-muted">
+        Type what the client is typing. The portal only ever says &ldquo;those details are not
+        right&rdquo;, whatever the reason; this says which reason.
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder="Account name or email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          className={`flex-1 ${INPUT}`}
+        />
+        <input
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="The password they are using"
+          type="password"
+          className={`flex-1 ${INPUT}`}
+        />
+        <button
+          type="button"
+          onClick={check}
+          disabled={checking || !typed}
+          className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground disabled:opacity-40"
+        >
+          {checking ? "Checking..." : "Check"}
+        </button>
+      </div>
+      {answer && <p className="mt-2 text-xs font-medium text-foreground">{answer}</p>}
+
+      <button
+        type="button"
+        onClick={async () => {
+          setAnswer(null);
+          try {
+            const res = await fetch("/api/admin/clients", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ clearLockouts: true }),
+            });
+            const data = (await res.json()) as { cleared?: number };
+            setAnswer(
+              data.cleared
+                ? "Cleared. They can try again now."
+                : "Nothing was locked out.",
+            );
+          } catch {
+            setAnswer("Could not clear that.");
+          }
+        }}
+        className="mt-2 text-[11px] font-medium text-muted underline underline-offset-2 hover:text-foreground"
+      >
+        They are seeing &ldquo;too many tries&rdquo; — let them try again now
+      </button>
     </div>
   );
 }

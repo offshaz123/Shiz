@@ -10,6 +10,8 @@ import { logAction } from "@/lib/staff";
 async function allowed(): Promise<boolean> {
   return canSee(await currentUser(), "clients");
 }
+import { diagnoseClientLogin } from "@/lib/client-auth";
+import { clearAllClientLockouts } from "@/lib/login-attempts";
 import { clientNameById, createClient, listClients, setClientActive, setClientBranding, setClientPassword, setClientReviews, setClientSpend, setClientTrade, setDefaultLeadValue } from "@/lib/clients";
 
 export const runtime = "nodejs";
@@ -161,4 +163,44 @@ export async function PATCH(request: Request) {
   }
 
   return NextResponse.json({ error: "nothing_to_do" }, { status: 400 });
+}
+
+/**
+ * "Why will this client not log in?"
+ *
+ * Runs the real login lookup and reports which gate it stopped at. The
+ * portal itself says the same four words whatever happened, which is
+ * right for a login box facing the internet and useless for the person
+ * who has to fix it — a wrong account name, an account switched off, an
+ * account with no password on it and a genuinely wrong password all
+ * look identical from out there.
+ *
+ * Behind the admin login, so the only person who can read it is already
+ * looking at these clients' leads and invoices on the next page along.
+ * Nothing is written and no session is started: it answers and stops.
+ */
+export async function PUT(request: Request) {
+  const denied = await guard();
+  if (denied) return denied;
+
+  const body = await request.json().catch(() => null);
+
+  // Letting a client back in who has locked themselves out by typing.
+  if (body?.clearLockouts === true) {
+    await logAction(await actor(), "cleared-lockouts", "client logins", "cleared the login lockouts");
+    const cleared = await clearAllClientLockouts();
+    return NextResponse.json({ cleared });
+  }
+
+  const typed = typeof body?.typed === "string" ? body.typed : "";
+  const password = typeof body?.password === "string" ? body.password : "";
+  if (!typed) return NextResponse.json({ error: "nothing_typed" }, { status: 400 });
+
+  // Logged like any other look at somebody's account. A person checking
+  // a client's password is a reasonable thing to do and a reasonable
+  // thing to have a record of.
+  await logAction(await actor(), "checked-login", typed.slice(0, 120), "tried the client login");
+
+  const result = await diagnoseClientLogin(typed, password);
+  return NextResponse.json(result);
 }

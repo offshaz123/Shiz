@@ -78,3 +78,27 @@ export async function clearAttempts(ip: string, kind: LoginKind = "admin"): Prom
     await db.execute(`DELETE FROM login_attempts WHERE scope = ? AND ip = ?`, [kind, ip.slice(0, 64)]);
   });
 }
+
+/**
+ * Clears every client lockout at once.
+ *
+ * For the admin page. A locked-out client is locked out by their
+ * address, and the person they ring for help does not know what that
+ * address is — so clearing one specifically is not something anybody
+ * can do. Clearing the lot is, and it costs nothing: the only thing it
+ * removes is a count of recent wrong passwords, and a stranger still
+ * guessing rebuilds their own count within seconds.
+ *
+ * Deliberately limited to the client scope. The admin login's own lock
+ * is the one guarding the owner's password and is not clearable from
+ * behind that same login.
+ */
+export async function clearAllClientLockouts(): Promise<number> {
+  const gone = await withDb(async (db) => {
+    const [result] = await db.execute<ResultSetHeader>(
+      `DELETE FROM login_attempts WHERE scope = 'client'`,
+    );
+    return result.affectedRows;
+  });
+  return gone ?? 0;
+}
