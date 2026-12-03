@@ -5,6 +5,7 @@ import { canBuildPreview, worthAPreview } from "./preview-worth-it";
 import { previewWouldWork } from "./preview-quality";
 import { prospectUnsubscribeUrl } from "./unsubscribe-url";
 import {
+  busiestRecentDay,
   claimForFirstEmail,
   countQueueBlockers,
   countStepOneSent,
@@ -64,6 +65,16 @@ const MAX_PER_RUN = 12;
  */
 const LINKS_PER = 7;
 const OUT_OF = 20;
+
+/**
+ * The smallest day the climb will ever allow, per country.
+ *
+ * Without a floor, doubling the busiest recent day means a domain that
+ * has sent nothing for a fortnight can never start again: twice nothing
+ * is nothing. Twelve is a batch on the old plan — small enough to be
+ * unremarkable from a cold start, big enough to be worth a morning.
+ */
+const FLOOR_PER_DAY = 12;
 
 /** The floor for a batch of this size, rounded up, never above the batch. */
 function linkFloor(batch: number): number {
@@ -165,6 +176,10 @@ export type SequenceSummary = {
    *  difference is the whole point: one is a quiet list and the other is
    *  a list that is being held back by the email plan. */
   outOfAllowance: boolean;
+  /** True when a country stopped for the day because of the climb limit
+   *  rather than the sending hours or an empty list — the volume is
+   *  being raised gradually and today's share has gone. */
+  rampedUp: boolean;
   /** False when the inbox could not be read, which is why nothing was sent. */
   repliesChecked: boolean;
   /** Live sequences left untouched because the inbox could not be read. The
@@ -294,10 +309,35 @@ async function startNewSequences(summary: SequenceSummary): Promise<void> {
     // be taken back.
     if (already === null) continue;
     const room = allowanceNow(region, already, now);
-    if (room > 0) perRegion.set(region, Math.min(room, ramp));
+
+    // And a third ceiling: no large jump on yesterday.
+    //
+    // The mailbox plan went from a hundred messages a day to a thousand
+    // in one purchase. On the arithmetic alone that takes this country
+    // from twelve new businesses a day to eighty-one a batch, overnight,
+    // from the same address the invoices and the enquiry replies leave
+    // from — days after that address had a hundred and three messages
+    // refused for going over its limit.
+    //
+    // Mail providers read a jump of that shape as an account somebody
+    // else has got into, and what they do about it lands on the address
+    // Walid's customers write to. So the day's figure may be double the
+    // busiest day of the last fortnight and no more, which reaches any
+    // ceiling worth having inside a week and never in one morning. A
+    // list that cannot be read is not treated as a quiet fortnight.
+    const recent = await busiestRecentDay(region);
+    if (recent === null) continue;
+    const steady = Math.max(FLOOR_PER_DAY, recent * 2);
+    const climbed = Math.max(0, steady - already);
+
+    const allowance = Math.min(room, ramp, climbed);
+    if (allowance > 0) perRegion.set(region, allowance);
+    else if (climbed <= 0 && room > 0) summary.rampedUp = true;
   }
   if (perRegion.size === 0) {
-    summary.whyNothingNew = "outside both countries' sending hours";
+    summary.whyNothingNew = summary.rampedUp
+      ? "today's share of the gradual volume increase has gone — more tomorrow"
+      : "outside both countries' sending hours";
     return;
   }
 
@@ -453,6 +493,7 @@ export async function runProspectSequence(): Promise<SequenceSummary> {
     bounced: 0,
     considered: 0,
     outOfAllowance: false,
+    rampedUp: false,
     repliesChecked: true,
     held: 0,
     whyNothingNew: "",

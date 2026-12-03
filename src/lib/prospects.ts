@@ -776,6 +776,43 @@ export async function countStepOneSentSince(
 }
 
 /**
+ * The most first emails sent on any one day in the last fortnight, for
+ * this country.
+ *
+ * Used to stop the day's allowance jumping. The mailbox plan went from
+ * a hundred messages a day to a thousand in one purchase, which on the
+ * arithmetic alone takes the cold sending from twenty-four new
+ * businesses a day to three hundred — overnight, from the same address
+ * the client work and the enquiry replies go out from, days after that
+ * address had a hundred and three messages refused.
+ *
+ * Mail providers read a jump like that as a compromised account, and
+ * the damage lands on the address Walid's customers write to. The
+ * busiest recent day is the honest baseline: it recovers the pace
+ * quickly if sending has been paused for a week, and it refuses to let
+ * one day's figure be a multiple of anything this domain has actually
+ * done.
+ */
+export async function busiestRecentDay(region: Region): Promise<number | null> {
+  return withDb(async (db) => {
+    const [[row]] = await db.query<(RowDataPacket & { n: number })[]>(
+      `SELECT COALESCE(MAX(daily), 0) AS n FROM (
+         SELECT COUNT(*) AS daily
+           FROM prospect_emails e
+           JOIN prospects p ON p.id = e.prospect_id
+          WHERE e.step = 1 AND e.status = 'sent'
+            AND p.region = ?
+            AND e.sent_at >= DATE_SUB(CURDATE(), INTERVAL 14 DAY)
+            AND e.sent_at < CURDATE()
+          GROUP BY DATE(e.sent_at)
+       ) AS days`,
+      [region],
+    );
+    return Number(row?.n ?? 0);
+  });
+}
+
+/**
  * Why the businesses nobody has written to yet cannot be written to.
  *
  * "Nobody is queued" is not an answer. On the evening this was written

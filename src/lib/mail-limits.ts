@@ -12,8 +12,26 @@
  * numbers out, safe on either side of the wire.
  */
 
-/** Hostinger's Free Business Email allowance, per mailbox, per day. */
-export const DEFAULT_CAP = 100;
+/**
+ * The mailbox's allowance, per day.
+ *
+ * One thousand because that is what the mailbox is actually on. The
+ * Hostinger API reports the plan as `business_s_v2`, Starter Business
+ * Email, with `rate_limit_outbound: "1000/86400"` — a thousand messages
+ * per twenty-four hours. It was a hundred until Walid upgraded, which
+ * is the ceiling that caused a hundred and three messages to be refused
+ * in one day, invoices among them.
+ *
+ * Kept here rather than in an environment variable because changing one
+ * on this host means re-sending every variable the site has, secrets
+ * included, through an endpoint that reads them back masked. A number
+ * in a file that deploys itself is the safer of the two. MAIL_DAILY_CAP
+ * still overrides it if it is ever set.
+ *
+ * If the plan changes again, this is the number to change, and the only
+ * one: the size of a sending batch is worked out from it.
+ */
+export const DEFAULT_CAP = 1000;
 
 /**
  * Held back from cold outreach for the mail that has to go.

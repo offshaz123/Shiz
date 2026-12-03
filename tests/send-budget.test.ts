@@ -26,15 +26,17 @@ import {
  * while the mail that matters still has some.
  */
 
-test("the mailbox's allowance is the Hostinger plan's hundred a day", () => {
+test("the allowance matches the plan the mailbox is actually on", () => {
   delete process.env.MAIL_DAILY_CAP;
   assert.equal(dailyCap(), DEFAULT_CAP);
-  assert.equal(DEFAULT_CAP, 100);
+  // Starter Business Email: the Hostinger API reports this mailbox as
+  // rate_limit_outbound "1000/86400". If the plan changes, this changes.
+  assert.equal(DEFAULT_CAP, 1000);
 });
 
-test("a bigger mailbox plan is one environment variable, not a deploy", () => {
-  process.env.MAIL_DAILY_CAP = "1000";
-  assert.equal(dailyCap(), 1000);
+test("the environment can still override the plan's number", () => {
+  process.env.MAIL_DAILY_CAP = "3000";
+  assert.equal(dailyCap(), 3000);
   delete process.env.MAIL_DAILY_CAP;
 });
 
