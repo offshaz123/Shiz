@@ -313,6 +313,19 @@ export function grantablePages(): AdminPage[] {
 }
 
 /**
+ * The pages everybody gets without being given them.
+ *
+ * Needed on the Team screen. That screen draws a tickbox per grantable
+ * page, so a page nobody has to be granted appears nowhere on it —
+ * which made it look as though staff did not have the guide at all.
+ * They did; there was simply no way to see it from the side where
+ * access is managed.
+ */
+export function alwaysOnPages(): AdminPage[] {
+  return ADMIN_PAGES.filter((p) => p.alwaysOn);
+}
+
+/**
  * Which page an address belongs to.
  *
  * Longest match first, so /admin/clients/4/invoices resolves to clients

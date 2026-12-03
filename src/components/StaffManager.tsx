@@ -10,7 +10,7 @@ import {
   updatePages,
   type StaffFormState,
 } from "@/app/admin/staff/actions";
-import { grantablePages } from "@/lib/admin-pages";
+import { alwaysOnPages, grantablePages } from "@/lib/admin-pages";
 import { REGIONS, REGION_INFO } from "@/lib/regions";
 import type { Staff, StaffTally, Activity, Sitting, DayReport } from "@/lib/staff";
 import { clashes, clashWords } from "@/lib/extensions";
@@ -560,6 +560,23 @@ function PersonPanel({
           Switching a page off hides it from them and blocks the address, even if they type it in.
           Nothing is deleted and nothing changes for you.
         </p>
+
+        {/* The pages that need no permission. Listed because they have
+            no tickbox, so from this screen it looked as though nobody
+            had them — the guide in particular, which is the first thing
+            a new person should read. */}
+        <div className="mt-4 rounded-xl border border-border bg-background px-3.5 py-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+            Everybody gets these already
+          </p>
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {alwaysOnPages().map((page) => (
+              <li key={page.key} className="text-xs text-muted">
+                <span className="font-semibold text-foreground">{page.label}</span> — {page.hint}
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="mt-4 border-t border-border pt-4">
           <PanelHeading

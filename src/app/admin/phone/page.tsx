@@ -149,7 +149,34 @@ export default async function PhonePage() {
           that works with it. Pick the one for your laptop.
         </p>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {/* The browser phone first, because it is the one that cannot go
+            wrong: nothing to install, nothing to configure, works the
+            same on a Mac, a Windows laptop or a borrowed machine. The
+            downloads below are for somebody who wants a proper app. */}
+        <div className="mt-4 rounded-2xl border border-brand-pink/40 bg-brand-pink/5 p-4">
+          <p className="text-sm font-bold text-foreground">
+            Easiest: no download at all
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            The phone company has a phone that runs in your web browser. Sign in with the same
+            details and you can make calls straight away — nothing to install, and it works the
+            same on a Mac or a Windows laptop.
+          </p>
+          <a
+            href="https://my.zadarma.com/webphone/"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="mt-3 inline-block rounded-lg border border-brand-pink bg-brand-pink/10 px-3 py-1.5 text-xs font-semibold text-foreground"
+          >
+            Open the web phone ↗
+          </a>
+        </div>
+
+        <p className="mt-5 text-xs font-semibold text-foreground">
+          Or install an app on your laptop
+        </p>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-surface p-4">
             <p className="text-sm font-bold text-foreground">Windows</p>
             <p className="mt-1 text-xs text-muted">
@@ -175,12 +202,12 @@ export default async function PhonePage() {
               Zoiper. Free version is enough — it will offer you a paid one, you do not need it.
             </p>
             <a
-              href="https://www.zoiper.com/en/voip-softphone/download/zoiper5"
+              href="https://www.zoiper.com/en/voip-softphone/download/current#mac"
               target="_blank"
               rel="noreferrer noopener"
               className="mt-3 inline-block rounded-lg border border-brand-pink px-3 py-1.5 text-xs font-semibold text-foreground"
             >
-              zoiper.com ↗
+              zoiper.com — Mac download ↗
             </a>
             <p className="mt-2 text-[11px] text-muted">
               Zoiper also works on Windows if MicroSIP gives you trouble.
