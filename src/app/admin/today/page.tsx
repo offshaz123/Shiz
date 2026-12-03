@@ -156,7 +156,7 @@ export default async function AdminTodayPage() {
 
                   {(group.id === "fresh" || group.id === "emailed") && (
                     <p className="w-full text-xs leading-relaxed text-muted">
-                      {callScript(p, p.emailCount).reason}{" "}
+                      {callScript(p, p.emailCount, who.name).reason}{" "}
                       <Link
                         href={`/admin/prospects/${p.id}`}
                         className="font-semibold text-brand-pink hover:underline"

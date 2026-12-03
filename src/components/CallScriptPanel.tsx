@@ -68,14 +68,20 @@ export function CallScriptPanel({
 }) {
   const [showObjections, setShowObjections] = useState(false);
 
+  // Called "Script", which is the word Walid uses when he is telling
+  // somebody what to do before they dial. A button named one thing and
+  // referred to as another is a button that gets looked for and not
+  // found. Marked out from the row's other controls on purpose: it is
+  // the one to press before the call, every time, and the only one
+  // where pressing it first changes how the call goes.
   if (!open) {
     return (
       <button
         type="button"
         onClick={onToggle}
-        className="rounded-lg border border-border px-2.5 py-1 font-semibold hover:border-brand-pink hover:text-foreground"
+        className="rounded-lg border border-brand-pink/50 bg-brand-pink/5 px-2.5 py-1 font-semibold text-foreground hover:border-brand-pink"
       >
-        What to say
+        Script
       </button>
     );
   }
@@ -84,7 +90,7 @@ export function CallScriptPanel({
     <div className="mt-3 w-full rounded-xl border border-brand-pink/40 bg-background px-3.5 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-xs font-bold text-foreground">
-          What to say
+          Script — what to say
           {ringingSince ? (
             <span className="ml-3 text-xs">
               <Timer since={ringingSince} limit={script.minutes} />

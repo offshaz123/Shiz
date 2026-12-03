@@ -100,7 +100,12 @@ export default async function ProspectProfile({
                 ? "Scanned, but nothing worth writing about was found, so the first email has nothing true to say."
                 : "Scanned, has findings and an address: due a first email on the next run.";
 
-  const script = callScript(prospect, sent.length);
+  // Who is calling, so the opener uses their own name. Without this it
+  // falls back to the owner's, and an agent reads a stranger somebody
+  // else's name down the phone — which is both odd for them and the one
+  // thing the opener cannot survive, since the whole point of it is to
+  // sound like a person rather than a script.
+  const script = callScript(prospect, sent.length, who.name);
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8">

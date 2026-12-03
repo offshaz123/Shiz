@@ -26,6 +26,7 @@ export type PageKey =
   | "company"
   | "scan"
   | "phone"
+  | "guide"
   | "office"
   | "health"
   | "staff"
@@ -206,6 +207,30 @@ export const ADMIN_PAGES: AdminPage[] = [
     label: "Scan a site",
     hint: "Audit any website — safe to show a customer",
     canGrant: true,
+    onByDefault: true,
+  },
+  {
+    key: "guide",
+    group: "day",
+    href: "/admin/guide",
+    label: "How it all works",
+    hint: "Read this first — what the system does and what you do",
+    sections: [
+      { id: "shape", label: "The whole thing in one minute" },
+      { id: "finding", label: "Where the businesses come from" },
+      { id: "scanning", label: "What the scan does" },
+      { id: "website", label: "Website or no website" },
+      { id: "emails", label: "What the emails do on their own" },
+      { id: "calling", label: "Your job: the call list" },
+      { id: "outcomes", label: "What to press after a call" },
+      { id: "words", label: "Words you will see" },
+    ],
+    // Everybody, always. It is the page that explains the others, so
+    // needing permission for it is the wrong way round — a new person
+    // who cannot read it is a new person who has to be told everything
+    // twice.
+    alwaysOn: true,
+    canGrant: false,
     onByDefault: true,
   },
   {

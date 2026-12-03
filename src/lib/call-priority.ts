@@ -41,6 +41,15 @@ export const URGENCY_WORD: Record<Urgency, string> = {
 /** Days before a found business is stale enough to be worth less. */
 const GOING_OFF_AFTER = 30;
 
+/** "yesterday", "3 days ago" — for a reason somebody reads aloud. */
+function whenWords(value: string, now: number): string {
+  const days = daysSince(value, now);
+  if (days === null) return "";
+  if (days === 0) return "today";
+  if (days === 1) return "yesterday";
+  return `${days} days ago`;
+}
+
 function daysSince(value: string | null, now: number): number | null {
   if (!value) return null;
   const at = new Date(value);
@@ -89,6 +98,50 @@ export function planCall(prospect: Prospect, now = Date.now()): CallPlan {
       reasons: ["They asked you to ring back, and that was today or earlier."],
       opener: "You asked me to give you a ring back about your marketing.",
     };
+  }
+
+  /**
+   * They have been back to look at the page we built them.
+   *
+   * This is the strongest thing on the whole list and until now it was
+   * not read at all — worse, a business that had been emailed and had
+   * not replied was scored *down* ten, so somebody who had opened their
+   * new homepage four times sank below a business nobody had ever
+   * touched. Walid spotted it from the other end: the call list was a
+   * mix, with no way to see who was warm.
+   *
+   * It is a different kind of signal from everything else here. The
+   * rest is what is wrong with their business, inferred from a scan.
+   * This is a thing they did. Somebody who opens a page about their own
+   * company three times has shown it to somebody, or gone back to think
+   * about it, and that is a conversation waiting to happen rather than
+   * a cold call.
+   *
+   * Counted from one, because even a single open means the email was
+   * read and the link was worth clicking, which puts them ahead of a
+   * stranger. Two or more makes it the morning's first call.
+   */
+  const opens = prospect.preview?.opens ?? 0;
+  if (opens >= 2) {
+    return {
+      urgency: "today",
+      score: 900 + Math.min(opens, 20),
+      reasons: [
+        `They have opened the website we built them ${opens} times${
+          prospect.preview?.lastOpenedAt ? `, most recently ${whenWords(prospect.preview.lastOpenedAt, now)}` : ""
+        }. Ring them before they forget it.`,
+        "Open by asking what they thought of it, not by selling.",
+      ],
+      opener: `I sent you over a new version of your website a few days ago — did you get a chance to look at it?`,
+    };
+  }
+  if (opens === 1) {
+    score += 60;
+    reasons.push(
+      `They opened the website we built them${
+        prospect.preview?.lastOpenedAt ? ` ${whenWords(prospect.preview.lastOpenedAt, now)}` : ""
+      }. They have seen it, so this is not a cold call.`,
+    );
   }
 
   // No website at all. The biggest thing we sell and the easiest call to
@@ -149,9 +202,14 @@ export function planCall(prospect: Prospect, now = Date.now()): CallPlan {
         ? `The email address on their website (${prospect.email}) does not work — anything sent to it bounces.`
         : "The email address on their website does not work.",
     );
-  } else if (prospect.emailCount > 0) {
+  } else if (prospect.emailCount > 0 && opens === 0) {
     // Already being emailed, so the phone is the second attempt rather than
     // the first. Worth less, not worthless.
+    //
+    // Only when they have not opened the page. "Three emails, no reply"
+    // and "three emails, and they went and looked at what was in them"
+    // are opposite facts, and reading them the same way is what buried
+    // the warmest businesses on the list underneath the coldest.
     score -= 10;
     reasons.push(
       `${prospect.emailCount} email${prospect.emailCount === 1 ? "" : "s"} already sent, no reply.`,

@@ -362,7 +362,9 @@ export function ProspectFinder({
    * Scrolling past the first to reach the second is not a filter, it is a
    * scroll, and after a week nobody does it.
    */
-  const [view, setView] = useState<"today" | "no-site" | "has-site" | "all">("today");
+  const [view, setView] = useState<
+    "warm" | "today" | "no-site" | "has-site" | "no-answer" | "called" | "all"
+  >("warm");
 
   /**
    * Which country's list.
@@ -822,6 +824,33 @@ export function ProspectFinder({
   const withSite = prospects.filter((p) => p.website);
 
   /**
+   * The warmest businesses on the list: the ones who have been back to
+   * look at the page we built them.
+   *
+   * Walid's point, and he was right about the shape of it: the list was
+   * a mix. A business that had opened its new homepage four times sat
+   * somewhere in the middle of two hundred strangers with nothing to
+   * mark it out, and these are the only rows on the page where somebody
+   * has actually done something. They are the first call of the day.
+   */
+  const warm = prospects
+    .filter((p) => (p.preview?.opens ?? 0) > 0)
+    .sort((a, b) => (b.preview?.opens ?? 0) - (a.preview?.opens ?? 0));
+
+  /**
+   * Rung, nobody picked up.
+   *
+   * Its own tab because otherwise it is nowhere: a business rung once
+   * with no answer goes back into the pile and the only way to find it
+   * again is to remember the name. Second attempts are most of this job
+   * and they were the hardest thing on the page to do.
+   */
+  const noAnswer = prospects.filter((p) => p.lastCall?.outcome === "no-answer");
+
+  /** Rung and dealt with, whatever the outcome. The record. */
+  const called = prospects.filter((p) => p.lastCall && p.lastCall.outcome !== "no-answer");
+
+  /**
    * The ones worth ringing before lunch.
    *
    * Taken straight from the same urgency the rows already show, rather than
@@ -837,13 +866,19 @@ export function ProspectFinder({
    * queue that disagrees with the first.
    */
   const inView =
-    view === "today"
-      ? ringToday
-      : view === "no-site"
-        ? noSite
-        : view === "has-site"
-          ? withSite
-          : [...noSite, ...withSite];
+    view === "warm"
+      ? warm
+      : view === "today"
+        ? ringToday
+        : view === "no-site"
+          ? noSite
+          : view === "has-site"
+            ? withSite
+            : view === "no-answer"
+              ? noAnswer
+              : view === "called"
+                ? called
+                : [...noSite, ...withSite];
   const left = inView.filter((p) => !handled.includes(p.id));
   const one = left[0];
   const atNumber = inView.length - left.length + 1;
@@ -1392,9 +1427,12 @@ export function ProspectFinder({
         <div id="list" className="mt-8 scroll-mt-6 border-t border-border pt-6 lg:flex lg:gap-8">
           <nav className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:w-60 lg:shrink-0 lg:flex-col lg:self-start lg:overflow-visible lg:pb-0 lg:sticky lg:top-6 [&::-webkit-scrollbar]:hidden">
             {([
+              { value: "warm", label: "Call these first", n: warm.length, hint: "They have opened the website we built them. Warmest calls on the list." },
               { value: "today", label: "Ring today", n: ringToday.length, hint: "Callbacks due and the strongest reasons" },
               { value: "no-site", label: "No website", n: noSite.length, hint: "Nothing to criticise, something to build" },
               { value: "has-site", label: "Has a website", n: withSite.length, hint: "Open with what is wrong with it" },
+              { value: "no-answer", label: "No answer", n: noAnswer.length, hint: "Rung, nobody picked up. Try these again." },
+              { value: "called", label: "Already spoken to", n: called.length, hint: "Rung and dealt with, and what was said" },
               { value: "all", label: "Everyone", n: prospects.length, hint: "The whole list, in order" },
             ] as const).map((t) => (
               <button
@@ -1543,6 +1581,84 @@ export function ProspectFinder({
               </button>
             </div>
           )
+        )}
+
+        {!solo && view === "warm" && prospects.length > 0 && (
+          <Section
+            title={`Call these first (${warm.length})`}
+            note={
+              warm.length === 0
+                ? "Nobody has opened a preview yet. These appear here as soon as somebody does."
+                : "They have opened the website we built them. Ask what they thought of it — do not sell."
+            }
+          >
+            {warm.map((p) => (
+              <Row
+                key={p.id}
+                p={p}
+                busy={busy[p.id]}
+                onSave={save}
+                onScan={scan}
+                onContacted={markContacted}
+                onLogged={load}
+                onDelete={setDeleted}
+                canDial={canDial}
+                callerName={callerName}
+              />
+            ))}
+          </Section>
+        )}
+
+        {!solo && view === "no-answer" && prospects.length > 0 && (
+          <Section
+            title={`No answer (${noAnswer.length})`}
+            note={
+              noAnswer.length === 0
+                ? "Nobody on this list has been rung without an answer."
+                : "Rung once, nobody picked up. Try a different time of day from the last attempt."
+            }
+          >
+            {noAnswer.map((p) => (
+              <Row
+                key={p.id}
+                p={p}
+                busy={busy[p.id]}
+                onSave={save}
+                onScan={scan}
+                onContacted={markContacted}
+                onLogged={load}
+                onDelete={setDeleted}
+                canDial={canDial}
+                callerName={callerName}
+              />
+            ))}
+          </Section>
+        )}
+
+        {!solo && view === "called" && prospects.length > 0 && (
+          <Section
+            title={`Already spoken to (${called.length})`}
+            note={
+              called.length === 0
+                ? "Nobody here has been spoken to yet."
+                : "What was said, and what was agreed. Open one to read the notes."
+            }
+          >
+            {called.map((p) => (
+              <Row
+                key={p.id}
+                p={p}
+                busy={busy[p.id]}
+                onSave={save}
+                onScan={scan}
+                onContacted={markContacted}
+                onLogged={load}
+                onDelete={setDeleted}
+                canDial={canDial}
+                callerName={callerName}
+              />
+            ))}
+          </Section>
         )}
 
         {!solo && view === "today" && prospects.length > 0 && (
