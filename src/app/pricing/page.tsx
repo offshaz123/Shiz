@@ -1,3 +1,5 @@
+import { CurrencyProvider, CurrencySwitch, Price } from "@/components/CurrencySwitch";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { Reveal } from "@/components/Reveal";
 import { PricingSection } from "@/components/PricingSection";
@@ -69,8 +71,18 @@ const faqs = [
   },
 ];
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  // The CDN's guess at where they are, used once to pick the starting
+  // currency. A guess, so the switch is always there and a choice
+  // always wins — a British visitor on an American VPN is one tap from
+  // the prices they actually pay.
+  const country =
+    (await headers()).get("cf-ipcountry") ??
+    (await headers()).get("x-vercel-ip-country") ??
+    null;
+
   return (
+    <CurrencyProvider country={country}>
     <div>
       <BreadcrumbJsonLd
         items={[
@@ -98,6 +110,13 @@ export default function PricingPage() {
             always separate from our fee, and we&apos;ll tell you what to budget before you commit
             to anything.
           </p>
+
+          {/* The switch sits with the prices rather than in the header:
+              it is only meaningful on this page, and a currency control
+              in the nav on a page with no prices is a puzzle. */}
+          <div className="mt-8 flex justify-center">
+            <CurrencySwitch />
+          </div>
 
           <nav className="mt-10 flex flex-wrap justify-center gap-2.5">
             {pricingGroups.map((group) => (
@@ -137,8 +156,17 @@ export default function PricingPage() {
           <div className="mt-12 space-y-6">
             {faqs.map((faq) => (
               <div key={faq.question} className="rounded-2xl border border-border bg-surface p-6">
-                <h3 className="text-base font-semibold text-foreground">{faq.question}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{faq.answer}</p>
+                {/* The questions and answers quote prices in prose —
+                    "the £600 Google Ads price", "roughly £10 to £30 a
+                    month". Converting the cards and leaving these in
+                    pounds would have the page contradict itself
+                    halfway down. */}
+                <h3 className="text-base font-semibold text-foreground">
+                  <Price>{faq.question}</Price>
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  <Price>{faq.answer}</Price>
+                </p>
               </div>
             ))}
           </div>
@@ -149,5 +177,6 @@ export default function PricingPage() {
 
       <StartProjectCta />
     </div>
+    </CurrencyProvider>
   );
 }

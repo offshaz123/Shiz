@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { PricingGroup, PricingPlan } from "@/content/pricing";
+import { Price } from "./CurrencySwitch";
 
 function CheckIcon() {
   return (
@@ -18,13 +19,17 @@ function CheckIcon() {
 function Feature({ text }: { text: string }) {
   if (text.endsWith(":")) {
     return (
-      <li className="pt-0.5 text-sm font-semibold text-foreground">{text}</li>
+      <li className="pt-0.5 text-sm font-semibold text-foreground">
+        <Price>{text}</Price>
+      </li>
     );
   }
   return (
     <li className="flex items-start gap-2.5 text-sm">
       <CheckIcon />
-      <span className="text-muted">{text}</span>
+      <span className="text-muted">
+        <Price>{text}</Price>
+      </span>
     </li>
   );
 }
@@ -48,15 +53,19 @@ function PlanCard({ plan, wide }: { plan: PricingPlan; wide?: boolean }) {
         <div>
           <h3 className="text-lg font-semibold text-foreground">{plan.name}</h3>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-4xl font-bold tracking-tight text-foreground">{plan.price}</span>
+            <span className="text-4xl font-bold tracking-tight text-foreground">
+              <Price>{plan.price}</Price>
+            </span>
             {plan.priceSuffix && <span className="text-sm text-muted">{plan.priceSuffix}</span>}
           </div>
           {plan.term && (
             <span className="mt-3 inline-block rounded-full border border-border px-3 py-1 text-xs font-medium text-muted">
-              {plan.term}
+              <Price>{plan.term}</Price>
             </span>
           )}
-          <p className={`mt-3 text-sm text-muted ${wide ? "max-w-xl" : ""}`}>{plan.tagline}</p>
+          <p className={`mt-3 text-sm text-muted ${wide ? "max-w-xl" : ""}`}>
+            <Price>{plan.tagline}</Price>
+          </p>
         </div>
 
         {wide && (
@@ -117,7 +126,9 @@ export function PricingSection({
           <Heading className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {group.title}
           </Heading>
-          <p className="mt-4 leading-relaxed text-muted">{group.intro}</p>
+          <p className="mt-4 leading-relaxed text-muted">
+            <Price>{group.intro}</Price>
+          </p>
           <Link
             href={`/services/${group.serviceSlug}`}
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-pink hover:underline"
@@ -132,7 +143,9 @@ export function PricingSection({
           ))}
         </div>
 
-        <p className="mt-8 max-w-3xl text-xs leading-relaxed text-muted">{group.footnote}</p>
+        <p className="mt-8 max-w-3xl text-xs leading-relaxed text-muted">
+          <Price>{group.footnote}</Price>
+        </p>
       </div>
     </section>
   );
