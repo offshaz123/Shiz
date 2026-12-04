@@ -1,3 +1,4 @@
+import { topUpStock } from "@/lib/unsplash";
 import { NextResponse } from "next/server";
 import { runAutoSearch, SEARCHES_PER_REGION } from "@/lib/auto-search";
 import { REGIONS } from "@/lib/regions";
@@ -201,5 +202,15 @@ async function run(request: Request) {
       `${stopped ? ` (stopped: ${stopped})` : ""}`,
   );
 
-  return NextResponse.json({ ok: true, waiting, skippedSearch: full, runs, scan, sweep });
+  // Top the stock photo cupboard up while we are here, rather than
+  // adding a second scheduled job to hPanel. This one already runs
+  // regularly, the top-up costs nothing once the cupboard is full —
+  // a run that finds every topic stocked makes no requests at all —
+  // and one scheduler is one thing to keep alive rather than two.
+  const stock = await topUpStock().catch((err) => {
+    console.error("Stock photo top-up:", err);
+    return null;
+  });
+
+  return NextResponse.json({ ok: true, waiting, skippedSearch: full, runs, scan, sweep, stock });
 }

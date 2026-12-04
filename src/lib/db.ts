@@ -429,6 +429,31 @@ export const SCHEMA = [
     KEY idx_until (until_at)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
+  // Stock photographs, collected from Unsplash a few at a time and
+  // kept, so a rebuilt preview for a business with two usable photos
+  // still looks finished. The photographer's name and profile link
+  // are stored with every row because Unsplash's terms require them
+  // to be shown, and a photo we cannot credit is one we cannot use.
+  `CREATE TABLE IF NOT EXISTS stock_photos (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    photo_id VARCHAR(40) NOT NULL,
+    url VARCHAR(500) NOT NULL,
+    thumb VARCHAR(500) NOT NULL,
+    width SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    height SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    colour VARCHAR(16) NOT NULL DEFAULT '',
+    describes VARCHAR(200) NOT NULL DEFAULT '',
+    topic VARCHAR(30) NOT NULL,
+    photographer VARCHAR(120) NOT NULL,
+    photographer_url VARCHAR(300) NOT NULL,
+    download_url VARCHAR(500) NOT NULL,
+    used_count INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uniq_photo (photo_id),
+    KEY idx_topic (topic, used_count)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
   // One row a day, holding every message this site has sent that day,
   // whatever sent it. The mailbox's allowance is a single number and this
   // is the only honest way to count against it. See send-budget.ts.

@@ -52,6 +52,24 @@ export type PreviewInput = {
    *  list what it has not got beside what we would put on it. Labels
    *  rather than the prose findings, because this is a checklist. */
   missing?: string[];
+  /**
+   * Stock photographs to fill out a thin page, from our own cupboard.
+   *
+   * Used only where a picture is decoration — a band behind a section
+   * — and never in the gallery or the "our work" page. Those say
+   * "your own photographs, loaded from your own server", and quietly
+   * mixing in a stock shot of somebody else's kitchen would make a
+   * liar of the page.
+   *
+   * Every one shown is credited by photographer name and linked, which
+   * is not a courtesy: it is what Unsplash's terms require in exchange
+   * for the photographs being free.
+   */
+  stock?: {
+    url: string;
+    photographer: string;
+    photographerUrl: string;
+  }[];
   /** Their Google rating and review count, where we hold them from the
    *  listing rather than from their page. Used in preference, because
    *  Google's numbers are the ones their customers see. */
@@ -343,6 +361,10 @@ export function previewPage(input: PreviewInput): string {
   // Whatever is left over still has a page of its own, but it is the
   // overflow now rather than the only place the pictures appear.
   const gallery = rest.slice(cardShots.length + showcase.length, cardShots.length + showcase.length + 6);
+  // Only used when their own pictures do not go round. A business with
+  // twenty good photographs needs nothing from us, and padding its
+  // page with stock would make it worse rather than better.
+  const stock = rest.length < 6 ? (input.stock ?? []).slice(0, 2) : [];
   const stats = statsFor(input);
   const tel = them.phone.replace(/\s+/g, "");
   const wa = siteConfig.whatsappNumber;
@@ -553,6 +575,18 @@ export function previewPage(input: PreviewInput): string {
   /* Questions and answers. <details> rather than JavaScript: it opens
      without a script, it is keyboard-operable for free, and the text
      of a closed answer is still in the page for Google to read. */
+  /* A photograph behind a section, with the credit Unsplash's terms
+     require. The credit is small but it is never hidden: a licence
+     condition met invisibly is a licence condition not met. */
+  .stockband { position: relative; background-size: cover; background-position: center;
+    padding: 90px 0 70px; margin: 0; }
+  .stockband .wrap { position: relative; z-index: 1; }
+  .stockband h2 { color: #fff; }
+  .stockband .lead { color: rgba(255,255,255,.82); }
+  .stockband .credit { position: absolute; right: 16px; bottom: 10px; margin: 0;
+    font-size: 11px; color: rgba(255,255,255,.62); z-index: 1; }
+  .stockband .credit a { color: rgba(255,255,255,.82); text-decoration: underline; }
+
   .faq { display: grid; gap: 12px; max-width: 760px; }
   .faq details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
     padding: 0 20px; transition: border-color .2s ease; }
@@ -1024,6 +1058,18 @@ ${proposed(
 )}
 </div><!-- /page-contact -->
 </div><!-- /after -->
+
+${
+  stock.length
+    ? `<div class="stockband" style="background-image:linear-gradient(to bottom, rgba(0,0,0,.72), rgba(0,0,0,.72)), url('${esc(stock[0].url)}')">
+  <div class="wrap">
+    <h2 class="rise">Built to be looked at on a phone</h2>
+    <p class="lead rise">Most of the people who find you are standing up, on a small screen, with one thumb. Every part of this page was laid out for that first.</p>
+  </div>
+  <p class="credit">Photograph by <a href="${esc(stock[0].photographerUrl)}?utm_source=shaz_marketing_group&amp;utm_medium=referral" rel="noopener nofollow" target="_blank">${esc(stock[0].photographer)}</a> on <a href="https://unsplash.com/?utm_source=shaz_marketing_group&amp;utm_medium=referral" rel="noopener nofollow" target="_blank">Unsplash</a></p>
+</div>`
+    : ""
+}
 
 <section class="gaps"><div class="wrap">
   <span class="tag rise">What is missing</span>

@@ -1,3 +1,5 @@
+import { creditDownload, photosFor } from "@/lib/stock-photos";
+import { guessTopic } from "@/lib/stock-topic";
 import { byToken, recordOpen, tokenFrom } from "@/lib/previews";
 import { getProspect } from "@/lib/prospects";
 import { merge, otherPages, rebuildFrom } from "@/lib/site-rebuild";
@@ -174,8 +176,23 @@ export async function GET(
     // short page beats a black screen with their name on it.
     if (built.images.length === 0) return stop(them.name, "unreachable");
 
+    // Stock photographs for the bands, if their own pictures run
+    // short. The topic comes from everything we know about them, and
+    // no match means no stock — a generic office photograph behind a
+    // scaffolder's page says nothing and looks like a template.
+    const topic = guessTopic(them.category ?? "", them.industry ?? "", built.services.join(" "));
+    const stock = topic ? await photosFor(topic, 2).catch(() => []) : [];
+    // Unsplash's terms: tell them when a photograph is used. Not
+    // awaited, because a rebuilt page must not wait on it.
+    for (const photo of stock) void creditDownload(photo);
+
     const page = previewPage({
       them: built,
+      stock: stock.map((photo) => ({
+        url: photo.url,
+        photographer: photo.photographer,
+        photographerUrl: photo.photographerUrl,
+      })),
       website: fetched.finalUrl,
       findings: worst.slice(0, 5).map((c) => outreachLine({ label: c.label, why: c.why ?? "" })),
       // Every failed check, not just the worst five: the checklist is
