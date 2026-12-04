@@ -109,6 +109,7 @@ keywords, dealership social strategy).
 - What You're Actually Buying From a Shared Lead Platform (practical how-to)
 - Call Tracking for Google Ads: Knowing Which Ad Made the Phone Ring (Google Ads)
 - What to Do With an Enquiry You Can't Help (lead handling)
+- What AI Search Can Find About Your Business, and Where It Got It (AI / local search)
 
 ## Backlog — industry-specific guides
 - [x] Meta & Instagram Ads for Home & Trade Services (plumbers, electricians, builders) —
@@ -537,7 +538,7 @@ optional — several of these topics are unwritable until somebody checks Google
       Profile activity", "how often to post Google Business Profile" (do NOT repeat the "profiles
       inactive for a month lose visibility" claim — it is one agency blog's anecdote with no
       source behind it. Write the post about what activity consists of, not about a penalty.)
-- [ ] What AI Search Can Find About Your Business, and Where It Got It — target: "AI overviews
+- [x] What AI Search Can Find About Your Business, and Where It Got It — target: "AI overviews
       local business UK", "how AI finds business information" (safe angle: the sources an AI
       answer draws on are the ones you already control — listing, site, reviews. No claims about
       rankings inside AI answers; nothing is published about how they are chosen.)

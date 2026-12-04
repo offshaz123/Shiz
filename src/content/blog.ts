@@ -16,6 +16,80 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "what-ai-search-can-find-about-your-business",
+    title: "What AI Search Can Find About Your Business, and Where It Got It",
+    description:
+      "When someone asks an AI assistant about a business like yours, the answer is built from sources you already control. Here is what those sources are and how to tidy them.",
+    publishedAt: "2026-12-04",
+    keywords: [
+      "AI overviews local business UK",
+      "how AI finds business information",
+      "AI search local business",
+      "what does AI say about my business",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "A growing number of people now ask an assistant before they ask Google, and quite a few never click through to anything. They type something like \"best plumber in Romford who does emergency callouts\" and read whatever comes back.",
+          "That is unsettling if you think of it as a new thing to game. It is much less unsettling once you know where the answer comes from, because it is almost entirely made of things you already own and can edit this afternoon.",
+          "Nobody outside those companies knows how the ranking works, and anybody who tells you they do is guessing. What is knowable is the raw material. That is what this is about.",
+        ],
+      },
+      {
+        heading: "Where the answer actually comes from",
+        paragraphs: [
+          "An AI answer about a local business is assembled from public sources. For a business like yours that usually means four of them, and you control all four.",
+        ],
+        bullets: [
+          "Your Google Business Profile. The name, the category, the address, the hours, the services list, the description, the photos. This is the single densest block of structured fact about you anywhere on the internet.",
+          "Your own website. What you say you do, where you say you do it, and whether a machine can read it without guessing.",
+          "Your reviews. Not just the star number — the words. Review text is where the specific jobs get named.",
+          "Directories and listings that carry your details. Useful when they agree with each other and actively unhelpful when they do not.",
+        ],
+      },
+      {
+        heading: "The one that trips most businesses up",
+        paragraphs: [
+          "Disagreement between sources. If your Google listing says you close at five, your website footer says six, and an old directory entry has a phone number you stopped using in 2022, something has to pick one. You will not get to see which, and you will not get told it happened.",
+          "The fix is boring and it works: decide what the right details are, write them down, and go and make every place say exactly that. Same business name, same spelling, same address format, same number. It is an hour of tidying rather than a project.",
+          "While you are there, check the places you forgot you were listed. Old directory entries outlive the person who created them.",
+        ],
+      },
+      {
+        heading: "Say the specific thing, in the words customers use",
+        paragraphs: [
+          "An assistant answering \"who does emergency boiler repairs on a Sunday in Leeds\" is looking for text that matches that question. A website that says \"comprehensive heating solutions\" matches nothing, because nobody has ever typed that.",
+          "Write the plain version. Which jobs you do, named the way a customer names them. Which towns, named individually rather than as \"the surrounding areas\". Whether you work weekends. Whether there is a callout charge. Whether you do the small jobs or only the big ones.",
+          "This is the same advice as writing a good service page, which is not a coincidence. Material that is clear enough for a person is clear enough for a machine, and the reverse has never been true.",
+        ],
+      },
+      {
+        heading: "Make the facts machine-readable",
+        paragraphs: [
+          "There is a standard way to label business details in a page's code so a machine does not have to infer them. It is called structured data, and for a local business it covers name, address, phone, opening hours, services and reviews.",
+          "Without it, a machine reading your site has to find your opening hours in a sentence and hope it understood. With it, the hours are labelled as hours and there is nothing to get wrong.",
+          "It is a one-off job on a website and it is worth doing properly. We wrote a plainer explanation of it in our post on schema markup, if you want the detail.",
+        ],
+      },
+      {
+        heading: "Go and look at what it says now",
+        paragraphs: [
+          "The most useful thing you can do this week takes five minutes. Open two or three assistants and ask them about your own business, the way a customer would — not by name, but by what you do and where.",
+          "Then ask directly: what do you know about [your business name]? Read the answer carefully. Most of the mistakes you find will be traceable to one of the four sources above, and most of them will be your own out-of-date information rather than anything mysterious.",
+          "Do it again in three months. That is the whole discipline.",
+        ],
+      },
+      {
+        heading: "What not to spend money on",
+        paragraphs: [
+          "There is already a market in services promising to get you into AI answers. Be careful. Nobody has a published ranking formula to optimise against, and anybody selling certainty about one is selling something they cannot deliver.",
+          "What demonstrably helps is unglamorous: a complete and accurate listing, a site that says plainly what you do and where, reviews that mention real jobs, and the same details everywhere. That is also the list that helps ordinary search, and it helps the customer who finds you either way.",
+          "If AI search turns out to matter enormously, you are ready. If it stays a minor channel, you have spent your time on the fundamentals instead. There is no version of this where tidying your own information was the wrong call.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "what-to-do-with-an-enquiry-you-cant-help",
     title: "What to Do With an Enquiry You Can't Help",
     description:
