@@ -217,8 +217,16 @@ export async function scanWithBrowser(
     // load. One jump to the bottom does not: most lazy loaders watch
     // for an element entering the viewport, and jumping past it never
     // puts it there.
-    await page.evaluate(async () => {
-      const wait = (n: number) => new Promise((r) => setTimeout(r, n));
+    //
+    // Passed as a string rather than a function, and the same below.
+    // A function written here is compiled before it is handed over, and
+    // some toolchains wrap every named function in a helper of their own
+    // — esbuild's is `__name`. The browser has never heard of that
+    // helper, so the moment the compiled source arrives it throws
+    // `__name is not defined` and the whole scan returns null. A string
+    // is not compiled, so it cannot pick up a helper that is not there.
+    await page.evaluate(`(async () => {
+      const wait = (n) => new Promise((r) => setTimeout(r, n));
       const step = Math.max(400, window.innerHeight * 0.8);
       for (let y = 0; y < document.body.scrollHeight && y < 20000; y += step) {
         window.scrollTo(0, y);
@@ -226,17 +234,17 @@ export async function scanWithBrowser(
       }
       window.scrollTo(0, 0);
       await wait(200);
-    });
+    })()`);
 
     await page.waitForTimeout(500);
 
-    const images = await page.evaluate(() => {
-      const out: { src: string; area: number }[] = [];
-      const seen = new Set<string>();
+    const images = await page.evaluate<string[]>(`(() => {
+      const out = [];
+      const seen = new Set();
 
-      const add = (raw: string | null | undefined, area: number) => {
+      const add = (raw, area) => {
         if (!raw) return;
-        const src = raw.trim();
+        const src = String(raw).trim();
         if (!src || src.startsWith("data:") || seen.has(src)) return;
         seen.add(src);
         out.push({ src, area });
@@ -250,10 +258,10 @@ export async function scanWithBrowser(
 
       // CSS backgrounds, which never appear in an img tag and are
       // where a great many sites put their best photograph.
-      for (const el of Array.from(document.querySelectorAll<HTMLElement>("*"))) {
+      for (const el of Array.from(document.querySelectorAll("*"))) {
         const bg = getComputedStyle(el).backgroundImage;
         if (!bg || bg === "none") continue;
-        for (const m of bg.matchAll(/url\((['"]?)(.*?)\1\)/g)) {
+        for (const m of bg.matchAll(/url\\((['"]?)(.*?)\\1\\)/g)) {
           const box = el.getBoundingClientRect();
           add(m[2], Math.round(box.width * box.height));
         }
@@ -268,7 +276,7 @@ export async function scanWithBrowser(
         .sort((a, b) => b.area - a.area)
         .map((one) => one.src)
         .slice(0, 40);
-    });
+    })()`);
 
     const html = await page.content();
     const finalUrl = page.url();
