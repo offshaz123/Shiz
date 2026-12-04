@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/Reveal";
 import Image from "next/image";
+import { PhotoStrip } from "@/components/PhotoStrip";
+import { sitePhotos } from "@/content/site-photos";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { services, getService } from "@/content/services";
@@ -121,6 +123,14 @@ export default async function ServicePage({
         </div>
       </section>
 
+      {/* The trade this service is for, before any of the detail. Every
+          service name here is an abstraction — nobody has ever wanted
+          "CRM & automation" — and the picture is what says who it is for.
+          No caption: the "Who it's for" card a little further down says it
+          in words, and the first version printed both, one above the
+          other, in the same wording. */}
+      <PhotoStrip photo={sitePhotos[service.photo]} />
+
       {/* Capped at the asset's native width so it never upscales and softens. */}
       {service.image && (
         <section className="mx-auto max-w-xl px-5 pt-16 sm:px-8">
@@ -140,7 +150,7 @@ export default async function ServicePage({
       )}
 
       <Reveal>
-      <section className="mx-auto max-w-5xl px-5 py-20 sm:px-8">
+      <section className="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-[4.5rem]">
         <div className="rounded-2xl border border-border bg-surface p-7 sm:p-9">
           <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-pink">
             Who it&apos;s for
@@ -197,7 +207,7 @@ export default async function ServicePage({
 
       <Reveal>
       <section className="border-y border-border bg-surface">
-        <div className="mx-auto max-w-5xl px-5 py-20 sm:px-8">
+        <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-[4.5rem]">
           <div className="mx-auto max-w-xl text-center">
             <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Want to know what we&apos;d do for you?
@@ -215,7 +225,7 @@ export default async function ServicePage({
       </Reveal>
 
       <Reveal>
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-[4.5rem]">
         <h2 className="text-xl font-bold text-foreground">Other services</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {others.map((other) => (

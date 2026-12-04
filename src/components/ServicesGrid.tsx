@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { services } from "@/content/services";
+import { CardPhoto } from "./CardPhoto";
+import { sitePhotos } from "@/content/site-photos";
 
 export function ServicesGrid({ heading = true }: { heading?: boolean }) {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+    <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
       {heading && (
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex rounded-full border border-brand-pink/30 bg-brand-pink/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-pink">
@@ -19,13 +21,14 @@ export function ServicesGrid({ heading = true }: { heading?: boolean }) {
         </div>
       )}
 
-      <div className="stagger mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {services.map((service) => (
           <Link
             key={service.slug}
             href={`/services/${service.slug}`}
-            className="group flex flex-col rounded-2xl border border-border bg-surface p-7 transition-colors hover:border-brand-pink/45"
+            className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-7 transition-colors hover:border-brand-pink/45"
           >
+            <CardPhoto photo={sitePhotos[service.photo]} />
             <h3 className="text-lg font-semibold text-foreground group-hover:text-brand-pink">
               {service.name}
             </h3>

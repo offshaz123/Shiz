@@ -9,6 +9,8 @@ import { BreadcrumbJsonLd, ItemListJsonLd } from "@/components/StructuredData";
 import { siteConfig, whatsappHref } from "@/lib/site-config";
 import { services as servicePages } from "@/content/services";
 import { ogImage } from "@/lib/seo";
+import { CardPhoto } from "@/components/CardPhoto";
+import { sitePhotos, type PhotoKey } from "@/content/site-photos";
 
 export const metadata: Metadata = {
   title: "Marketing Services",
@@ -26,30 +28,35 @@ export const metadata: Metadata = {
 const services = [
   {
     title: "Meta & Instagram Ads",
+    photo: "barber" as PhotoKey,
     description:
       "Scroll-stopping campaigns built and managed across Facebook and Instagram, engineered for one goal: qualified enquiries for your business.",
     points: ["Campaign strategy & creative", "Audience targeting & retargeting", "Continuous testing & optimisation"],
   },
   {
     title: "Done-For-You Lead Generation",
+    photo: "workshop" as PhotoKey,
     description:
       "We turn ad clicks into real conversations. Every enquiry is captured, organised and delivered straight to you, in any industry — with a specialism in automotive.",
     points: ["High-converting landing pages", "Instant lead notifications", "Built for automotive & beyond"],
   },
   {
     title: "All Your Socials, One Platform",
+    photo: "restaurant" as PhotoKey,
     description:
       "Instagram, Facebook Messenger, WhatsApp, SMS and email — unified into a single inbox and CRM so every enquiry is seen and nothing slips through the cracks.",
     points: ["One shared inbox for every channel", "Custom pipelines for your business", "Automated follow-up sequences"],
   },
   {
     title: "AI Receptionist & Chatbot",
+    photo: "salon" as PhotoKey,
     description:
       "A 24/7 AI receptionist answers questions, qualifies leads and books appointments even when you're closed — with deeper automation integrations rolling out soon.",
     points: ["Answers FAQs instantly, day or night", "Qualifies & books leads automatically", "Deeper automation integration coming soon"],
   },
   {
     title: "Website Design & Build",
+    photo: "property" as PhotoKey,
     description:
       "Ads can only do so much if they send people to a slow or dated website. We build fast, mobile-first sites designed around one thing: turning visitors into enquiries.",
     points: ["Built to convert, not just to look good", "SEO foundations set up from day one", "From £300 as a standalone project"],
@@ -146,8 +153,9 @@ export default function ServicesPage() {
           {services.map((service) => (
             <div
               key={service.title}
-              className="rounded-3xl border border-border bg-surface p-8 transition-colors hover:border-brand-pink/40"
+              className="group relative isolate overflow-hidden rounded-3xl border border-border bg-surface p-8 transition-colors hover:border-brand-pink/40"
             >
+              <CardPhoto photo={sitePhotos[service.photo]} />
               <h2 className="text-xl font-semibold text-foreground">{service.title}</h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">{service.description}</p>
               <ul className="mt-5 space-y-2.5">
@@ -183,7 +191,7 @@ export default function ServicesPage() {
           sizes="100vw"
           className="pointer-events-none select-none object-cover opacity-[0.10] blur-2xl dark:opacity-[0.20]"
         />
-        <div className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8">
+        <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">
               How It Works

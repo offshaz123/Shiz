@@ -1,3 +1,5 @@
+import type { PhotoKey } from "./site-photos";
+
 export type Service = {
   slug: string;
   name: string;
@@ -17,11 +19,23 @@ export type Service = {
   readMore?: { label: string; href: string };
   /** Optional illustration shown under the intro on the service's own page. */
   image?: { src: string; alt: string; width: number; height: number };
+  /**
+   * A photograph of the kind of business this service is for.
+   *
+   * Every service here is abstract — "CRM & automation" is a phrase, not a
+   * thing you can photograph — and a picture of a dashboard says nothing a
+   * business owner cares about. So each one shows the trade it is for
+   * instead: a coffee shop for the social advertising, an engine for the
+   * Google work people search their way to, a salon for the bookings the
+   * CRM exists to catch. The pairing is the argument.
+   */
+  photo: PhotoKey;
 };
 
 export const services: Service[] = [
   {
     slug: "meta-instagram-ads",
+    photo: "cafe",
     name: "Meta & Instagram Ads",
     teaser:
       "Facebook and Instagram campaigns built for enquiries rather than likes, managed properly and tested continuously.",
@@ -49,6 +63,7 @@ export const services: Service[] = [
   },
   {
     slug: "google-ads",
+    photo: "garage",
     name: "Google Ads",
     teaser:
       "Search campaigns that catch people at the moment they're looking for what you sell, rather than waiting to be found.",
@@ -75,6 +90,7 @@ export const services: Service[] = [
   },
   {
     slug: "crm-automation",
+    photo: "salon",
     name: "CRM & Automation",
     teaser:
       "Every enquiry in one place, tracked through to won or lost, with the follow-up happening whether you remember or not.",
@@ -102,6 +118,7 @@ export const services: Service[] = [
   },
   {
     slug: "seo",
+    photo: "shop",
     name: "SEO & Local Search",
     teaser:
       "Being found when people search, and being named when they ask an AI instead. Both, for one price.",
@@ -134,6 +151,7 @@ export const services: Service[] = [
   },
   {
     slug: "web-design",
+    photo: "trades",
     name: "Website Design & Build",
     teaser:
       "Fast, mobile-first sites built around one job: turning a visitor into an enquiry. From £300.",
@@ -160,6 +178,7 @@ export const services: Service[] = [
   },
   {
     slug: "social-media-management",
+    photo: "restaurant",
     name: "Social Media Management",
     teaser:
       "A profile that looks alive, so the people your ads reach find a business that clearly exists.",
