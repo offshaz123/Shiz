@@ -278,6 +278,12 @@ export function Footer() {
             <a href="/sitemap.xml" className="hover:text-foreground">
               Sitemap
             </a>
+            {/* Unsplash's terms ask for the photographers to be credited
+                with a link. Here rather than under each picture, which is
+                what they suggest and what keeps a sales page readable. */}
+            <Link href="/credits" className="hover:text-foreground">
+              Photo credits
+            </Link>
             {/* Withdrawing consent has to be as easy as giving it, so this
                 sits with the other legal links rather than buried. */}
             <CookieSettingsLink className="hover:text-foreground" />

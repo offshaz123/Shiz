@@ -100,7 +100,7 @@ function Arc() {
 export function WhereWeWork() {
   return (
     <section className="border-t border-border">
-      <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 py-16 lg:py-20 sm:px-8">
         <div className="text-center">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">
             Where we work
@@ -115,7 +115,7 @@ export function WhereWeWork() {
           </p>
         </div>
 
-        <div className="mx-auto mt-12 h-28 max-w-lg sm:h-32">
+        <div className="mx-auto mt-9 h-28 max-w-lg sm:h-32">
           <Arc />
         </div>
 

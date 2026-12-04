@@ -15,7 +15,7 @@ const avgCostPerLead = (totalSpend / totalLeads).toFixed(2);
 export function RealResultsSection() {
   return (
     <section className="border-y border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+      <div className="mx-auto max-w-6xl px-5 py-14 lg:py-[4.5rem] sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">
             Real Campaigns, Real Results
@@ -29,7 +29,7 @@ export function RealResultsSection() {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {results.map((r) => (
             <div
               key={r.industry}

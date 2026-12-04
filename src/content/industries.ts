@@ -1,3 +1,5 @@
+import type { PhotoKey } from "./site-photos";
+
 export type Industry = {
   slug: string;
   name: string;
@@ -12,11 +14,19 @@ export type Industry = {
   readMore?: { label: string; href: string };
   /** Header photograph for the industry's own page. */
   image?: { src: string; alt: string; width: number; height: number };
+  /**
+   * The picture behind this industry's card on the grid. Separate from
+   * `image`, which is the big one at the top of the industry's own page:
+   * four industries have had one of those from the start and four never
+   * did, and a grid where half the cards are flat looks broken.
+   */
+  photo: PhotoKey;
 };
 
 export const industries: Industry[] = [
   {
     slug: "automotive",
+    photo: "garage",
     image: {
       src: "/images/site/ind-automotive.webp",
       alt: "A car raised on a two-post lift in a small independent British garage",
@@ -42,6 +52,7 @@ export const industries: Industry[] = [
   },
   {
     slug: "health-beauty",
+    photo: "salon",
     name: "Health, Beauty & Wellness",
     teaser: "Salons, clinics, aesthetics and treatment rooms — the sector with the strictest advertising rules and the biggest upside.",
     examples: ["Nail salons", "Hair salons", "Barbers", "Beauty clinics", "Aesthetics", "Physiotherapy", "Lash & brow"],
@@ -61,6 +72,7 @@ export const industries: Industry[] = [
   },
   {
     slug: "hospitality",
+    photo: "restaurant",
     image: {
       src: "/images/site/ind-hospitality.webp",
       alt: "The pass of a small restaurant kitchen during service",
@@ -85,6 +97,7 @@ export const industries: Industry[] = [
   },
   {
     slug: "home-trades",
+    photo: "trades",
     image: {
       src: "/images/site/ind-trades.webp",
       alt: "A trade van with its back doors open on a residential street, tools and ladders inside",
@@ -109,6 +122,7 @@ export const industries: Industry[] = [
   },
   {
     slug: "professional-services",
+    photo: "cafe",
     image: {
       src: "/images/site/ind-professional.webp",
       alt: "Colleagues talking together in a bright open-plan office",
@@ -134,6 +148,7 @@ export const industries: Industry[] = [
   },
   {
     slug: "property",
+    photo: "property",
     name: "Property & Real Estate",
     teaser: "Estate agents, lettings and sourcing. A restricted category that most agencies get wrong.",
     examples: ["Estate agents", "Letting agents", "Property sourcing", "Developers", "Investment property"],
@@ -153,6 +168,7 @@ export const industries: Industry[] = [
   },
   {
     slug: "fitness",
+    photo: "gym",
     name: "Gyms & Fitness",
     teaser: "Gyms, studios and personal trainers. Where retention decides what you can afford to spend.",
     examples: ["Gyms", "Studios", "Personal trainers", "Class franchises", "Sports clubs"],
@@ -172,6 +188,7 @@ export const industries: Industry[] = [
   },
   {
     slug: "retail-ecommerce",
+    photo: "shop",
     name: "Retail & E-commerce",
     teaser: "Shops and online stores, where the product does the advertising if you let it.",
     examples: ["Online stores", "Independent retail", "Boutiques", "Product brands", "Local shops"],

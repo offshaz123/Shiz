@@ -536,23 +536,24 @@ body {
    get stuck in.
 --------------------------------------------------------------------------- */
 
+/* Visible. A section is only ever hidden by .reveal-armed, which nothing
+   but JavaScript adds and which JavaScript always takes off again — see
+   Reveal.tsx for why it is this way round rather than the usual way. */
 .reveal {
-  opacity: 0;
-  transform: translateY(22px);
   transition:
     opacity 0.7s cubic-bezier(0.2, 0.75, 0.3, 1),
     transform 0.7s cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
+.reveal.reveal-armed {
+  opacity: 0;
+  transform: translateY(22px);
   will-change: opacity, transform;
 }
 
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-  will-change: auto;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .reveal.reveal-armed {
     opacity: 1;
     transform: none;
     transition: none;
@@ -729,17 +730,18 @@ body {
    broken rather than deliberate, and a twelve-item grid is common.
 --------------------------------------------------------------------------- */
 
+/* Same rule as the section itself: the children are hidden only while the
+   parent is armed, so a card can never be lost to a callback that did not
+   arrive. */
 .reveal .stagger > * {
-  opacity: 0;
-  transform: translateY(14px);
   transition:
     opacity 0.55s cubic-bezier(0.2, 0.75, 0.3, 1),
     transform 0.55s cubic-bezier(0.2, 0.75, 0.3, 1);
 }
 
-.reveal.is-in .stagger > * {
-  opacity: 1;
-  transform: none;
+.reveal.reveal-armed .stagger > * {
+  opacity: 0;
+  transform: translateY(14px);
 }
 
 .reveal.is-in .stagger > *:nth-child(1) { transition-delay: 0.04s; }
@@ -753,7 +755,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal .stagger > *,
-  .reveal.is-in .stagger > * {
+  .reveal.reveal-armed .stagger > * {
     opacity: 1;
     transform: none;
     transition: none;

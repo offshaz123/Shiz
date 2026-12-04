@@ -16,6 +16,8 @@ import { Reveal } from "@/components/Reveal";
 import { PhotoBand } from "@/components/PhotoBand";
 import { ToolStrip } from "@/components/ToolStrip";
 import { WhereWeWork } from "@/components/WhereWeWork";
+import { CardPhoto } from "@/components/CardPhoto";
+import { photoForSlug } from "@/content/site-photos";
 
 /**
  * The reviews section reads from the database, so a fully static homepage
@@ -94,7 +96,7 @@ export default function Home() {
       {/* Pricing teaser (full plans on /pricing) */}
       <Reveal variant="lift">
       <PhotoBand src="/images/site/bg-hero-room.webp" focus="centre">
-      <section className="mx-auto max-w-4xl px-5 py-24 text-center sm:px-8">
+      <section className="mx-auto max-w-4xl px-5 py-16 text-center sm:px-8 lg:py-20">
         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">
           Pricing
         </span>
@@ -120,7 +122,7 @@ export default function Home() {
       {/* FAQ */}
       <Reveal>
       <section className="border-t border-border bg-surface">
-        <div className="mx-auto max-w-3xl px-5 py-24 sm:px-8">
+        <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-20">
           <div className="text-center">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">
               FAQs
@@ -158,7 +160,7 @@ export default function Home() {
 
       {/* From the blog */}
       {blogPosts.length > 0 && (
-        <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+        <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
           <div className="flex items-end justify-between gap-4">
             <div>
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">
@@ -176,13 +178,14 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {blogPosts.slice(0, 3).map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="block rounded-3xl border border-border bg-surface p-8 transition-colors hover:border-brand-pink/40"
+                className="group relative isolate block overflow-hidden rounded-3xl border border-border bg-surface p-8 transition-colors hover:border-brand-pink/40"
               >
+                <CardPhoto photo={photoForSlug(post.slug)} strength="quiet" />
                 <p className="text-xs text-muted">
                   {new Date(post.publishedAt).toLocaleDateString("en-GB", {
                     day: "numeric",
@@ -220,7 +223,7 @@ export default function Home() {
       {/* Final CTA + form */}
       <Reveal variant="soft">
       <PhotoBand src="/images/site/bg-shopfront.webp" focus="centre">
-      <section id="lead-form" className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+      <section id="lead-form" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
           <div>
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">

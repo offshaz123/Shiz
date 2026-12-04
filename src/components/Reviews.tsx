@@ -69,7 +69,7 @@ export async function Reviews() {
 
   return (
     <section className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 py-16 lg:py-20 sm:px-8">
         <div className="text-center">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-pink">
             Reviews
@@ -87,7 +87,7 @@ export async function Reviews() {
         </div>
 
         {reviews.length < MARQUEE_FROM ? (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.map((review) => (
               <Card key={review.id} review={review} />
             ))}
@@ -96,7 +96,7 @@ export async function Reviews() {
           <Marquee reviews={reviews} />
         )}
 
-        <p className="mt-12 text-center text-sm text-muted">
+        <p className="mt-9 text-center text-sm text-muted">
           Worked with us?{" "}
           <Link href="/leave-a-review" className="underline hover:text-foreground">
             Leave a review
@@ -130,7 +130,7 @@ function Marquee({ reviews }: { reviews: Review[] }) {
 
   return (
     <div
-      className="review-marquee mt-12 -mx-5 px-5 sm:-mx-8 sm:px-8"
+      className="review-marquee mt-9 -mx-5 px-5 sm:-mx-8 sm:px-8"
       style={{ ["--marquee-duration" as string]: `${reviews.length * SECONDS_PER_CARD}s` }}
     >
       <div className="review-marquee-track">

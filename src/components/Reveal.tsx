@@ -9,24 +9,46 @@ import { useEffect, useRef } from "react";
  * arrives rather than already being there. Ours appeared fully formed, which
  * on a long page reads as a static document.
  *
- * Built so the content is never lost if anything goes wrong:
+ * WHY THIS IS BUILT THE WAY ROUND IT IS
  *
- *  - The markup is identical on the server, so crawlers and readers get the
- *    whole page whatever happens here. opacity does not hide text from
- *    Google, and the noscript rule in the layout un-hides it without JS.
- *  - One observer for every instance rather than one each.
- *  - A 1.5s backstop reveals everything regardless, so a slow or failed
- *    observer can never leave the page blank.
- *  - Nothing moves at all under prefers-reduced-motion.
+ * The first version hid every section in CSS and waited for JavaScript to
+ * reveal it. That is the usual way to write this and it is the wrong way
+ * round: it makes an animation load-bearing for whether words appear at all.
+ * On the real homepage it failed — measured in a real browser, eight of the
+ * twelve sections never became visible, even after scrolling the whole way
+ * down, and which eight changed from load to load. What a visitor saw was
+ * several thousand pixels of empty background where the page should have
+ * been, which is exactly what it was reported as: "why is there so much
+ * space on the homepage?"
  *
- * Once revealed an element is unobserved and stays put — things that fade
- * back out as you scroll up are irritating to read.
+ * So the hidden state now lives behind a class that only JavaScript ever
+ * adds, and three separate things have to go wrong at once to lose a word:
+ *
+ *  - Nothing is hidden until JavaScript is running and has decided to hide
+ *    it. No JavaScript, no CSS, a crashed bundle: the page is simply there.
+ *  - Only what starts below the fold is ever hidden. Anything on screen at
+ *    load is left alone, so the top of the page can never flash empty.
+ *  - Every hidden element carries its own timer that shows it regardless
+ *    after five seconds. A dead observer now costs a late animation rather
+ *    than a missing section.
+ *
+ * Once revealed an element stays put — things that fade back out as you
+ * scroll up are irritating to read.
  */
 
+/** One observer for every instance rather than one each. */
 let observer: IntersectionObserver | null = null;
-let backstop: ReturnType<typeof setTimeout> | null = null;
 
+/**
+ * Show it, whatever the reason.
+ *
+ * Removing the armed class is what makes it visible, so the hidden state can
+ * never win a specificity argument with the visible one — there is only one
+ * state and it is "not hidden". `is-in` is kept because the staggered
+ * children hang their delays off it.
+ */
 function reveal(el: Element) {
+  el.classList.remove("reveal-armed");
   el.classList.add("is-in");
   observer?.unobserve(el);
 }
@@ -49,23 +71,12 @@ function getObserver(): IntersectionObserver | null {
 }
 
 /**
- * Safety net for the case where the observer exists but does not fire for
- * something already on screen.
+ * How long an element may stay hidden before it gives up and shows itself.
  *
- * Deliberately limited to what is actually in the viewport. Revealing the
- * whole page would undo the point of the thing: a first version did exactly
- * that at 1.5s, and on any normal load it beat the scrolling and showed
- * every section at once.
+ * Long enough that it never cuts short an animation that was going to play,
+ * short enough that nobody reads it as a broken page.
  */
-function armBackstop() {
-  if (backstop) return;
-  backstop = setTimeout(() => {
-    document.querySelectorAll(".reveal:not(.is-in)").forEach((el) => {
-      const box = el.getBoundingClientRect();
-      if (box.top < window.innerHeight && box.bottom > 0) el.classList.add("is-in");
-    });
-  }, 2500);
-}
+const GIVE_UP_AFTER = 5000;
 
 export function Reveal({
   children,
@@ -94,20 +105,27 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.classList.add("is-in");
-      return;
-    }
+    // Somebody who has asked their device for less movement gets none, and
+    // the element is already visible, so there is nothing to do.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const io = getObserver();
-    if (!io) {
-      el.classList.add("is-in");
-      return;
-    }
+    if (!io) return;
 
-    armBackstop();
+    // Already on screen: leave it alone. There is no arrival to animate for
+    // something the visitor is looking at, and hiding it first is how the
+    // top of a page ends up blank for a moment on every single load.
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+
+    el.classList.add("reveal-armed");
     io.observe(el);
-    return () => io.unobserve(el);
+
+    const failsafe = setTimeout(() => reveal(el), GIVE_UP_AFTER);
+
+    return () => {
+      clearTimeout(failsafe);
+      io.unobserve(el);
+    };
   }, []);
 
   return (

@@ -50,7 +50,7 @@ const steps = [
 export function HowWeWork() {
   return (
     <PhotoBand src="/images/site/bg-workshop.webp" focus="right">
-      <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 py-16 lg:py-20 sm:px-8">
       <div className="mx-auto max-w-2xl text-center">
         <span className="inline-flex rounded-full border border-brand-pink/30 bg-brand-pink/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-pink">
           How we work
@@ -64,7 +64,7 @@ export function HowWeWork() {
         </p>
       </div>
 
-      <div className="mt-20 grid gap-x-6 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-x-6 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
         {steps.map((item, i) => (
           <div key={item.step} className="relative">
             <div className="absolute -top-7 left-1/2 -translate-x-1/2">

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { industries } from "@/content/industries";
 import { BreadcrumbJsonLd, ItemListJsonLd } from "@/components/StructuredData";
 import { ogImage } from "@/lib/seo";
+import { CardPhoto } from "@/components/CardPhoto";
+import { sitePhotos } from "@/content/site-photos";
 
 const description =
   "The sectors we work with most: automotive, health and beauty, hospitality, trades, professional services, property, fitness and retail.";
@@ -35,10 +37,11 @@ export default function IndustriesPage() {
       </section>
 
       <Reveal>
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-[4.5rem]">
         <div className="stagger grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {industries.map((industry) => (
-            <Link key={industry.slug} href={`/industries/${industry.slug}`} className="group flex flex-col rounded-2xl border border-border bg-surface p-7 transition-colors hover:border-brand-pink/45">
+            <Link key={industry.slug} href={`/industries/${industry.slug}`} className="group relative isolate flex flex-col overflow-hidden rounded-2xl border border-border bg-surface p-7 transition-colors hover:border-brand-pink/45">
+              <CardPhoto photo={sitePhotos[industry.photo]} />
               <h2 className="text-lg font-semibold text-foreground group-hover:text-brand-pink">{industry.name}</h2>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{industry.teaser}</p>
               <div className="mt-5 flex flex-wrap gap-2">

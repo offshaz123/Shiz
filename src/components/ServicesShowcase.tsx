@@ -113,7 +113,7 @@ export function ServicesShowcase() {
   const running = playing && !picked;
 
   return (
-    <section ref={sectionRef} className="mx-auto max-w-7xl px-5 py-24 sm:px-8">
+    <section ref={sectionRef} className="mx-auto max-w-7xl px-5 py-16 lg:py-20 sm:px-8">
       <div className="max-w-2xl">
         <span className="inline-flex rounded-full border border-brand-pink/30 bg-brand-pink/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-brand-pink">
           What we do
@@ -127,7 +127,7 @@ export function ServicesShowcase() {
         </p>
       </div>
 
-      <div className="mt-12 overflow-hidden rounded-3xl border border-white/10 bg-[#121218] shadow-xl shadow-black/5">
+      <div className="mt-9 overflow-hidden rounded-3xl border border-white/10 bg-[#121218] shadow-xl shadow-black/5">
         {/* Tabs */}
         <div
           role="tablist"
