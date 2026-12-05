@@ -16,6 +16,85 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "is-a-paid-directory-listing-worth-it",
+    title: "Is a Paid Directory Listing Worth It?",
+    description:
+      "The sales call always makes the same promise. Here is what you are actually buying, the one number that settles it, and how to test a listing properly.",
+    publishedAt: "2026-12-05",
+    keywords: [
+      "are paid directory listings worth it UK",
+      "paid business directory listing cost",
+      "should I pay for a directory listing",
+      "business directory advertising small business",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Somebody rings. They have noticed your business is not featured, there is a slot available in your area and your category, and a competitor has already taken the one next to it. There is a monthly figure, usually a twelve-month term, and a sense that you should decide today.",
+          "It is a good sales call, which is why it has survived the entire internet era more or less unchanged. Whether the listing is worth buying is a separate question, and it is answerable — just not in the three minutes you are given on the phone.",
+        ],
+      },
+      {
+        heading: "What you are actually buying",
+        paragraphs: [
+          "Paid directory listings bundle three different things together and sell them as one. Separating them is most of the work.",
+        ],
+        bullets: [
+          "A place in their results. You appear higher, or with a badge, or above the businesses that have not paid. This is the bit being sold.",
+          "A link to your website. Historically the reason agencies cared. It matters far less than it did, and it is not worth a monthly fee on its own.",
+          "Enquiries. Calls or forms that come from the listing. This is the only one that pays a bill.",
+        ],
+      },
+      {
+        heading: "The number that settles it",
+        paragraphs: [
+          "Everything turns on cost per enquiry, and then on what an enquiry is worth to you.",
+          "Take the monthly fee and divide it by the number of enquiries the listing actually produced. If you pay £150 a month and it brings four, that is £37.50 each. Whether £37.50 is good or terrible depends entirely on your business. A letting agent would take that without blinking. A takeaway would not.",
+          "So work out the other half before you judge it. Roughly what proportion of enquiries turn into customers, and roughly what a customer is worth to you over the time they stay. If one in four enquiries becomes a job worth £400, a £37.50 enquiry is obviously worth having. If one in ten becomes a job worth £60, it never was.",
+          "Most businesses have never done this arithmetic for any of their marketing, which is the real reason the sales call works.",
+        ],
+      },
+      {
+        heading: "Ask what happens to the enquiry",
+        paragraphs: [
+          "There is a meaningful difference between a listing that sends someone to you and a platform that keeps the relationship.",
+          "Worth establishing before you sign: does the enquiry come to you directly, or through their system? Is it sent to you alone, or to several businesses at once? Do you get the customer's actual contact details, or only a way to reply inside their app? If the customer comes back next year, do they come back to you or to the platform?",
+          "None of those answers automatically disqualifies anything. But a listing that hands you a name and a number is a different product from one where you are renting access to someone else's customer, and they are frequently priced as though they are the same.",
+        ],
+      },
+      {
+        heading: "You already have the free version",
+        paragraphs: [
+          "Before paying for visibility anywhere, it is worth checking you have taken the free visibility that already exists.",
+          "A complete Google Business Profile — right category, real opening hours, services listed individually, recent photographs, reviews being answered — is the single highest-return piece of free marketing available to a local business, and a great many are half-finished. The same details, spelled the same way, on the free tier of the main directories. Your own website saying plainly which jobs you do and which towns you cover.",
+          "That is not an argument against ever paying for anything. It is an argument against paying for reach while the free reach is sitting there unclaimed, which is a surprisingly common position to be in.",
+        ],
+      },
+      {
+        heading: "When a paid listing does earn its place",
+        paragraphs: [
+          "There are real cases. Some trades have a directory that customers in that trade genuinely use as a starting point, and being absent from it is noticeable. Some categories are hard to advertise on social platforms because of category rules, and a directory is one of the few places left. Some businesses are new enough that they have no reviews, no search presence and no referrals, and renting someone else's audience for a few months is a reasonable bridge.",
+          "The test is whether your customers actually use it. Not whether it ranks, not whether it has traffic nationally — whether the people who buy from you, in your town, look there. Ask the next five customers how they found you. It is a crude survey and it is more useful than any figure in the sales deck.",
+        ],
+      },
+      {
+        heading: "How to test one without committing",
+        paragraphs: [
+          "If you want to find out properly, make it measurable before it starts.",
+          "Ask for a shorter term, or a rolling monthly one. Sales teams have more room than the first offer suggests, particularly towards the end of a month. Use a separate phone number for the listing if you can, so calls from it are unmistakable; if not, ask every enquiry where they found you and write the answer down. Put a reminder in the calendar for a date before the renewal, because an unnoticed renewal is how a bad listing becomes a three-year habit.",
+          "Then after three months, do the division. Cost per enquiry, against what an enquiry is worth. If it works, keep it and stop wondering. If it does not, you will have an actual number to say so with, which is a far easier conversation than the one you are currently having with yourself.",
+        ],
+      },
+      {
+        heading: "The honest summary",
+        paragraphs: [
+          "A paid directory listing is not a scam and it is not a shortcut. It is a channel, like any other, and the only thing that distinguishes a good one from a bad one is what it costs you per enquiry compared with what an enquiry is worth.",
+          "The businesses that get burned are not the ones who paid. They are the ones who paid for twelve months without ever finding out, and renewed because nobody stopped to check.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "what-ai-search-can-find-about-your-business",
     title: "What AI Search Can Find About Your Business, and Where It Got It",
     description:

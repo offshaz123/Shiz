@@ -502,8 +502,11 @@ site audit tool actually measures, or from a primary source that does load.
       business", "responding to enquiries fast"
 - [x] The Four Numbers a Small Business Actually Needs From Its Marketing — target: "marketing
       metrics for small business", "what to measure marketing small business"
-- [ ] Is a Paid Directory Listing Worth It? — target: "are paid directory listings worth it UK",
-      "Yell advertising worth it"
+- [x] Is a Paid Directory Listing Worth It? — target: "are paid directory listings worth it UK",
+      "Yell advertising worth it" (written 2026-12-05 naming no directory at all, same as the
+      shared-lead-platform post. The brand term was dropped from the post's keywords: putting a
+      company name in the keywords of a post that never mentions it is a mismatch, and the
+      generic phrasing is the one that stays true when the companies change.)
 - [x] Writing a Google Business Profile Description That Does Something — target: "Google Business
       Profile description tips", "business description examples local"
 - [x] Your Title Tag: The Sixty Characters That Decide the Click — target: "title tag length SEO",
