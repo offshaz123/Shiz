@@ -537,10 +537,11 @@ optional — several of these topics are unwritable until somebody checks Google
       Profile", "AI answers Google listing" (VERIFY on Google's own Business Profile help pages
       first. Third-party blogs disagree on whether the old Q&A section is gone and when it went.
       Do not state a date or a feature name that cannot be found on a Google page.)
-- [ ] Keeping a Google Listing Active: What Counts and What Doesn't — target: "Google Business
-      Profile activity", "how often to post Google Business Profile" (do NOT repeat the "profiles
-      inactive for a month lose visibility" claim — it is one agency blog's anecdote with no
-      source behind it. Write the post about what activity consists of, not about a penalty.)
+- [x] Keeping a Google Listing Active: What Counts and What Doesn't — target: "Google Business
+      Profile activity", "how often to post Google Business Profile" (written 2026-12-06. Says
+      outright that Google publishes no such rule and that the claim traces back to one agency's
+      observation, then makes the case for maintenance on the grounds that facts go out of date
+      on their own — which needs no penalty to justify it.)
 - [x] What AI Search Can Find About Your Business, and Where It Got It — target: "AI overviews
       local business UK", "how AI finds business information" (safe angle: the sources an AI
       answer draws on are the ones you already control — listing, site, reviews. No claims about
@@ -566,6 +567,62 @@ optional — several of these topics are unwritable until somebody checks Google
       business", "should I pause ads when business is quiet" (seasonal planning. Honest about the
       cost of switching things off and on, including the learning-phase point already covered in
       the budget post — link to it rather than repeating it.)
+
+## Backlog — added 2026-12-06 research round
+
+Searched current UK search intent around Meta and Instagram ads, Google Business Profile and
+local SEO, and the trades the business actually serves. Almost everything returned was agency or
+vendor content, so several of these carry a VERIFY note: the figures were consistent across
+sources but no source was primary, and a post about what somebody's advertising costs them is
+not the place to repeat a number nobody checked.
+
+- [ ] The 2% Fee on UK Meta Ads, and What It Does to a Budget — target: "Meta ads UK fee 2026",
+      "Facebook ads cost increase UK" (VERIFY on Meta's own billing pages or a primary news
+      report first. Several vendor blogs say a 2% fee on ads shown to UK users started 1 July
+      2026 and is passed to the advertiser rather than absorbed. Plausible and widely repeated,
+      which is exactly the combination that gets a wrong number published.)
+- [ ] What Your £1,000 Ad Budget Actually Gets Billed As — target: "VAT on Facebook ads UK",
+      "do I pay VAT on Google Ads UK" (VERIFY. One guide says 20% UK VAT is added on top of ad
+      spend and is reclaimable if registered. Only one source found. Good topic if confirmed,
+      because the gross-versus-net confusion is real and costs people their forecast.)
+- [ ] Why Cost-Per-Click Benchmarks Are Almost Useless — target: "Facebook ads cost UK",
+      "average cost per click Facebook UK" (the angle writes itself: every source gives a
+      different range, they disagree by 3x, and none of them knows your industry or your
+      creative. Use the disagreement as the evidence. Quote the ranges as other people's claims,
+      never as fact.)
+- [ ] Putting Prices on Your Website: The Argument Both Ways — target: "should I put prices on my
+      website", "how much does it cost page small business" (we publish ours, so we can write
+      this honestly from experience rather than theory. Cover the real objection — that every job
+      is different — and what a "from" price does to enquiry quality.)
+- [ ] AI Overviews Took the Top of Your Funnel. What's Left Is Better. — target: "AI overviews
+      losing traffic small business", "AI overviews local business UK" (several sources note
+      informational clicks falling while the local pack holds. Safe angle: the clicks a local
+      business loses to an AI answer were mostly never going to buy. No ranking claims.)
+- [ ] When Google Suspends Your Business Profile — target: "Google Business Profile suspended
+      UK", "Google Business Profile reinstatement" (VERIFY the current process on Google's own
+      help pages before writing a single step. The reinstatement flow has changed more than once
+      and a wrong instruction here costs somebody their listing for weeks.)
+- [ ] Choosing Your Google Business Profile Category — target: "Google Business Profile category",
+      "best category for my business Google" (primary versus secondary, why the obvious category
+      is sometimes wrong, and how to see what competitors in the map pack are using. Mechanical
+      and durable — no claims needed.)
+- [ ] Before-and-After Photos: Where They Work and Where They Are Banned — target: "before and
+      after photos marketing", "before after ads rules Meta" (strong for detailing, wrapping and
+      trades; prohibited for body and health, which is already noted on two industry pages. Be
+      precise about which categories, and link the industry pages rather than restating rules.)
+- [ ] Should You Take Online Bookings? — target: "online booking small business UK", "should my
+      business take online bookings" (garages, salons and clinics. The honest version: it wins
+      the customer who will not ring, and it costs you the ones who want to explain the job
+      first. Who each applies to.)
+- [ ] The Cold Email Selling You SEO: How to Read It — target: "SEO cold email scam",
+      "is this SEO audit email real" (a service to the reader and quietly a demonstration of why
+      ours is different. Describe the tells — no named sender, a generic audit, a ranking
+      promise, urgency — and name no company at all, as with the directory and shared-lead
+      posts.)
+- [ ] Writing for the Emergency Search — target: "emergency callout marketing", "same day service
+      advertising UK" (recovery, locksmiths, heating, drains. Intent is completely different from
+      a considered purchase: what has to be above the fold, why a form is the wrong thing, and
+      what the Google listing has to say.)
 
 ## Notes for whoever (human or Routine) picks the next topic
 - Rotate categories — don't publish 3 industry guides in a row

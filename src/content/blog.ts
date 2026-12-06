@@ -16,6 +16,78 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "keeping-a-google-listing-active",
+    title: "Keeping a Google Listing Active: What Counts and What Doesn't",
+    description:
+      "There is a lot of anxious advice about posting weekly to keep a Google listing alive. Here is what keeping one current actually involves, and what is just noise.",
+    publishedAt: "2026-12-06",
+    keywords: [
+      "Google Business Profile activity",
+      "how often to post Google Business Profile",
+      "keeping Google Business Profile updated",
+      "Google Business Profile maintenance UK",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Somewhere between setting a Google Business Profile up and forgetting about it, most owners pick up a vague worry that it needs feeding. Post every week or it goes quiet. Add a photo or you slip down. Miss a month and Google decides you have shut.",
+          "Some of that advice is sensible and some of it is invented, and the two are repeated in the same tone of voice, which is the problem. So it is worth separating what is actually worth your time from what is somebody's guess.",
+        ],
+      },
+      {
+        heading: "First, the honest bit",
+        paragraphs: [
+          "Google does not publish a rule saying an unposted profile loses visibility. You will find plenty of articles asserting it, usually tracing back to one agency's observation about a handful of listings. That is not nothing, but it is not a rule either, and you should not reorganise your week around it.",
+          "What is clear is simpler and duller. A profile is a set of facts about your business. Search works better when the facts are right. Facts go out of date on their own. That is the whole of the case for maintenance, and it is enough of one — you do not need a penalty to justify keeping your own opening hours correct.",
+        ],
+      },
+      {
+        heading: "What actually counts as keeping it current",
+        paragraphs: [
+          "Here is the real list, roughly in order of how much it matters.",
+        ],
+        bullets: [
+          "Opening hours, including the special ones. Bank holidays, the Christmas fortnight, the week you close in August. Google prompts you for these and most people dismiss the prompt.",
+          "Services. Listed individually, named the way a customer would say them, not grouped into one line that says \"all aspects of\".",
+          "Replies to reviews. Every one, good and bad. This is public, it is read by the next customer, and it is the single most visible sign that somebody is home.",
+          "Photographs. New ones occasionally, of real work and the real premises. The outside of the building matters more than people expect — it is what someone looks for when they are trying to find you.",
+          "The description, the category, the phone number, the address. Checked once in a while rather than maintained, because they rarely change — but when one of them does change and nobody updates it, it stays wrong for years.",
+        ],
+      },
+      {
+        heading: "What posts are actually for",
+        paragraphs: [
+          "Google lets you publish short updates to the profile. They are genuinely useful for things that are true now and not later: you have appointments free this week, the new tyre bay is open, you are closed on the 27th.",
+          "They are far less useful as a weekly ritual. A post that exists because it is Tuesday says nothing to anybody, and writing it costs you the twenty minutes you could have spent replying to a review.",
+          "If you want a rule of thumb, post when you have something a customer would be glad to know. For most businesses that lands somewhere between fortnightly and monthly on its own, with a cluster around seasonal changes. That is a perfectly healthy pattern and you do not need to force it into a schedule.",
+        ],
+      },
+      {
+        heading: "A routine that survives a busy month",
+        paragraphs: [
+          "The maintenance that works is the maintenance that still happens in a week when the van breaks down. So keep it small.",
+          "Once a week, reply to any new reviews. That is the only genuinely weekly item, and it takes minutes. Once a month, open the profile and read it as a stranger would — check the hours are right for the month ahead, add a photograph if you took a good one, and fix anything that has drifted. Once a quarter, go through the whole thing properly: categories, services, description, and whether the details match your website and your other listings.",
+          "That is about twenty minutes a month. Anything more elaborate tends to get abandoned by March.",
+        ],
+      },
+      {
+        heading: "The changes worth doing immediately",
+        paragraphs: [
+          "Some updates should not wait for the monthly check, because the cost of being wrong is a customer who turned up to a locked door or rang a dead number.",
+          "A change of phone number, a change of address, a change to your regular hours, a service you have stopped offering, or a temporary closure. Do those the day they happen. Everything else can wait for the monthly pass.",
+          "It is also worth knowing that edits can take a little while to appear, and that Google occasionally applies suggested changes from the public. Reading your own listing once a month catches both.",
+        ],
+      },
+      {
+        heading: "The summary",
+        paragraphs: [
+          "Keeping a listing active is not a content schedule. It is making sure the facts are true, answering the people who took the trouble to write about you, and showing what the place actually looks like.",
+          "Do that at a pace you can keep up, and ignore anybody telling you there is a weekly quota. The businesses that get the most out of a Google listing are not the ones posting constantly. They are the ones whose details have been right for three years running.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "is-a-paid-directory-listing-worth-it",
     title: "Is a Paid Directory Listing Worth It?",
     description:
