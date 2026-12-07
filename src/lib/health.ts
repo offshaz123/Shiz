@@ -4,6 +4,7 @@ import { MISSED_EMAILS_SQL } from "./orders";
 import { checkPacklink, isPacklinkConfigured } from "./packlink";
 import { isStripeConfigured, stripeGet } from "./stripe";
 import { isTikTokEventsConfigured } from "./tiktok-events";
+import { checkForTampering } from "./tamper";
 
 // The admin status bar: is everything the shop relies on connected and
 // working? Each check is a light, read-only request. Results are kept for a
@@ -68,6 +69,11 @@ async function checkAll(): Promise<Check[]> {
         : 0;
       if (failed) return { name: "Packlink", state: "warn", detail: `Connected, but ${failed} recent order${failed > 1 ? "s" : ""} didn't reach Packlink. Open the order and press "Send to Packlink".` };
       return "Connected";
+    }),
+    run("Hack alarm", async () => {
+      const { checked, problems } = await checkForTampering();
+      if (problems.length) return { name: "Hack alarm", state: "fail", detail: problems.join(" ") };
+      return checked ? "No unexpected files · Google sees the shop" : "Google sees the shop";
     }),
     run("Order notifications", async () => {
       if (!isDbConfigured()) return "Not available without the database";

@@ -2,6 +2,7 @@ import { maybeSendWeeklyReport } from "./lib/weekly-report";
 import { maybeSendPriceRiseReminder } from "./lib/price-rise";
 import { checkDeliveries, sendDueDocsReminders, sendMissedOrderEmails } from "./lib/orders";
 import { loadPriceChanges } from "./lib/prices";
+import { runHackAlarm } from "./lib/tamper";
 
 // Checks every 30 minutes whether it's time for the Monday report email
 // (and the reminder before prices rise, document reminders, and whether
@@ -22,3 +23,9 @@ setInterval(check, 30 * 60 * 1000).unref();
 const missedEmails = () => sendMissedOrderEmails().catch((err) => console.error("Sending missed order emails failed", err));
 setTimeout(missedEmails, 3 * 60 * 1000).unref();
 setInterval(missedEmails, 5 * 60 * 1000).unref();
+
+// The hack alarm (lib/tamper): unexpected files on the website, or Google
+// shown something other than the shop.
+const hackAlarm = () => runHackAlarm().catch((err) => console.error("Hack alarm check failed", err));
+setTimeout(hackAlarm, 60 * 1000).unref();
+setInterval(hackAlarm, 5 * 60 * 1000).unref();
