@@ -16,6 +16,81 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "putting-prices-on-your-website",
+    title: "Putting Prices on Your Website: The Argument Both Ways",
+    description:
+      "Every job is different, so most businesses publish no prices at all. Here is what that actually costs you, and how to put a number up without boxing yourself in.",
+    publishedAt: "2026-12-07",
+    keywords: [
+      "should I put prices on my website",
+      "how much does it cost page small business",
+      "publishing prices website UK",
+      "from prices small business website",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Ask most business owners why there are no prices on their website and you get the same answer, usually within about four words: every job is different.",
+          "Which is true. It is also true of solicitors, builders, accountants, garages and wedding photographers, and some of each of those publish numbers anyway. So the real question is not whether your work varies. It is what the silence is doing for you, and whether it is doing enough to be worth it.",
+          "We publish ours, which makes this a position rather than a neutral survey. The argument against is still a real one, so here is both halves.",
+        ],
+      },
+      {
+        heading: "What hiding the price is meant to do",
+        paragraphs: [
+          "The case for keeping it off the site is not silly. It usually comes down to three things.",
+        ],
+        bullets: [
+          "You want to explain the value before the number lands, rather than being judged on a figure with no context.",
+          "You do not want competitors reading your price list on a Tuesday afternoon.",
+          "A published number becomes a promise, and the one job where it does not apply is the argument you will have later.",
+        ],
+      },
+      {
+        heading: "What it actually does",
+        paragraphs: [
+          "The trouble is that the people it protects you from and the people it filters out are not the same group.",
+          "A competitor who wants your pricing will get it in an afternoon by ringing you as a customer. The silence does not stop them. What it stops is the person who is nearly ready to enquire, has three tabs open, and is trying to work out whether you are in their world at all. They are not going to fill in a form to find out, because they have two other tabs where they do not have to.",
+          "So the number is kept secret from the one audience it was never a risk with, and withheld from the audience it would have helped. That is the whole of the case against, and it is a fairly strong one.",
+          "What it is not is a volume argument. Publishing a price usually means fewer enquiries, not more. The point is which ones go missing: the ones that were never going to proceed once they heard the figure.",
+        ],
+      },
+      {
+        heading: "The honest use of a \"from\" price",
+        paragraphs: [
+          "A \"from\" price solves most of the objection, as long as it is a real one.",
+          "A real \"from\" price is the genuine lowest thing you do, for a job you would actually be happy to take, at a price you would actually honour. If your smallest job is £400 and the website says from £150, the number is not pricing, it is bait, and the conversation it produces starts with somebody feeling misled.",
+          "Done properly it does two things at once. It tells the person on a £200 budget to look elsewhere, which saves both of you a call. And it tells the person on a £2,000 budget that you are not too small for them, which is the enquiry you actually wanted.",
+          "Pair it with the thing that makes the range make sense. Not a disclaimer — an example. \"A typical three-bedroom semi comes out around X\" does more work than any amount of \"prices vary depending on requirements\".",
+        ],
+      },
+      {
+        heading: "When not to publish",
+        paragraphs: [
+          "There are real cases where a number does not belong on the page.",
+          "Where the price genuinely is negotiated per client and varies by an order of magnitude rather than a margin. Where you are in a sector with rules about how fees must be presented, in which case follow the rules and not this article. Where your pricing is changing often enough that the page would be wrong more than it is right — although that is usually an argument for a simpler price, not a hidden one.",
+          "Outside those, the question is normally not whether you can publish a number but whether you are willing to.",
+        ],
+      },
+      {
+        heading: "How to write the page",
+        paragraphs: [
+          "If you do it, do it plainly. A page that takes four paragraphs to approach the subject reads as reluctant, and reluctance is what the visitor remembers.",
+          "Put the number near the top. Say what is included and, more importantly, what is not — the extras that catch people out are the ones that cause the argument. Give one or two worked examples of real-shaped jobs. Say what makes a job cost more. And give a clear next step that is not \"contact us for a bespoke quotation\", which is where a pricing page goes to die.",
+          "Then put the same number everywhere else it comes up, and update it everywhere on the day it changes.",
+        ],
+      },
+      {
+        heading: "The short version",
+        paragraphs: [
+          "Publishing a price is not about transparency as a virtue. It is a filter, and filters cut both ways by design.",
+          "You will hear from fewer people. The ones you hear from will already know roughly what this costs and will have decided to carry on anyway, which is a materially different conversation from the one that starts with somebody discovering the figure for the first time while you are on the phone to them.",
+          "If that trade sounds bad, keep the prices off. If it sounds like the enquiries you wish you were getting, put a real number up.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "keeping-a-google-listing-active",
     title: "Keeping a Google Listing Active: What Counts and What Doesn't",
     description:

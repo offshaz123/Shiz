@@ -576,36 +576,37 @@ vendor content, so several of these carry a VERIFY note: the figures were consis
 sources but no source was primary, and a post about what somebody's advertising costs them is
 not the place to repeat a number nobody checked.
 
-- [ ] The 2% Fee on UK Meta Ads, and What It Does to a Budget — target: "Meta ads UK fee 2026",
-      "Facebook ads cost increase UK" (VERIFY on Meta's own billing pages or a primary news
-      report first. Several vendor blogs say a 2% fee on ads shown to UK users started 1 July
-      2026 and is passed to the advertiser rather than absorbed. Plausible and widely repeated,
-      which is exactly the combination that gets a wrong number published.)
+- [x] The 2% Fee on UK Meta Ads, and What It Does to a Budget — ALREADY PUBLISHED as
+      meta-uk-location-fee-explained. Added to this backlog in error on 2026-12-06 by a research
+      round that checked the backlog for duplicates but not the 122 published slugs.
 - [ ] What Your £1,000 Ad Budget Actually Gets Billed As — target: "VAT on Facebook ads UK",
       "do I pay VAT on Google Ads UK" (VERIFY. One guide says 20% UK VAT is added on top of ad
       spend and is reclaimable if registered. Only one source found. Good topic if confirmed,
       because the gross-versus-net confusion is real and costs people their forecast.)
 - [ ] Why Cost-Per-Click Benchmarks Are Almost Useless — target: "Facebook ads cost UK",
-      "average cost per click Facebook UK" (the angle writes itself: every source gives a
-      different range, they disagree by 3x, and none of them knows your industry or your
-      creative. Use the disagreement as the evidence. Quote the ranges as other people's claims,
-      never as fact.)
-- [ ] Putting Prices on Your Website: The Argument Both Ways — target: "should I put prices on my
-      website", "how much does it cost page small business" (we publish ours, so we can write
-      this honestly from experience rather than theory. Cover the real objection — that every job
-      is different — and what a "from" price does to enquiry quality.)
+      "average cost per click Facebook UK" (CAREFUL: we publish cost-per-lead-meta-ads-uk-by-
+      industry, which gives figures by industry. A post saying benchmarks are useless would
+      contradict our own page. Only write this as "here is how to read a benchmark, including
+      ours" — what a range is for, why sources disagree by 3x, and why your own number beats
+      anybody's average. Link the industry post rather than undercutting it.)
+- [x] Putting Prices on Your Website: The Argument Both Ways — target: "should I put prices on my
+      website", "how much does it cost page small business" (written 2026-12-07. States our own
+      position openly rather than pretending to survey neutrally, and is explicit that publishing
+      a price usually means FEWER enquiries — the point being which ones go missing. No claim
+      that it lifts conversion, because we have no figure for that.)
 - [ ] AI Overviews Took the Top of Your Funnel. What's Left Is Better. — target: "AI overviews
-      losing traffic small business", "AI overviews local business UK" (several sources note
-      informational clicks falling while the local pack holds. Safe angle: the clicks a local
-      business loses to an AI answer were mostly never going to buy. No ranking claims.)
-- [ ] When Google Suspends Your Business Profile — target: "Google Business Profile suspended
-      UK", "Google Business Profile reinstatement" (VERIFY the current process on Google's own
-      help pages before writing a single step. The reinstatement flow has changed more than once
-      and a wrong instruction here costs somebody their listing for weeks.)
-- [ ] Choosing Your Google Business Profile Category — target: "Google Business Profile category",
-      "best category for my business Google" (primary versus secondary, why the obvious category
-      is sometimes wrong, and how to see what competitors in the map pack are using. Mechanical
-      and durable — no claims needed.)
+      losing traffic small business", "AI overviews local business UK" (CAREFUL: overlaps
+      showing-up-in-ai-answers and what-ai-search-can-find-about-your-business, the latter
+      published 2026-12-04. Only worth writing as the traffic/analytics angle — what the drop
+      in informational clicks looks like in your own numbers and why it is not a problem — not
+      as another "how AI finds you" post. Leave it a good while.)
+- [x] When Google Suspends Your Business Profile — ALREADY PUBLISHED as
+      google-business-profile-suspended. Added in error on 2026-12-06, same reason. (The VERIFY
+      point still stands for any future edit of that post: check Google's own help pages,
+      because the reinstatement flow has changed more than once.)
+- [x] Choosing Your Google Business Profile Category — ALREADY PUBLISHED as
+      choosing-the-right-primary-category-google-business-profile. Added in error on 2026-12-06,
+      same reason.
 - [ ] Before-and-After Photos: Where They Work and Where They Are Banned — target: "before and
       after photos marketing", "before after ads rules Meta" (strong for detailing, wrapping and
       trades; prohibited for body and health, which is already noted on two industry pages. Be
@@ -625,6 +626,10 @@ not the place to repeat a number nobody checked.
       what the Google listing has to say.)
 
 ## Notes for whoever (human or Routine) picks the next topic
+- Cross-check every new backlog topic against the published slugs in blog.ts before adding it,
+  not just against the rest of this backlog. The 2026-12-06 round added three topics that were
+  already published, because it only compared against the backlog. The quick check is:
+  `grep -o 'slug: "[^"]*"' src/content/blog.ts | sort`
 - Rotate categories — don't publish 3 industry guides in a row
 - Real, specific keyword phrases in the `keywords` array of each post help internal search intent
   matching — don't just reuse generic ones across posts
