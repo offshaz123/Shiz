@@ -16,6 +16,83 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "should-you-take-online-bookings",
+    title: "Should You Take Online Bookings?",
+    description:
+      "Online booking wins you the customer who will not ring, and costs you the one who needs to explain the job first. Which matters more depends on what you sell.",
+    publishedAt: "2026-12-08",
+    keywords: [
+      "online booking small business UK",
+      "should my business take online bookings",
+      "online booking system garage salon",
+      "booking form vs phone number",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "There are two firm camps on this and both of them are right about their own business.",
+          "One says a booking link is the easiest money they ever made: the diary fills overnight, nobody rings during a job, and the no-shows went down once people got a reminder text. The other says they tried it, spent a fortnight untangling a diary full of wrong appointments, and went back to the phone.",
+          "The difference between them is not attitude to technology. It is what they sell.",
+        ],
+      },
+      {
+        heading: "Who it wins you",
+        paragraphs: [
+          "The honest case for online booking is one specific customer: the person who will not ring.",
+          "They exist in far greater numbers than most owners believe, because by definition you never hear from them. They are the ones deciding at half past ten at night. The ones who would rather do almost anything than have a conversation about a price. The ones at work who cannot take a personal call. The ones who rang once, got voicemail, and did not try again.",
+          "None of those people show up as a lost enquiry in any system you own. They show up as nothing at all, which is why the camp that has never tried online booking is quite genuinely unaware of them.",
+        ],
+      },
+      {
+        heading: "What it costs you",
+        paragraphs: [
+          "The case against is just as real, and it is about the conversation you no longer have.",
+          "On the phone you find out, in about ninety seconds, what the job actually is. Whether that \"quick service\" is a car that has not been looked at in four years. Whether the bathroom is upstairs. Whether they want the appointment this week or are ringing round for prices. You price it properly, you book the right length of slot, and you have spoken to a human being who now half-knows you.",
+          "A booking form gets none of that. It gets a name, a service picked off a list, and a time. And if the service they picked is not the one they need, you find out when they arrive, with the next customer due in forty minutes.",
+          "That is the real cost, and it is not a technology problem. Any amount of extra form fields will not fix it, because the person filling it in does not know which answer matters.",
+        ],
+      },
+      {
+        heading: "The question that settles it",
+        paragraphs: [
+          "Is the thing you are booking a known quantity?",
+          "A haircut is. A forty-minute massage is. An MOT is. A nail infill is. The slot is the same length whoever books it, the price is the price, and nothing the customer could tell you in advance would change either. For those, a booking link is almost pure gain, and the phone call it replaces was never doing any work.",
+          "A full respray is not. A leaking roof is not. A house move is not. Those need a conversation before anything goes in a diary, and the booking link that promises otherwise is setting up a disappointment.",
+          "Most businesses are a mix, which is why the all-or-nothing version of this argument never resolves.",
+        ],
+      },
+      {
+        heading: "The version that suits a mixed business",
+        paragraphs: [
+          "Put your fixed, known-quantity services on the booking system and nothing else.",
+          "An MOT, a service, a cut, a standard valet, a check-up — those go online with real prices and real slot lengths. Everything variable gets a different button: request a callback, send a photo, get a quote. Two routes, clearly labelled, and the customer sorts themselves into the right one because they already know which kind of job they have.",
+          "The other half-measure worth knowing is request-based booking, where a slot is asked for rather than confirmed. You see it, you check it is sensible, you confirm or you ring. It keeps the out-of-hours customer and keeps your diary under your control, at the cost of not being instant. For a lot of trades that is the right trade.",
+        ],
+      },
+      {
+        heading: "If you do it, get these right",
+        paragraphs: [
+          "Most online booking that goes wrong goes wrong in the same few places.",
+        ],
+        bullets: [
+          "Slot lengths that match reality, including the clean-up and the paperwork. A diary that assumes everything takes the advertised time will be an hour behind by eleven.",
+          "Real availability. Nothing damages it faster than a customer booking a slot you cannot honour, so it has to be connected to the calendar you actually use.",
+          "A confirmation and a reminder. The reminder is the part that reduces no-shows, and it is usually a setting somebody never switched on.",
+          "An obvious phone number next to it. The booking link is an extra door, not a replacement for the one that works.",
+          "A way to cancel. If cancelling is hard, people do not cancel, they just do not come — and you lose the slot instead of refilling it.",
+        ],
+      },
+      {
+        heading: "The short version",
+        paragraphs: [
+          "Online booking is not modernisation and it is not a gimmick. It is a second door, and it suits the jobs where there is nothing to discuss.",
+          "If most of what you sell is a fixed thing at a fixed price, you are almost certainly losing the late-night, won't-ring customer every week and have no way of knowing it. If most of what you sell needs a conversation first, a booking link will cost you more in sorted-out diaries than it brings in.",
+          "And if you are somewhere in the middle, which most people are, put the simple half online and leave the rest on the phone.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "putting-prices-on-your-website",
     title: "Putting Prices on Your Website: The Argument Both Ways",
     description:

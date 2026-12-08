@@ -611,10 +611,11 @@ not the place to repeat a number nobody checked.
       after photos marketing", "before after ads rules Meta" (strong for detailing, wrapping and
       trades; prohibited for body and health, which is already noted on two industry pages. Be
       precise about which categories, and link the industry pages rather than restating rules.)
-- [ ] Should You Take Online Bookings? — target: "online booking small business UK", "should my
-      business take online bookings" (garages, salons and clinics. The honest version: it wins
-      the customer who will not ring, and it costs you the ones who want to explain the job
-      first. Who each applies to.)
+- [x] Should You Take Online Bookings? — target: "online booking small business UK", "should my
+      business take online bookings" (written 2026-12-08. Settles it on one question — is the
+      thing being booked a known quantity — and recommends the mixed answer rather than either
+      camp, because most businesses are a mix. Checked against published slugs first: nothing on
+      bookings or appointments existed.)
 - [ ] The Cold Email Selling You SEO: How to Read It — target: "SEO cold email scam",
       "is this SEO audit email real" (a service to the reader and quietly a demonstration of why
       ours is different. Describe the tells — no named sender, a generic audit, a ranking
