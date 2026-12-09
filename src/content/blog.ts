@@ -16,6 +16,78 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "writing-for-the-emergency-search",
+    title: "Writing for the Emergency Search",
+    description:
+      "Somebody locked out at 11pm is not comparing suppliers. Here is what has to be on the screen for an urgent job, and why the usual advice gets it wrong.",
+    publishedAt: "2026-12-09",
+    keywords: [
+      "emergency callout marketing",
+      "same day service advertising UK",
+      "emergency trade website",
+      "out of hours enquiries small business",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Most marketing advice assumes a customer who is thinking it over. They read a bit, they compare, they come back next week, they fill in a form. Almost every page ever written about websites is written for that person.",
+          "The emergency customer is not that person. They are standing outside their own front door at eleven at night, or watching water come through a ceiling, or stuck on a hard shoulder with the hazards on. They will make a decision in about ninety seconds and they will make it from whatever is visible without scrolling.",
+          "If part of your work is urgent work, that visitor deserves a page built for them rather than a page built for the considered buyer with the urgent bits added.",
+        ],
+      },
+      {
+        heading: "What they are actually doing",
+        paragraphs: [
+          "Picture it properly, because the details decide the design. They are on a phone, one-handed. They are possibly outside, in the dark, in the cold. They may be on mobile data with one bar. They are stressed, which makes reading harder, and they have three search results open because the first two did not answer.",
+          "They are not reading your About page. They are not watching a video. They are looking for three facts, and if they cannot find them in a few seconds they go back and tap the next result.",
+        ],
+      },
+      {
+        heading: "The three things, above the fold",
+        paragraphs: [
+          "Everything else on the page is secondary to these.",
+        ],
+        bullets: [
+          "Are you available right now? Not \"24/7 service\" as a slogan — whether somebody will answer this call, tonight. \"Phones answered 24 hours\" says it. A banner saying \"open now\" says it better.",
+          "Do you cover where I am? Named towns, not \"and surrounding areas\". Somebody in a panic will not work out whether they count as surrounding.",
+          "How fast can you get here? An honest window beats silence and beats a promise you cannot keep. \"Usually within the hour across central Leeds, longer further out\" is more reassuring than \"rapid response\", because it sounds like somebody who has actually driven it.",
+        ],
+      },
+      {
+        heading: "The phone number is the call to action",
+        paragraphs: [
+          "On an emergency page the number is not in the header, it is the main event: large, tappable, repeated down the page, and the first thing under the headline.",
+          "A contact form is the wrong instrument here. Not because forms are bad — they are right for most things — but because a form asks somebody in trouble to compose a message and then wait, with no idea whether anyone has read it. They will not wait. They will go back and ring the next result while your notification is still loading.",
+          "If you genuinely cannot take calls at certain hours, say so in those words and give the thing that does work, whether that is a WhatsApp number or a text. The failure to avoid is silence, because silence reads as closed.",
+        ],
+      },
+      {
+        heading: "Most of them never reach your website",
+        paragraphs: [
+          "This is the part that gets missed. A lot of emergency searching happens on a map, and the decision is made inside the search results without anyone visiting a site at all.",
+          "So the Google Business Profile has to carry the same three facts. Hours that say you are open — including the special hours over Christmas and bank holidays, which is exactly when these searches spike. The right category. A call button that goes to a phone somebody answers. Service areas listed. And reviews that mention the urgent jobs specifically, because \"came out at midnight\" from a real customer does more than any wording of your own.",
+          "If your listing says you close at five and your website says 24 hours, the listing wins, and you will never know what it cost you.",
+        ],
+      },
+      {
+        heading: "Be straight about the callout charge",
+        paragraphs: [
+          "There is a temptation to keep the night rate quiet until somebody is committed. It is a bad trade.",
+          "People in an emergency are expecting it to cost more; what they are afraid of is being taken advantage of while they have no choice. A stated callout fee, or an honest range, removes the fear that is making them hesitate — and it is the single most common thing an anxious customer rings to ask before agreeing to anything.",
+          "Saying it on the page also saves you the calls from people who were never going to pay it, at the hour when your time is worth the most.",
+        ],
+      },
+      {
+        heading: "Keep it separate from the rest",
+        paragraphs: [
+          "If you do both urgent and planned work, do not try to serve both on one page. The tone that reassures somebody at eleven at night is wrong for somebody pricing up a job in March, and the page that does both does neither well.",
+          "Give the emergency work its own page, written for the ninety-second decision, and point the urgent searches and any urgent ads at that. Let the main site carry on being the considered one.",
+          "It is one extra page. For a business where a chunk of the work arrives as a crisis, it is usually the hardest-working page on the site.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "should-you-take-online-bookings",
     title: "Should You Take Online Bookings?",
     description:

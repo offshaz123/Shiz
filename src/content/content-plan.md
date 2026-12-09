@@ -607,10 +607,12 @@ not the place to repeat a number nobody checked.
 - [x] Choosing Your Google Business Profile Category — ALREADY PUBLISHED as
       choosing-the-right-primary-category-google-business-profile. Added in error on 2026-12-06,
       same reason.
-- [ ] Before-and-After Photos: Where They Work and Where They Are Banned — target: "before and
-      after photos marketing", "before after ads rules Meta" (strong for detailing, wrapping and
-      trades; prohibited for body and health, which is already noted on two industry pages. Be
-      precise about which categories, and link the industry pages rather than restating rules.)
+- [~] Before-and-After Photos: Where They Work and Where They Are Banned — MOSTLY COVERED.
+      the-photos-that-actually-get-a-trade-hired already has a whole "Before and after, done
+      properly" section AND targets the keyword "before and after photos small business
+      marketing". Only distinct slice left is the ad-policy side — where the format is prohibited
+      — and why-meta-ads-get-rejected plus meta-special-ad-categories-explained already cover
+      most of that too. Not worth a post; fold anything new into one of those three.
 - [x] Should You Take Online Bookings? — target: "online booking small business UK", "should my
       business take online bookings" (written 2026-12-08. Settles it on one question — is the
       thing being booked a known quantity — and recommends the mixed answer rather than either
@@ -621,16 +623,21 @@ not the place to repeat a number nobody checked.
       ours is different. Describe the tells — no named sender, a generic audit, a ranking
       promise, urgency — and name no company at all, as with the directory and shared-lead
       posts.)
-- [ ] Writing for the Emergency Search — target: "emergency callout marketing", "same day service
-      advertising UK" (recovery, locksmiths, heating, drains. Intent is completely different from
-      a considered purchase: what has to be above the fold, why a form is the wrong thing, and
-      what the Google listing has to say.)
+- [x] Writing for the Emergency Search — target: "emergency callout marketing", "same day service
+      advertising UK" (written 2026-12-09. Built around the ninety-second decision made on a
+      phone, one-handed, outside. Argues for a separate page from the considered work, and spends
+      a section on the Google listing because most of these searches never reach a website.)
 
 ## Notes for whoever (human or Routine) picks the next topic
-- Cross-check every new backlog topic against the published slugs in blog.ts before adding it,
-  not just against the rest of this backlog. The 2026-12-06 round added three topics that were
-  already published, because it only compared against the backlog. The quick check is:
-  `grep -o 'slug: "[^"]*"' src/content/blog.ts | sort`
+- Cross-check every new backlog topic against what is ALREADY PUBLISHED before adding it, not
+  just against the rest of this backlog. Slugs alone are not enough: the 2026-12-06 round added
+  three topics that were already written as whole posts, and a fourth (before-and-after photos)
+  that was already a section of one and was targeting the same keyword. Check all three:
+    slugs:    grep -o 'slug: "[^"]*"' src/content/blog.ts | sort
+    titles:   grep -o 'title: "[^"]*"' src/content/blog.ts
+    keywords and section headings: grep -o 'heading: "[^"]*"' src/content/blog.ts, and search
+              blog.ts for the target keyword phrase itself
+  A topic that is one section of an existing post is not a new post. Extend that post instead.
 - Rotate categories — don't publish 3 industry guides in a row
 - Real, specific keyword phrases in the `keywords` array of each post help internal search intent
   matching — don't just reuse generic ones across posts
