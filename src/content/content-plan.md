@@ -618,11 +618,11 @@ not the place to repeat a number nobody checked.
       thing being booked a known quantity — and recommends the mixed answer rather than either
       camp, because most businesses are a mix. Checked against published slugs first: nothing on
       bookings or appointments existed.)
-- [ ] The Cold Email Selling You SEO: How to Read It — target: "SEO cold email scam",
-      "is this SEO audit email real" (a service to the reader and quietly a demonstration of why
-      ours is different. Describe the tells — no named sender, a generic audit, a ranking
-      promise, urgency — and name no company at all, as with the directory and shared-lead
-      posts.)
+- [x] The Cold Email Selling You SEO: How to Read It — target: "SEO cold email scam",
+      "is this SEO audit email real" (written 2026-12-10, naming no company. Says in the second
+      paragraph that we do cold outreach ourselves, because a post attacking the practice from a
+      business that does it would not survive one reply — so the line it draws is between work
+      done and work not done, not between us and them.)
 - [x] Writing for the Emergency Search — target: "emergency callout marketing", "same day service
       advertising UK" (written 2026-12-09. Built around the ninety-second decision made on a
       phone, one-handed, outside. Argues for a separate page from the considered work, and spends
