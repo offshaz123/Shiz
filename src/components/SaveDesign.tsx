@@ -1,20 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { type PlateConfig, defaultConfig, plateText } from "@/lib/plates";
-import { site } from "@/lib/site";
-
-// A link that opens the builder on exactly this plate (read by DesignFromLink).
-// Only what differs from a new plate goes in it, so it stays short.
-export function designLink(c: PlateConfig) {
-  const q = new URLSearchParams();
-  const text = plateText(c);
-  if (text) q.set("reg", text);
-  if (c.type === "show") q.set("type", "show");
-  for (const k of ["style", "size", "which", "material", "badge", "border", "fixing"] as const)
-    if (c[k] !== defaultConfig[k]) q.set(k, c[k]);
-  return `${site.url}/design${q.size ? `?${q}` : ""}`;
-}
+import { type PlateConfig, plateText } from "@/lib/plates";
+import { designLink } from "@/lib/design-link";
 
 // "Save my design": people often leave to ask someone or compare before
 // buying. This lets them keep the plate they made (WhatsApp, Messages, email,

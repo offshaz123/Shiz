@@ -282,10 +282,10 @@ export default async function InsightsPage(props: PageProps<"/admin/insights">) 
             title="Didn't finish paying"
             empty="Nobody right now."
             rows={x.abandoned.map((a) => ({
-              key: a.ref,
+              key: `${a.ref}-${a.email}`,
               label: `${a.name} · ${gbp(a.total)}`,
               sub: `${a.ref} · ${day(a.when)}`,
-              href: wa(a.phone, `Hi ${first(a.name)}, it's PlatedUp. We saw you were designing your plates (${a.ref}). Any questions I can help with? You can finish your order here: ${site.url}/design`),
+              href: wa(a.phone, `Hi ${first(a.name)}, it's PlatedUp. We saw you were designing your plates${a.ref === "Checkout" ? "" : ` (${a.ref})`}. Any questions I can help with? You can finish your order here: ${site.url}/design`),
             }))}
           />
           <FollowUp

@@ -186,6 +186,19 @@ const schema = [
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (day)
   ) CHARACTER SET utf8mb4`,
+  // People who typed their email at checkout, so the ones who leave without
+  // paying get one reminder (lib/checkout-leads).
+  `CREATE TABLE IF NOT EXISTS checkout_leads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(190) NOT NULL,
+    name VARCHAR(190) NULL,
+    phone VARCHAR(40) NULL,
+    items TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reminded_at DATETIME NULL,
+    INDEX (email),
+    INDEX (created_at)
+  )`,
   `CREATE TABLE IF NOT EXISTS weekly_reports (
     week CHAR(10) PRIMARY KEY,
     sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP

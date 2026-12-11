@@ -619,3 +619,37 @@ export function customerCollectedEmail(o: Order) {
   ].join("\n");
   return { subject: `Order ${o.ref}: you've got your plates ✅`, html, text };
 }
+
+// Sent once to someone who typed their email at checkout but left without
+// pressing Pay (lib/checkout-leads). The button reopens their plate in the builder.
+export function checkoutLeadEmail(name: string | null, items: CartItem[], link: string) {
+  const first = (name ?? "").trim().split(" ")[0] || "there";
+  const plates = items.reduce((n, i) => n + i.qty, 0);
+  const list = items
+    .map((i) => `<tr><td style="padding:6px 0;font:15px Arial,sans-serif;color:${INK};"><strong>${esc(i.reg)}</strong> · ${esc(describe(i))}</td><td style="padding:6px 0;font:700 15px Arial,sans-serif;color:${INK};text-align:right;">${money(unitPrice(i) * i.qty)}</td></tr>`)
+    .join("");
+  const html = layout(
+    "Your plates are still waiting",
+    `${first}, your ${plates === 1 ? "plate is" : "plates are"} saved and ready to order.`,
+    `
+    <p style="font:700 26px Arial,sans-serif;color:${INK};margin:0 0 6px;">Your plates are still waiting, ${esc(first)}</p>
+    <p style="font:15px/1.6 Arial,sans-serif;color:${MUTED};margin:0 0 18px;">You were nearly done at the checkout on ${site.name}. Here's what you designed:</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>
+    <p style="margin:22px 0 8px;text-align:center;">${button(link, "Finish my order", GOLD)}</p>
+    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">New customer? Use <strong>WELCOME10</strong> for 10% off. Pay now and send your V5C afterwards; it takes a minute.</p>
+    <p style="font:12px/1.5 Arial,sans-serif;color:${MUTED};margin:20px 0 0;">We've sent this one reminder because you started an order on our website. We won't email you about it again.</p>
+    `,
+    "web",
+  );
+  const text = [
+    `Your plates are still waiting, ${first}`,
+    `You were nearly done at the checkout on ${site.name}:`,
+    ...items.map((i) => `- "${i.reg}": ${describe(i)} (${money(unitPrice(i) * i.qty)})`),
+    "",
+    `Finish your order: ${link}`,
+    "New customer? Use WELCOME10 for 10% off. Pay now and send your V5C afterwards.",
+    "",
+    "We've sent this one reminder because you started an order on our website. We won't email you about it again.",
+  ].join("\n");
+  return { subject: `${first}, your plates are still waiting`, html, text };
+}

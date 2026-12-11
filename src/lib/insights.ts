@@ -4,7 +4,7 @@ import { FUNNEL_STEPS, type FunnelStep, SOURCES, type SourceId, isSource } from 
 import { type Order, listOpenOrders, listOrdersCreatedBetween, listPaidOrdersBetween } from "./orders";
 import { costHistory, costsOn, orderCost } from "./costs";
 import { orderMoney } from "./order-money";
-import { badges, sizeOf, styles } from "./plates";
+import { type CartItem, badges, sizeOf, styles, unitPrice } from "./plates";
 import type { OrderMoney } from "./order-money";
 
 // How the shop is doing over a period, compared with the period before, and
@@ -189,6 +189,21 @@ export async function getInsights(days: number, end = new Date()): Promise<Insig
   const abandoned = started
     .filter((o) => (o.status === "expired" || (o.status === "pending" && Date.now() - new Date(o.created_at).getTime() > 2 * 60 * 60 * 1000)) && !paidEmails.has(o.email.toLowerCase()))
     .map((o) => ({ ref: o.ref, name: o.customer_name, phone: o.phone, email: o.email, total: o.total, when: o.created_at }));
+  // People who typed their details at checkout but left before pressing Pay
+  // (lib/checkout-leads), with a phone number so they can be WhatsApped.
+  const startedEmails = new Set(started.map((o) => o.email.toLowerCase()));
+  const leads = await query<{ id: number; email: string; name: string | null; phone: string | null; items: string; created_at: Date }>(
+    "SELECT id, email, name, phone, items, created_at FROM checkout_leads WHERE created_at >= ? AND created_at < NOW() - INTERVAL 1 HOUR AND phone IS NOT NULL AND phone <> '' ORDER BY created_at DESC LIMIT 20",
+    [from],
+  ).catch(() => []);
+  for (const l of leads) {
+    if (paidEmails.has(l.email) || startedEmails.has(l.email)) continue;
+    let total = 0;
+    try {
+      total = (JSON.parse(l.items) as CartItem[]).reduce((n, i) => n + unitPrice(i) * (i.qty || 1), 0);
+    } catch {}
+    abandoned.push({ ref: "Checkout", name: l.name || l.email, phone: l.phone ?? "", email: l.email, total, when: l.created_at });
+  }
 
   const docsWaiting = open.filter((o) => o.docs_status === "outstanding");
   const noLabel = open.filter((o) => o.docs_status !== "outstanding" && !o.tracking_number && o.paid_at && Date.now() - new Date(o.paid_at).getTime() > DAY);
@@ -268,7 +283,7 @@ function advise(x: Insights): Advice[] {
   if (x.noLabel.length)
     out.push({ level: "warn", title: `${x.noLabel.length} paid order${x.noLabel.length > 1 ? "s haven't" : " hasn't"} been dispatched after a day`, text: "Make them, buy the label in Packlink and mark them dispatched, so customers get their tracking." });
   if (x.abandoned.length)
-    out.push({ level: "tip", title: `${x.abandoned.length} people started checkout but didn't pay (${gbp(x.abandoned.reduce((n, a) => n + a.total, 0))})`, text: "They already got one reminder email. A friendly WhatsApp (\"any questions about your plates?\") often wins a few back." });
+    out.push({ level: "tip", title: `${x.abandoned.length} people started checkout but didn't pay (${gbp(x.abandoned.reduce((n, a) => n + a.total, 0))})`, text: "They get one reminder email. A friendly WhatsApp (\"any questions about your plates?\") often wins a few back." });
 
   const won = x.reminders.filter((r) => r.paid);
   if (won.length)

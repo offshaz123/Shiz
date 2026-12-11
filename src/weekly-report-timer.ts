@@ -3,6 +3,7 @@ import { maybeSendPriceRiseReminder } from "./lib/price-rise";
 import { checkDeliveries, sendDueDocsReminders, sendMissedOrderEmails } from "./lib/orders";
 import { loadPriceChanges } from "./lib/prices";
 import { runHackAlarm } from "./lib/tamper";
+import { sendCheckoutLeadReminders } from "./lib/checkout-leads";
 
 // Checks every 30 minutes whether it's time for the Monday report email
 // (and the reminder before prices rise, document reminders, and whether
@@ -20,7 +21,10 @@ setInterval(check, 30 * 60 * 1000).unref();
 
 // Order emails that never went out after a payment, checked more often so
 // the customer isn't left waiting.
-const missedEmails = () => sendMissedOrderEmails().catch((err) => console.error("Sending missed order emails failed", err));
+const missedEmails = () => {
+  sendMissedOrderEmails().catch((err) => console.error("Sending missed order emails failed", err));
+  sendCheckoutLeadReminders().catch((err) => console.error("Checkout leaver reminders failed", err));
+};
 setTimeout(missedEmails, 3 * 60 * 1000).unref();
 setInterval(missedEmails, 5 * 60 * 1000).unref();
 

@@ -95,6 +95,7 @@ export default function CheckoutPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
+  const leadSent = useRef("");
   const [savedAddress, setSavedAddress] = useState<{ address1: string; address2: string; town: string; postcode: string }>();
   // undefined = still checking, null = not logged in.
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
@@ -215,7 +216,32 @@ export default function CheckoutPage() {
           </>
         )}
       </p>
-      <form data-clarity-mask="true" ref={formRef} onSubmit={onSubmit} className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
+      {needsDocs && (
+        <p className="mt-4 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] px-4 py-3 text-sm">
+          ✅ <strong>Pay now, send your V5C later.</strong> It takes a minute after you&apos;ve paid, and we make your plates as soon as we have it.
+        </p>
+      )}
+      <form
+        data-clarity-mask="true"
+        ref={formRef}
+        onSubmit={onSubmit}
+        onBlur={(e) => {
+          // Once the email is typed, note it with the basket so that if they
+          // leave without paying they get one reminder (lib/checkout-leads).
+          const t = e.target as unknown as HTMLInputElement;
+          if (t.name !== "email" && t.name !== "phone") return;
+          const val = (n: string) => (formRef.current?.elements.namedItem(n) as HTMLInputElement | null)?.value.trim() ?? "";
+          const email = val("email");
+          const sig = `${email}|${val("phone")}`;
+          if (!/^\S+@\S+\.\S+$/.test(email) || leadSent.current === sig) return;
+          leadSent.current = sig;
+          fetch("/api/checkout-lead", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, name: val("name"), phone: val("phone"), items }),
+            keepalive: true,
+          }).catch(() => {});
+        }} className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
         <div className="space-y-6">
           <Section n={1} title="Your details">
             <div className="grid gap-4 sm:grid-cols-2">
