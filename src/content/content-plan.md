@@ -583,12 +583,14 @@ not the place to repeat a number nobody checked.
       "do I pay VAT on Google Ads UK" (VERIFY. One guide says 20% UK VAT is added on top of ad
       spend and is reclaimable if registered. Only one source found. Good topic if confirmed,
       because the gross-versus-net confusion is real and costs people their forecast.)
-- [ ] Why Cost-Per-Click Benchmarks Are Almost Useless — target: "Facebook ads cost UK",
-      "average cost per click Facebook UK" (CAREFUL: we publish cost-per-lead-meta-ads-uk-by-
-      industry, which gives figures by industry. A post saying benchmarks are useless would
-      contradict our own page. Only write this as "here is how to read a benchmark, including
-      ours" — what a range is for, why sources disagree by 3x, and why your own number beats
-      anybody's average. Link the industry post rather than undercutting it.)
+- [x] Why Cost-Per-Click Benchmarks Are Almost Useless — target: "Facebook ads cost UK",
+      "average cost per click Facebook UK" (written 2026-12-11 as "Cost Per Click Is the Number
+      Everyone Quotes". The contradiction was avoided by separating the metrics: the post is
+      about cost per CLICK, says outright that we publish cost-per-lead figures and that a
+      benchmark is a sanity check rather than a target, and ends by arguing your own number
+      replaces all of them after a month. Quotes no specific ranges — the research found
+      published UK ranges disagreeing by 2-3x, none of them primary, so the disagreement is
+      described rather than any figure repeated.)
 - [x] Putting Prices on Your Website: The Argument Both Ways — target: "should I put prices on my
       website", "how much does it cost page small business" (written 2026-12-07. States our own
       position openly rather than pretending to survey neutrally, and is explicit that publishing

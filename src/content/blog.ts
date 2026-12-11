@@ -16,6 +16,81 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "cost-per-click-is-the-number-everyone-quotes",
+    title: "Cost Per Click Is the Number Everyone Quotes",
+    description:
+      "Ask what Facebook ads cost and you get a cost-per-click range. Here is why published ranges disagree so wildly, and which number to judge your ads on instead.",
+    publishedAt: "2026-12-11",
+    keywords: [
+      "Facebook ads cost UK",
+      "average cost per click Facebook UK",
+      "what does a click cost Meta ads",
+      "how to read advertising benchmarks",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Ask the internet what Facebook advertising costs in the UK and you will be handed a cost-per-click range within about four seconds. Ask three different sources and you will get three different ranges, often disagreeing by a factor of two or three, for the same country in the same year.",
+          "That is not because some of them are lying. It is because a cost-per-click average is a number with almost nothing in it, and averaging it across every advertiser in a country produces a figure that describes nobody.",
+          "Which does not make benchmarks useless. It makes them a thing you have to know how to read.",
+        ],
+      },
+      {
+        heading: "What is actually inside the average",
+        paragraphs: [
+          "A national CPC average is pooling a national clothing brand running retargeting at enormous volume with a plumber in Wakefield spending twelve pounds a day. It is pooling January with Black Friday. It is pooling a brilliant video against a stock photo with text on it.",
+          "Every one of those changes the number by more than the difference between the quoted ranges. So the average is real arithmetic over a real population, and it still tells you nothing about what your next click will cost, because you are not the population.",
+          "This is also why the sources disagree. Each one is averaging a different set of accounts — their own clients, their own platform's users, whoever answered a survey — and those sets are not comparable. When you see two ranges that do not overlap, neither is wrong. They are measuring different rooms.",
+        ],
+      },
+      {
+        heading: "What a click leaves out",
+        paragraphs: [
+          "The bigger problem is that a click is not the thing you are buying.",
+          "Two campaigns can have identical cost per click and be worlds apart. One sends people to a fast page that answers the question and has a form at the top; the other sends them to a slow homepage where they have to go hunting. Same click price, completely different business outcome.",
+          "Cheap clicks can even be a warning. A very low CPC often means the ad is being shown to people who will tap anything, in placements nobody is paying attention to. You can buy clicks very cheaply indeed. Buying enquiries is harder.",
+          "So a cost-per-click target is the wrong target. The metric that answers \"is this working\" is cost per enquiry, and behind that, cost per customer.",
+        ],
+      },
+      {
+        heading: "So why publish benchmarks at all",
+        paragraphs: [
+          "We publish cost-per-lead figures by industry, so it would be odd to argue nobody should quote numbers. The point is what a published range is for.",
+          "A benchmark is a sanity check, not a target. It answers one question: am I in a completely different world from everybody else doing this? If a comparable business is seeing enquiries at a few pounds and yours are costing fifty, something is wrong and it is worth finding out what. If you are broadly in the same territory, the benchmark has done its job and you should stop looking at it.",
+          "What a benchmark cannot do is tell you whether your advertising is working. Only your own numbers can do that, because only you know what a customer is worth to you.",
+        ],
+      },
+      {
+        heading: "When cost per click is worth looking at",
+        paragraphs: [
+          "It is a useful diagnostic, which is a different job from being a target.",
+          "If your cost per enquiry has gone up, CPC tells you where to look. If clicks cost the same and fewer of them are turning into enquiries, the problem is after the click — the page, the form, the offer. If clicks have got more expensive and the same proportion still convert, the problem is before the click — the audience, the creative, the competition, the time of year.",
+          "That is the whole of its value, and it is genuinely valuable. It splits the problem in half. It just does not tell you whether you have a problem in the first place.",
+        ],
+      },
+      {
+        heading: "How to read any published figure",
+        paragraphs: [
+          "Four questions, which take about a minute and disqualify most of what you will find.",
+        ],
+        bullets: [
+          "Whose accounts is this averaging? An agency's own clients, in your sector, is useful. \"The industry\" is not a population anybody can measure.",
+          "When is it from? Advertising costs move with the season and with how many people are bidding. A figure with no date on it is not a figure.",
+          "Which market? A number pulled from US accounts says very little about a UK auction.",
+          "Is it a click, a lead, or a sale? These get quoted interchangeably by people who should know better, and they differ by an order of magnitude.",
+        ],
+      },
+      {
+        heading: "Your own number, after about a month",
+        paragraphs: [
+          "Once a campaign has been running long enough to have real data, your own cost per enquiry replaces every benchmark on the internet. It is measured on your audience, your creative, your page and your market, which no average can be.",
+          "From then on the only comparison that matters is against yourself last month, and against what a customer is worth to you. If enquiries cost twenty pounds and one in four becomes a job worth six hundred, you do not need to know what anybody else is paying.",
+          "Benchmarks are for the first month, when you have nothing of your own. After that they are trivia.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "the-cold-email-selling-you-seo",
     title: "The Cold Email Selling You SEO: How to Read It",
     description:
