@@ -18,6 +18,8 @@ const gbp = (pence: number) => `${(pence / 100).toFixed(2)} GBP`;
 export async function GET() {
   await loadPriceChanges();
   const standard = delivery.find((d) => d.id === "standard")!;
+  // custom_label_0 is the kind (pair, single, motorbike, 4x4-import, hex,
+  // show) and custom_label_1 the style, so Shopping bids can be set per kind.
   const items = allListings().map((l) => {
     const style = styles.find((s) => s.id === l.style)!;
     const shipping = l.price >= FREE_DELIVERY_FROM ? "0.00 GBP" : gbp(standard.price);
@@ -36,6 +38,8 @@ export async function GET() {
       <g:condition>new</g:condition>
       <g:brand>${esc(site.name)}</g:brand>
       <g:identifier_exists>no</g:identifier_exists>
+      <g:custom_label_0>${esc(l.kind)}</g:custom_label_0>
+      <g:custom_label_1>${esc(l.style)}</g:custom_label_1>
       <g:product_type>${esc(`Vehicle Parts & Accessories > Number Plates > ${l.kind === "show" ? "Show Plates" : style.name}`)}</g:product_type>
       <g:shipping>
         <g:country>GB</g:country>
