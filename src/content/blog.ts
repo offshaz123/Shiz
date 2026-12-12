@@ -16,6 +16,85 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "meta-instagram-ads-for-plumbers-and-heating-engineers",
+    title: "Meta & Instagram Ads for Plumbers and Heating Engineers",
+    description:
+      "A boiler breakdown and a new boiler are two different customers who will never answer the same advert. How to advertise both without wasting the budget.",
+    publishedAt: "2026-12-12",
+    keywords: [
+      "Facebook ads for plumbers UK",
+      "marketing for heating engineers",
+      "how to get boiler installation leads",
+      "plumber advertising ideas UK",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Most plumbing and heating businesses are really two businesses sharing a van. There is the emergency work — no hot water, a leak under the sink, a boiler that has gone out on the coldest night of the year. And there is the planned work: a new boiler, a bathroom, a system flush, a landlord certificate.",
+          "They are different customers wanting different things on different timescales, and the single most common mistake is running one advert at both of them.",
+        ],
+      },
+      {
+        heading: "The two customers, and why one advert cannot do both",
+        paragraphs: [
+          "The emergency customer is not browsing. They have a problem right now, they are going to ring somebody in the next ten minutes, and they will ring whoever looks available and local. They are not going to read anything. Paid social is honestly not where most of them are — they are searching — but retargeting and a well-maintained Google listing will catch some of them.",
+          "The planned customer is the opposite. Somebody thinking about replacing a fifteen-year-old boiler will take weeks over it, get two or three quotes and talk to their partner about it. That person is absolutely on Facebook and Instagram, and they can be reached long before they start searching, which is the whole advantage of paid social for this trade.",
+          "So the honest split is: let search handle the emergencies, and use Meta for the work people think about first.",
+        ],
+      },
+      {
+        heading: "Where the money actually is",
+        paragraphs: [
+          "A blocked sink and a full boiler installation are both plumbing, and one of them is worth perhaps twenty times the other. If you advertise \"plumbing services\" you will get the cheap jobs, because the cheap jobs are the ones people go looking for casually.",
+          "Advertise the specific expensive thing. Boiler installations. Full bathroom fits. Heating system upgrades. Landlord gas safety certificates, which are legally required and recur every year. Name the job in the advert and you filter the enquiries before they arrive.",
+          "That also means fewer leads, and that is the point. Ten enquiries about blocked drains is a worse month than two boiler enquiries.",
+        ],
+      },
+      {
+        heading: "Advertise before the cold snap, not during it",
+        paragraphs: [
+          "The first properly cold week of the year is when every boiler in the country gets switched on and the broken ones announce themselves. It is also when every heating engineer in your town is flat out and nobody is answering the phone.",
+          "Which means the worst time to start advertising is the moment you want the work. Campaigns take time to settle, and you will be bidding against every competitor at once.",
+          "Start earlier, in the mild weeks, with the planned work — services, upgrades, the boiler that is limping. People who get their boiler serviced in September are people who did not want to be ringing round in December. That is also exactly the customer who buys a new boiler from you later.",
+        ],
+      },
+      {
+        heading: "What to put in the advert",
+        paragraphs: [
+          "This is a trade where trust is most of the decision, because you are asking to be let into someone's house.",
+        ],
+        bullets: [
+          "Your Gas Safe registration. If you are on the register, say so and show the number. It is the single strongest credential in the trade and a surprising number of adverts leave it out.",
+          "You, or your engineers, actually in shot. A face in a branded polo does more than a stock photo of a boiler ever will.",
+          "The van. A clean sign-written van outside a normal house says local, real and established in about half a second.",
+          "Real jobs. The old boiler out, the new one in, the pipework tidy. Take the photo before you pack up — nobody ever goes back for it.",
+          "How long it takes. \"Most boiler swaps done in a day\" answers the thing they are actually worried about, which is not the price, it is the disruption.",
+        ],
+      },
+      {
+        heading: "Say something about price",
+        paragraphs: [
+          "Nobody expects a fixed figure for a boiler installation, and you cannot give one without seeing the house. But total silence sends people to whoever will give them a number.",
+          "A genuine starting price works. So does the thing that costs nothing: say that the quote is free, that it is a fixed price before any work starts, and that there is no charge if they decide against it. Most people's real fear is not the cost of the boiler, it is being ambushed by the bill.",
+        ],
+      },
+      {
+        heading: "If you advertise finance, you have to declare it",
+        paragraphs: [
+          "Plenty of heating firms offer finance on a new boiler, and it is a genuinely useful thing to advertise. But an advert that mentions credit falls under Meta's special ad categories, which have to be declared and which restrict how precisely you can target.",
+          "Get this wrong and the advert gets rejected, or worse, the account gets a mark against it. Declare it properly, and read our piece on special ad categories before you write anything that mentions monthly payments.",
+        ],
+      },
+      {
+        heading: "The part most plumbers skip",
+        paragraphs: [
+          "Every boiler you fit is a service due in twelve months and a customer who already trusts you. Most of that work is never asked for, because nobody wrote it down anywhere.",
+          "A list of past customers and a reminder in the calendar is worth more than any advertising budget, and it costs nothing. The advertising is for finding the first job. Keeping the customer afterwards is where a plumbing business actually gets built.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "cost-per-click-is-the-number-everyone-quotes",
     title: "Cost Per Click Is the Number Everyone Quotes",
     description:

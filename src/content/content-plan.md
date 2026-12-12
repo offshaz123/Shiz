@@ -579,10 +579,16 @@ not the place to repeat a number nobody checked.
 - [x] The 2% Fee on UK Meta Ads, and What It Does to a Budget — ALREADY PUBLISHED as
       meta-uk-location-fee-explained. Added to this backlog in error on 2026-12-06 by a research
       round that checked the backlog for duplicates but not the 122 published slugs.
-- [ ] What Your £1,000 Ad Budget Actually Gets Billed As — target: "VAT on Facebook ads UK",
-      "do I pay VAT on Google Ads UK" (VERIFY. One guide says 20% UK VAT is added on top of ad
-      spend and is reclaimable if registered. Only one source found. Good topic if confirmed,
-      because the gross-versus-net confusion is real and costs people their forecast.)
+- [x] What Your £1,000 Ad Budget Actually Gets Billed As — ALREADY PUBLISHED as
+      why-your-meta-ads-invoice-is-higher-than-your-budget, which covers averaging, VAT, the
+      location fee and billing thresholds. Fifth duplicate from the 2026-12-06 round.
+      Verified 2026-12-12 against Meta's own help pages while checking, and the vendor claim
+      that prompted this item was wrong anyway: for a UK business buying from Facebook Ireland
+      for business purposes, Meta generally does NOT add VAT — the advertiser self-assesses.
+      VAT is applied to non-business purchases. Meta's page also states plainly that the daily
+      budget excludes VAT, so the charge can exceed it. Google's UK position is not clearly
+      documented on any Google page I could find. If the invoice post is ever revised, those
+      are the primary-source facts; and neither platform gives tax advice, so nor should we.
 - [x] Why Cost-Per-Click Benchmarks Are Almost Useless — target: "Facebook ads cost UK",
       "average cost per click Facebook UK" (written 2026-12-11 as "Cost Per Click Is the Number
       Everyone Quotes". The contradiction was avoided by separating the metrics: the post is
@@ -629,6 +635,59 @@ not the place to repeat a number nobody checked.
       advertising UK" (written 2026-12-09. Built around the ninety-second decision made on a
       phone, one-handed, outside. Argues for a separate page from the considered work, and spends
       a section on the Google listing because most of these searches never reach a website.)
+
+## Backlog — added 2026-12-12, from a coverage gap analysis rather than a keyword search
+
+Five of the eleven topics added on 2026-12-06 turned out to be already written. So this round
+worked the other way round: list all 114 published titles, read them, and find the holes. That
+is slower but it cannot produce a duplicate, and it found a clearer gap than searching did.
+
+**The big one: the industry series has fourteen entries and misses the biggest UK trades.**
+There are Meta ads guides for barbers, bodyshops, cleaners, dog groomers, driving instructors,
+estate agents, gyms, health and beauty, landscapers, mobile businesses, professional services,
+removals, retail, weddings and car dealerships — and none for the trades that make up most of
+the home-services market.
+
+- [x] Meta & Instagram Ads for Plumbers and Heating Engineers — written 2026-12-12.
+- [ ] Meta & Instagram Ads for Electricians — target: "Facebook ads for electricians UK",
+      "how to get electrical work leads" (EICRs and landlord certificates are the recurring
+      revenue; EV charger installs are the growth. Same two-customers structure as the plumbing
+      post — emergency callout versus planned install — so vary the angle rather than reusing it.)
+- [ ] Meta & Instagram Ads for Roofers — target: "Facebook ads for roofers UK", "roofing leads
+      UK" (storm damage is the seasonal spike and the trust problem is acute, because roofing is
+      the trade most associated with doorstep cold-callers. Lead on credentials and on photos
+      taken from a drone or a ladder, which customers cannot take themselves.)
+- [ ] Meta & Instagram Ads for Restaurants and Takeaways — target: "Facebook ads for restaurants
+      UK", "how to market a takeaway" (hospitality is a named industry and Coffee Rules is a
+      client, but there is no guide. Different economics from every other post in the series:
+      tiny order value, high frequency, and the competitor is someone's own kitchen.)
+- [ ] Meta & Instagram Ads for Dentists and Private Clinics — target: "Facebook ads for dentists
+      UK", "private clinic marketing UK" (CAREFUL: health is a restricted category. No
+      before-and-after imagery, nothing implying anything about the reader's appearance or
+      health. Write it as what the rules permit, which is genuinely useful and almost nobody
+      publishes.)
+- [ ] Google Ads for Trades: What's Different From Meta — target: "Google Ads for tradesmen UK",
+      "should a plumber use Google Ads" (the whole industry series is Meta-only, and our own
+      Google Ads clients are automotive trades. Clear hole.)
+
+**Other holes found, none of them touched anywhere in the 114:**
+
+- [ ] How to Answer a Bad Review — target: "how to respond to a bad review UK", "replying to
+      negative Google reviews" (CAREFUL: review-gating-the-shortcut-that-gets-your-listing-
+      suspended has one section headed "What to do with a bad review instead". Only write this
+      if it goes much further than that section — the reply itself, what not to write, the
+      second reader it is really for, and when to take it offline — otherwise extend that post.)
+- [ ] Google Local Services Ads and the Google Guaranteed Badge — target: "Google Local Services
+      Ads UK", "Google Guaranteed UK" (VERIFY current UK availability and which trade categories
+      are eligible on Google's own help pages first. Nothing on the site mentions it at all, and
+      for a trade it sits above the normal ads.)
+- [ ] Should You Bother With Microsoft Ads? — target: "Microsoft Ads worth it UK", "Bing ads
+      small business" (not mentioned once in 114 posts. Smaller audience, often cheaper clicks,
+      older demographic. Honest answer is probably "only once Google is working", which is a
+      perfectly good post.)
+- [ ] An Email List Is the Only Audience You Own — target: "email marketing small business UK",
+      "should a small business do email marketing" (no post on email marketing at all. Ties to
+      the CRM work we already sell.)
 
 ## Notes for whoever (human or Routine) picks the next topic
 - Cross-check every new backlog topic against what is ALREADY PUBLISHED before adding it, not
