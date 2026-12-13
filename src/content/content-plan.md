@@ -685,9 +685,11 @@ the home-services market.
       small business" (not mentioned once in 114 posts. Smaller audience, often cheaper clicks,
       older demographic. Honest answer is probably "only once Google is working", which is a
       perfectly good post.)
-- [ ] An Email List Is the Only Audience You Own — target: "email marketing small business UK",
-      "should a small business do email marketing" (no post on email marketing at all. Ties to
-      the CRM work we already sell.)
+- [x] An Email List Is the Only Audience You Own — target: "email marketing small business UK",
+      "should a small business do email marketing" (written 2026-12-13. Argues against the
+      newsletter and for the recurring-work reminder, which is the part that actually pays.
+      Keeps the UK permission section deliberately short and points at the consent post and at
+      taking real advice — PECR specifics are not something to assert from a blog post.)
 
 ## Notes for whoever (human or Routine) picks the next topic
 - Cross-check every new backlog topic against what is ALREADY PUBLISHED before adding it, not

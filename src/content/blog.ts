@@ -16,6 +16,86 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "an-email-list-is-the-only-audience-you-own",
+    title: "An Email List Is the Only Audience You Own",
+    description:
+      "Followers, rankings and ad accounts are all rented, and the rent goes up. A list of your past customers is the one audience that nobody else can take away.",
+    publishedAt: "2026-12-13",
+    keywords: [
+      "email marketing small business UK",
+      "should a small business do email marketing",
+      "customer list marketing local business",
+      "email past customers UK",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Everything a small business uses to reach people is rented. Your followers belong to a platform that decides how many of them see you. Your search position belongs to Google and changes when Google feels like it. Your ad account belongs to Meta and can be switched off on a Tuesday with no warning and no number to ring.",
+          "An email list is the exception. It is a file of people who have said you can contact them, it sits with you, and nobody can adjust it, throttle it or disable it.",
+          "That is the entire argument, and it is a strong one. What follows is the much less glamorous question of what a plumber or a barber or a garage should actually do about it.",
+        ],
+      },
+      {
+        heading: "You already have a list. It is just not written down.",
+        paragraphs: [
+          "Most small businesses think building a list means a pop-up offering ten per cent off. It does not. It means writing down the people who have already paid you.",
+          "They are in your phone, in your WhatsApp, on paper invoices, in the booking system, in a spreadsheet somebody started in 2023. Every one of them is a person who has already decided you are worth paying, which makes them worth more than any stranger an advert could reach.",
+          "Getting them into one place is a boring afternoon, and it is the highest-value boring afternoon available to most businesses. If you run a CRM, it does this as you go, which is most of the point of having one.",
+        ],
+      },
+      {
+        heading: "Do not send a newsletter",
+        paragraphs: [
+          "The reason most small business email marketing dies is that somebody decides to produce a monthly newsletter. Three go out, the fourth is late, the fifth never happens, and the conclusion drawn is that email does not work.",
+          "Nobody wants a newsletter from a garage. What they want is to be told something that affects them.",
+        ],
+        bullets: [
+          "Your MOT is due next month — here are the slots we have left.",
+          "It has been six months since your last cut and I have had a cancellation on Thursday.",
+          "Your boiler service is due. Same price as last year.",
+          "We are closed from the 24th, so if you need anything before Christmas it is this week.",
+          "We have started doing X. You had Y done last year and this goes with it.",
+        ],
+      },
+      {
+        heading: "The one that actually makes money",
+        paragraphs: [
+          "Of all of those, the reminder is the one that pays for everything else.",
+          "Any business with work that recurs on a predictable clock has money sitting in its own records. MOTs, services, gas safety certificates, boiler servicing, trims, treatments, annual checks. The customer is not refusing to come back. They have simply forgotten, and they will go to whoever reminds them first.",
+          "A reminder is not a marketing email in any sense the recipient resents. It is a useful message about a thing they need to do, from the person who did it last time. The open rates on these are not comparable to anything else you will send, because they are not really advertising.",
+          "If you do nothing else in this entire article, go through last year's jobs, find the ones that recur, and put the reminders in a calendar."
+        ],
+      },
+      {
+        heading: "The permission bit, briefly",
+        paragraphs: [
+          "UK rules treat two groups differently: people who have bought from you, and people who have not. The rules for contacting your own customers about similar work are more relaxed than the rules for emailing strangers, but there are conditions attached and getting them wrong is not a small thing.",
+          "The practical version: every message needs an obvious way to unsubscribe, you honour it immediately, and you do not buy lists. Beyond that, read our piece on consent wording, and if you are doing anything at scale take ten minutes of proper advice rather than guessing from a blog post, including this one.",
+        ],
+      },
+      {
+        heading: "How to actually get it going",
+        paragraphs: [
+          "Start with the people you already have, not with growing the list.",
+        ],
+        bullets: [
+          "Put every past customer in one place, with what they had done and when.",
+          "Find the jobs that recur and set the reminders. That is the whole system for a lot of businesses.",
+          "Add an email field to your enquiry form if it is not there, and ask for it at the point of booking, where people give it willingly.",
+          "Send plain text that looks like it came from a person, because it did. A designed template with a header image reads as a marketing email and gets treated as one.",
+          "Send from your own name and address, not info@, and let people reply. Some of them will, and a reply is a booking.",
+        ],
+      },
+      {
+        heading: "When it is not worth it",
+        paragraphs: [
+          "If your work genuinely never recurs and never gets recommended — a one-off job somebody has once in a lifetime — then a list will not do much for you, and you are better off putting the time into reviews and into being found when the next person needs you.",
+          "For everyone else, the list is the asset that keeps working when the ad account is off, the rankings slip or the algorithm changes its mind. It costs nothing to own and it is the only part of your marketing that nobody else controls.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "meta-instagram-ads-for-plumbers-and-heating-engineers",
     title: "Meta & Instagram Ads for Plumbers and Heating Engineers",
     description:
