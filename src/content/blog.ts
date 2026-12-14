@@ -16,6 +16,78 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "should-you-bother-with-microsoft-ads",
+    title: "Should You Bother With Microsoft Ads?",
+    description:
+      "The search network nobody mentions. Whether it is worth your time, the tool that makes testing it cheap, and the setting that quietly raises your budget.",
+    publishedAt: "2026-12-14",
+    keywords: [
+      "Microsoft Ads worth it UK",
+      "Bing ads for small business",
+      "Microsoft Advertising UK small business",
+      "import Google Ads to Microsoft Advertising",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Every so often somebody suggests you should be on Microsoft Ads, usually in a tone that implies you are missing something obvious. It is the network behind Bing, and it reaches people who never touch Google.",
+          "The honest answer for most small businesses is: not yet, and here is the test that settles it in a fortnight for almost no effort.",
+        ],
+      },
+      {
+        heading: "What it actually is",
+        paragraphs: [
+          "Microsoft Advertising is search advertising on Bing, plus a few other places Microsoft supplies results to. It works much the way Google Ads does — keywords, ad groups, a search terms report, the lot — so if you can run one you can run the other.",
+          "The audience is a great deal smaller than Google's, and it skews in a predictable direction, because Bing is the default search engine in Edge and on a freshly set up Windows machine. The people using it are disproportionately on a desktop, often a work computer, often with no strong opinion about which search engine they are using.",
+          "That shapes who it suits, which we will come to.",
+        ],
+      },
+      {
+        heading: "The reason it is worth a look at all",
+        paragraphs: [
+          "Testing it is unusually cheap, because Microsoft will copy your Google campaigns across for you.",
+          "There is a built-in import tool — Import, then Import from Google Ads — which signs into your Google account and brings the campaigns over. You can do a quick import on default settings, or use the advanced version to pick exactly which campaigns come, and you can set it to re-import on a schedule so the two stay roughly in step.",
+          "So the work is not \"build a second advertising account\". It is twenty minutes and a budget decision. That changes the maths on whether it is worth finding out.",
+        ],
+      },
+      {
+        heading: "Four things the import does that you need to know",
+        paragraphs: [
+          "These are from Microsoft's own documentation, and the second one is the one that catches people.",
+        ],
+        bullets: [
+          "Bids and budgets below Microsoft's minimums get raised. If a campaign sits under their floor the import lifts it by default, and campaigns below the minimum are not imported at all. Check what actually came across, and at what daily budget, before you walk away from it.",
+          "Broad match negative keywords arrive as phrase match negatives, because Microsoft does not use broad match negatives. If your negative list is doing heavy lifting on Google — and it should be — some of it lands weaker than it left, so re-read it rather than assuming it transferred intact.",
+          "Video campaigns do not bring their video files with them. YouTube's terms do not allow it, so the campaign structure arrives and the video does not. You upload that yourself.",
+          "Conversion tracking is a separate job. Microsoft uses its own tag, and importing campaigns does not bring your Google conversion setup with them. An imported account with no tag is exactly as blind as a Google account with no tag, which is to say pointless.",
+        ],
+      },
+      {
+        heading: "Who it actually suits",
+        paragraphs: [
+          "Given who is on it, Microsoft Ads tends to be worth more to some businesses than others.",
+          "It suits work-hours, desktop, business-to-business searching — commercial services, trade suppliers, professional services, anything somebody looks up from an office. It suits an older customer base. And it suits anybody whose Google campaigns are already profitable and capped by how many people are searching, rather than by budget.",
+          "It suits you a great deal less if your customers are overwhelmingly on a phone, in the evening, or if you are a local trade in a small town where the total search volume on Bing may be a handful of people a month. There is a real floor below which a second platform is not worth the attention it takes, even at twenty minutes to set up.",
+        ],
+      },
+      {
+        heading: "How to judge it after a fortnight",
+        paragraphs: [
+          "Set a small daily budget — genuinely small, a fraction of what Google gets — make sure the conversion tag is in and firing, and leave it alone for two weeks.",
+          "Then look at one number: cost per enquiry, against what Google is giving you over the same period. Not clicks, not impressions, not the click price, which tells you nothing on its own. If enquiries are coming in at a comparable cost, it is a free bit of extra reach and you should keep it. If there is not enough volume to produce enquiries at all, you have your answer and it cost you very little to get.",
+          "Do not judge it on the first week. A new account on any platform spends its early days working out who to show the ad to.",
+        ],
+      },
+      {
+        heading: "The honest order",
+        paragraphs: [
+          "Get Google working first. Proper conversion tracking, a landing page that converts, negatives doing their job, campaigns built around what you actually sell. A second platform does not fix a first platform that is not set up right — it just doubles the places where the same problem is costing you money.",
+          "Once Google is genuinely working and you have run out of people to show the ad to, Microsoft Ads is a sensible next twenty minutes. Before that, it is a distraction wearing the costume of a growth opportunity.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "an-email-list-is-the-only-audience-you-own",
     title: "An Email List Is the Only Audience You Own",
     description:

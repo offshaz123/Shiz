@@ -681,10 +681,12 @@ the home-services market.
       Ads UK", "Google Guaranteed UK" (VERIFY current UK availability and which trade categories
       are eligible on Google's own help pages first. Nothing on the site mentions it at all, and
       for a trade it sits above the normal ads.)
-- [ ] Should You Bother With Microsoft Ads? — target: "Microsoft Ads worth it UK", "Bing ads
-      small business" (not mentioned once in 114 posts. Smaller audience, often cheaper clicks,
-      older demographic. Honest answer is probably "only once Google is working", which is a
-      perfectly good post.)
+- [x] Should You Bother With Microsoft Ads? — target: "Microsoft Ads worth it UK", "Bing ads
+      small business" (written 2026-12-14. Verified the Google Import tool and its four gotchas
+      against Microsoft own help pages rather than repeating the usual "cheaper clicks" line,
+      which is not something we can assert. The budget-floor one — imports raise bids and
+      budgets that sit below Microsoft minimum — is the detail nobody writes about and is
+      worth the post on its own.)
 - [x] An Email List Is the Only Audience You Own — target: "email marketing small business UK",
       "should a small business do email marketing" (written 2026-12-13. Argues against the
       newsletter and for the recurring-work reminder, which is the part that actually pays.
