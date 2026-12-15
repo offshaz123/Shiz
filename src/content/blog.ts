@@ -16,6 +16,73 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "meta-instagram-ads-for-roofers",
+    title: "Meta & Instagram Ads for Roofers",
+    description:
+      "Roofing has a trust problem it did not create, and every advert has to get past it. What to show, when to spend, and why the photographs matter more here.",
+    publishedAt: "2026-12-15",
+    keywords: [
+      "Facebook ads for roofers UK",
+      "roofing leads UK",
+      "how to get roofing work",
+      "marketing for roofing companies",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Roofing advertising has a problem that most trades do not, and pretending otherwise wastes money: a good number of the people seeing your advert have been warned about roofers.",
+          "Not about you. About the man who knocked on their mother's door, said he had noticed some slipped tiles from the road, and took eight hundred pounds for an afternoon's work nobody can see. Every advert you run is read through that, and the ones that work are the ones that answer it before it is asked.",
+        ],
+      },
+      {
+        heading: "Advertise against the suspicion, not around it",
+        paragraphs: [
+          "The instinct is to sound as confident as possible. That is the wrong instinct, because confidence is exactly what the doorstep caller sounds like too.",
+          "What separates you is checkable detail. A company name somebody can look up. A real address, not just a town. How long you have been going. Who you are registered or vetted with. A landline alongside the mobile. Photographs of the van with the name on it.",
+          "None of that is exciting and all of it is the point. You are not trying to look impressive. You are trying to look like a business that could be found again in two years, which is the single thing the doorstep caller cannot fake.",
+        ],
+      },
+      {
+        heading: "The photographs are worth more here than in any other trade",
+        paragraphs: [
+          "Most customers have never seen their own roof. They cannot see the work before it happens, they cannot inspect it afterwards, and they are being asked to take an expensive problem on trust.",
+          "Which makes a photograph from up there the most valuable thing in your advertising. Pictures from the ladder or a drone, of the actual defect and the actual repair, do a job no amount of copy can. They prove you went up, they prove there was a problem, and they show somebody what their own roof might look like.",
+          "Film the survey as well as the finish. A thirty-second clip of someone walking the roof, pointing at the cracked flashing and explaining what it will do if it is left, is worth more than a polished advert — because it is the thing the customer cannot do themselves.",
+        ],
+      },
+      {
+        heading: "Storms are a spike, not a strategy",
+        paragraphs: [
+          "After a bad blow the phone rings on its own, and every roofer in the county is suddenly advertising to the same anxious people at the same time. Costs rise, and so does the competition from firms that only exist in the fortnight after a storm.",
+          "So treat the storm weeks as the moment you are already busy, and spend your advertising attention on the rest of the year: the planned work, the flat roof that needs replacing before next winter, the moss, the gutters, the full re-roof somebody is saving for.",
+          "If you do advertise during a storm, be specific about what you can actually do and when. \"Emergency repairs, usually within 48 hours\" is believable. \"Same day callout\" during the worst week of the year usually is not, and a missed promise in a week like that is how reviews go wrong.",
+        ],
+      },
+      {
+        heading: "Be specific about the money",
+        paragraphs: [
+          "Roofing prices vary enormously by job, which is the usual reason given for saying nothing at all. Say something anyway, because silence is where the suspicion lives.",
+          "A free survey with no obligation. A written, itemised quote rather than a figure over the phone. A fixed price before any work starts. No deposit until materials are ordered, or whatever your actual terms are. If you offer a workmanship guarantee, say how long it runs and what it covers, because a guarantee nobody explains sounds like a sales line.",
+          "These cost you nothing to say and they are precisely the reassurances the doorstep caller will not give.",
+        ],
+      },
+      {
+        heading: "What to run, and where it should land",
+        paragraphs: [
+          "Paid social suits the planned work: the person who has noticed a damp patch and is thinking about it rather than searching yet. Emergency work mostly comes through search and through your Google listing, so make sure that side is in order before you spend heavily here — we have written separately about advertising for urgent jobs and about trade businesses generally.",
+          "Wherever the advert points, the page it lands on should carry the same proof the advert did. Real photographs of real roofs in recognisable streets, the credentials, the written-quote promise, and a number that somebody answers. A roofing advert pointing at a thin page undoes its own work.",
+        ],
+      },
+      {
+        heading: "After the job is where the next one comes from",
+        paragraphs: [
+          "Roofing is not repeat business in the way servicing is. Somebody who has had a roof done does not need another for twenty years. What they do have is neighbours, and a street where the scaffolding was up for a week and everybody noticed.",
+          "So ask for the review while the scaffolding is still there and the relief is fresh. Photograph the finished job from the street, not just the roof. And if the work is visible from the road, that house is now your best advert on that street for the next decade — which is worth more than most of what you could buy.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "should-you-bother-with-microsoft-ads",
     title: "Should You Bother With Microsoft Ads?",
     description:

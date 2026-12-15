@@ -653,14 +653,15 @@ the home-services market.
       "how to get electrical work leads" (EICRs and landlord certificates are the recurring
       revenue; EV charger installs are the growth. Same two-customers structure as the plumbing
       post — emergency callout versus planned install — so vary the angle rather than reusing it.)
-- [ ] Meta & Instagram Ads for Roofers — target: "Facebook ads for roofers UK", "roofing leads
-      UK" (storm damage is the seasonal spike and the trust problem is acute, because roofing is
-      the trade most associated with doorstep cold-callers. Lead on credentials and on photos
-      taken from a drone or a ladder, which customers cannot take themselves.)
-- [ ] Meta & Instagram Ads for Restaurants and Takeaways — target: "Facebook ads for restaurants
-      UK", "how to market a takeaway" (hospitality is a named industry and Coffee Rules is a
-      client, but there is no guide. Different economics from every other post in the series:
-      tiny order value, high frequency, and the competitor is someone's own kitchen.)
+- [x] Meta & Instagram Ads for Roofers — target: "Facebook ads for roofers UK", "roofing leads
+      UK" (written 2026-12-15. Built entirely around the doorstep-caller problem, because that
+      is what every roofing advert is actually arguing against. Storms framed as a spike to
+      avoid rather than a season to chase.)
+- [x] Meta & Instagram Ads for Restaurants and Takeaways — ALREADY PUBLISHED as
+      meta-instagram-ads-for-restaurants-hospitality, "What Actually Fills Tables". Listed as a
+      gap on 2026-12-06 and again on 2026-12-12 because BOTH checks used a regex that only
+      matched a title sitting on the same line as its key. Thirteen posts have titles that wrap
+      onto the next line and all thirteen were invisible. See the note at the foot of this file.
 - [ ] Meta & Instagram Ads for Dentists and Private Clinics — target: "Facebook ads for dentists
       UK", "private clinic marketing UK" (CAREFUL: health is a restricted category. No
       before-and-after imagery, nothing implying anything about the reader's appearance or
@@ -695,13 +696,23 @@ the home-services market.
 
 ## Notes for whoever (human or Routine) picks the next topic
 - Cross-check every new backlog topic against what is ALREADY PUBLISHED before adding it, not
-  just against the rest of this backlog. Slugs alone are not enough: the 2026-12-06 round added
-  three topics that were already written as whole posts, and a fourth (before-and-after photos)
-  that was already a section of one and was targeting the same keyword. Check all three:
-    slugs:    grep -o 'slug: "[^"]*"' src/content/blog.ts | sort
-    titles:   grep -o 'title: "[^"]*"' src/content/blog.ts
-    keywords and section headings: grep -o 'heading: "[^"]*"' src/content/blog.ts, and search
-              blog.ts for the target keyword phrase itself
+  just against the rest of this backlog. USE THIS, and not a grep for 'title: "':
+
+    python3 -c "
+    import re; s=open('src/content/blog.ts').read()
+    f=lambda k: re.findall(k+r':\s*\n?\s*\"((?:[^\"\\\\]|\\\\.)*)\"',s)
+    hay=' '.join(f('title')+f('description')+re.findall(r'heading: \"([^\"]+)\"',s)).lower()
+    print('present:', 'YOUR TERM' in hay)"
+
+  A plain grep for 'title: "' matches only titles that sit on the same line as the key. Thirteen
+  of the posts have a title long enough to wrap onto the next line, and every one of them was
+  invisible to the checks run on 2026-12-06 and 2026-12-12. That is how restaurants got listed
+  as a gap twice when a restaurants guide has been published the whole time, and how the
+  plumbers post of 2026-12-12 was written without noticing the existing Trade & Home Service
+  guide, whose opening section makes the same emergency-versus-planned argument. The plumbers
+  post survives because the series already pairs a general guide with trade-specific ones, but
+  that was luck rather than judgement.
+
   A topic that is one section of an existing post is not a new post. Extend that post instead.
 - Rotate categories — don't publish 3 industry guides in a row
 - Real, specific keyword phrases in the `keywords` array of each post help internal search intent
