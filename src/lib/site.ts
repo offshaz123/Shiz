@@ -26,18 +26,70 @@ export const whatsappHref = `https://wa.me/${site.whatsapp}?text=${encodeURIComp
   "Hi PlatedUp, I'm a customer and I need some help",
 )}`;
 
-export const nav = [
-  { href: "/design", label: "Plate Builder" },
-  { href: "/2d-printed-plates", label: "2D Printed Plates" },
-  { href: "/3d-gel-plates", label: "3D Gel Plates" },
-  { href: "/4d-plates", label: "4D Plates" },
-  { href: "/faqs", label: "FAQs" },
-  { href: "/blog", label: "Blog" },
-  { href: "/trade", label: "Trade" },
-  { href: "/about", label: "About Us" },
-  { href: "/legal", label: "Legal & Compliance" },
-  { href: "/contact", label: "Contact Us" },
-] as const;
+// The menu along the top. "Number Plates" opens the big menu (menu below);
+// the others are plain links or a short list.
+export type NavLink = { href: string; label: string; note?: string };
+export type NavItem = { label: string; href?: string; items?: NavLink[]; mega?: boolean };
+
+export const nav: NavItem[] = [
+  { label: "Number Plates", href: "/design", mega: true },
+  { label: "Private Plates", href: "/private-plates" },
+  { label: "Sell & Value", href: "/sell-plate" },
+  { label: "Reviews", href: "/reviews" },
+  { label: "Trade", href: "/trade" },
+  {
+    label: "Help",
+    items: [
+      { href: "/faqs", label: "FAQs" },
+      { href: "/track", label: "Track my order" },
+      { href: "/upload-documents", label: "Upload documents" },
+      { href: "/delivery", label: "Delivery" },
+      { href: "/returns-policy", label: "Returns" },
+      { href: "/legal", label: "Legal & compliance" },
+      { href: "/contact", label: "Contact us" },
+    ],
+  },
+  {
+    label: "About",
+    items: [
+      { href: "/about", label: "About us" },
+      { href: "/blog", label: "Blog" },
+    ],
+  },
+];
+
+// The big "Number Plates" menu: styles and sizes on the left, badges and
+// flags in the middle (shown on a plate), accessories on the right.
+export const plateMenu = {
+  make: [
+    { href: "/design", label: "Plate Builder", note: "Design yours with a live preview" },
+    { href: "/design?type=show", label: "Show Plates", note: "Any name or text, not road legal" },
+  ],
+  styles: [
+    { href: "/2d-printed-plates", label: "Standard Printed" },
+    { href: "/3d-gel-plates", label: "3D Gel" },
+    { href: "/4d-plates", label: "4D 3mm & 5mm" },
+    { href: "/design?style=5mm-gel", label: "5mm Gel" },
+    { href: "/design?style=7mm-gel", label: "7mm Gel" },
+  ],
+  sizes: [
+    { href: "/design", label: "Standard Car" },
+    { href: "/design?size=hex5", label: "Hex Plates" },
+    { href: "/design?size=motorbike", label: "Motorbike" },
+    { href: "/design?size=square", label: "4x4 / Import" },
+  ],
+  badges: [
+    { badge: "uk", label: "UK Flag" },
+    { badge: "eng", label: "England Flag" },
+    { badge: "green", label: "Green Strip (EV)" },
+    { badge: "border", label: "Black Border" },
+  ],
+  accessories: [
+    { href: "/design?fixing=pads", label: "Sticky Fixing Pads" },
+    { href: "/design?fixing=screws", label: "Screws & Caps" },
+    { href: "/design?fixing=both", label: "Pads & Screws Kit" },
+  ],
+} as const;
 
 export const policyLinks = [
   { href: "/legal", label: "DVLA Compliance" },

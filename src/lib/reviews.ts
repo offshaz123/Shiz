@@ -99,3 +99,88 @@ export async function setReviewStatus(id: number, status: ReviewStatus) {
 export async function deleteReview(id: number) {
   await execute("DELETE FROM reviews WHERE id = ?", [id]);
 }
+
+// Admin → Reviews → "Add reviews": reviews customers sent the shop another way
+// (WhatsApp, Google, TikTok, in person), pasted in as they wrote them.
+// One per line: Name | stars | review | email (email optional). Tabs from a
+// spreadsheet work too. Added approved; "verified buyer" only when the email
+// matches a paid order.
+export type PastedReview = { name: string; rating: number; body: string; email: string };
+
+export function parsePastedReviews(text: string): { reviews: PastedReview[]; skipped: string[] } {
+  const reviews: PastedReview[] = [];
+  const skipped: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const parts = line.split(/\s*[|\t]\s*/);
+    const [name, stars, ...rest] = parts;
+    let email = "";
+    if (rest.length > 1 && /^\S+@\S+\.\S+$/.test(rest[rest.length - 1])) email = rest.pop()!.toLowerCase();
+    const body = rest.join(" | ").trim();
+    const rating = Number(String(stars ?? "").replace(/[^0-9.]/g, "")) || (String(stars ?? "").match(/★/g)?.length ?? 0);
+    if (!name || !body || !(rating >= 1 && rating <= 5)) {
+      skipped.push(line.slice(0, 80));
+      continue;
+    }
+    reviews.push({ name: name.slice(0, 80), rating: Math.round(rating), body: body.slice(0, 3000), email });
+  }
+  return { reviews, skipped };
+}
+
+export async function addPastedReviews(list: PastedReview[], source: string) {
+  await importOldSiteReviews();
+  let added = 0;
+  for (const r of list) {
+    // The same review pasted twice is only added once.
+    const dup = await query("SELECT 1 FROM reviews WHERE name = ? AND body = ? LIMIT 1", [r.name, r.body]);
+    if (dup.length) continue;
+    const bought = r.email
+      ? await query("SELECT 1 FROM orders WHERE LOWER(email) = ? AND status IN ('paid', 'in_production', 'dispatched') LIMIT 1", [r.email])
+      : [];
+    await execute("INSERT INTO reviews (name, email, rating, body, verified, status, source) VALUES (?, ?, ?, ?, ?, 'approved', ?)", [
+      r.name,
+      r.email || `pasted-${Date.now()}-${added}@platedup.co.uk`,
+      r.rating,
+      r.body,
+      bought.length ? 1 : 0,
+      source.slice(0, 20),
+    ]);
+    added++;
+  }
+  return added;
+}
+
+// Who to ask for a review: emails pasted in, minus anyone asked in the last 30 days.
+export async function claimReviewRequests(people: { email: string; name: string }[]) {
+  const fresh: { email: string; name: string }[] = [];
+  for (const p of people) {
+    const res = await execute(
+      `INSERT INTO review_requests (email, name) VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE sent_at = IF(sent_at < NOW() - INTERVAL 30 DAY, NOW(), sent_at)`,
+      [p.email, p.name || null],
+    );
+    // 1 = new row, 2 = updated (asked over 30 days ago), 0 = asked recently.
+    if (res.affectedRows > 0) fresh.push(p);
+  }
+  return fresh;
+}
+
+// A request that couldn't be sent, so it can be tried again.
+export async function releaseReviewRequest(email: string) {
+  await execute("DELETE FROM review_requests WHERE email = ?", [email]);
+}
+
+export async function listAllApprovedReviews() {
+  await importOldSiteReviews();
+  return query<Review>("SELECT * FROM reviews WHERE status = 'approved' ORDER BY created_at DESC LIMIT 500");
+}
+
+// What a review talks about, from its own words, for the tabs on /reviews.
+export function reviewTopics(body: string) {
+  const t = body.toLowerCase();
+  return {
+    plates: /plate|quality|finish|gel|4d|3d|look|fitted|premium|design/.test(t),
+    service: /deliver|service|website|order|communicat|quick|fast|packag|respon|easy|helpful|arrived|dispatch/.test(t),
+  };
+}

@@ -110,6 +110,12 @@ const schema = [
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (status)
   ) CHARACTER SET utf8mb4`,
+  // Review requests sent from Admin → Reviews, so nobody is asked twice in a month.
+  `CREATE TABLE IF NOT EXISTS review_requests (
+    email VARCHAR(190) PRIMARY KEY,
+    name VARCHAR(80) NULL,
+    sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
   // Every email sent about an order, so the admin can see it went (or didn't).
   `CREATE TABLE IF NOT EXISTS email_log (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -197,6 +203,24 @@ const schema = [
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     reminded_at DATETIME NULL,
     INDEX (email),
+    INDEX (created_at)
+  )`,
+  // Private registrations people want to sell or have valued (lib/listings).
+  // Only ones the shop marks "listed" show on the website.
+  `CREATE TABLE IF NOT EXISTS plate_listings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reg VARCHAR(10) NOT NULL,
+    wants VARCHAR(10) NOT NULL DEFAULT 'sell',
+    asking INT NULL,
+    price INT NULL,
+    held_on VARCHAR(20) NOT NULL DEFAULT 'vehicle',
+    name VARCHAR(190) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    phone VARCHAR(40) NULL,
+    notes TEXT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (status),
     INDEX (created_at)
   )`,
   `CREATE TABLE IF NOT EXISTS weekly_reports (

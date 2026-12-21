@@ -17,7 +17,7 @@ export async function RatingBadge({ dark = false, fallback = null }: { dark?: bo
   if (summary.count === 0) return <>{fallback}</>;
   return (
     <Link
-      href="/#reviews"
+      href="/reviews"
       className={`inline-flex items-center justify-center gap-x-2 gap-y-0.5 rounded-full px-4 py-1.5 text-sm font-semibold ${
         dark ? "border border-white/30 bg-white/10 text-white" : "border border-line bg-white"
       }`}

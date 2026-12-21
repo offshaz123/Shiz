@@ -1,4 +1,5 @@
 import { AdminShell } from "@/components/AdminShell";
+import { BulkReviewTools } from "@/components/BulkReviewTools";
 import { ReviewManager } from "@/components/ReviewManager";
 import { fmtDateTime, requireAdmin } from "@/lib/admin";
 import { listAllReviews } from "@/lib/reviews";
@@ -10,6 +11,7 @@ export default async function ReviewsPage() {
   const reviews = await listAllReviews();
   return (
     <AdminShell active="reviews">
+      <BulkReviewTools />
       <ReviewManager
         reviews={reviews.map((r) => ({
           id: r.id,

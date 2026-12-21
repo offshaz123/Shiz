@@ -10,6 +10,7 @@ import { RatingBadge } from "@/components/RatingBadge";
 import { ChristmasGifts } from "@/components/ChristmasGifts";
 import { LiveSaleBanner } from "@/components/LiveSaleBanner";
 import { PlatePreview } from "@/components/PlatePreview";
+import { HeroPlate } from "@/components/HeroPlate";
 import { type PlateConfig, changeDay, defaultConfig, lastDayBefore, money, sizePrice, sizes, styles, upcomingPrice } from "@/lib/plates";
 import { products } from "@/lib/content";
 import { site } from "@/lib/site";
@@ -140,7 +141,11 @@ export default async function Home() {
             Premium road-legal 3D gel &amp; 4D number plates, handcrafted and finished by hand.
           </p>
 
-          <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-white/25 bg-white/10 p-5 text-white backdrop-blur sm:p-6">
+          <div className="mt-7 sm:mt-9">
+            <HeroPlate />
+          </div>
+
+          <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-white/25 bg-white/10 p-5 text-white backdrop-blur sm:p-6">
             <RegForm inline />
           </div>
 

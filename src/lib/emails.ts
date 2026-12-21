@@ -654,3 +654,28 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
   ].join("\n");
   return { subject: `${first}, your plates are still waiting`, html, text };
 }
+
+// Admin → Reviews → "Ask for reviews": a short, friendly request.
+export function reviewRequestEmail(name: string) {
+  const first = name.trim().split(" ")[0] || "there";
+  const link = `${site.url}/reviews#write`;
+  const html = layout(
+    "How did we do?",
+    "A quick review takes a minute and really helps us.",
+    `
+    <p style="font:700 24px Arial,sans-serif;color:${INK};margin:0 0 8px;">How are your plates, ${esc(first)}?</p>
+    <p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0 0 18px;">Thanks for choosing ${site.name}. We're a small workshop in Barking, and a quick review from you helps other drivers find us. It takes about a minute.</p>
+    <p style="margin:8px 0 18px;text-align:center;">${button(link, "Leave a review", GOLD)}</p>
+    <p style="font:14px/1.6 Arial,sans-serif;color:${MUTED};margin:0;">Not happy with something? Just reply to this email and we'll put it right.</p>
+    `,
+    "web",
+  );
+  const text = [
+    `How are your plates, ${first}?`,
+    `Thanks for choosing ${site.name}. A quick review helps other drivers find us and takes about a minute:`,
+    link,
+    "",
+    "Not happy with something? Just reply to this email and we'll put it right.",
+  ].join("\n");
+  return { subject: `${first}, how are your plates?`, html, text };
+}

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
-import { nav, whatsappHref } from "@/lib/site";
+import { whatsappHref } from "@/lib/site";
+import { DesktopNav, MobileNav } from "./NavMenu";
 import { useCart } from "@/lib/cart";
 
 function BasketIcon() {
@@ -52,7 +53,6 @@ export function Header() {
       : login
         ? { href: "/account", label: "My Account" }
         : { href: "/login", label: "Log in / Sign up" };
-  const isActive = (href: string) => pathname.startsWith(href);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
@@ -125,22 +125,7 @@ export function Header() {
           </div>
         </div>
 
-        <nav className="mb-3 hidden rounded-xl bg-surface-2/70 p-1.5 lg:block" aria-label="Main">
-          <ul className="flex flex-wrap gap-1">
-            {nav.map((n) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  className={`block rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-                    isActive(n.href) ? "gold-bg shadow-sm" : "hover:bg-white"
-                  }`}
-                >
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <DesktopNav />
       </div>
 
       {open && (
@@ -150,17 +135,9 @@ export function Header() {
           aria-label="Mobile"
         >
           <ul className="mx-auto max-w-7xl px-4 py-2">
-            {nav.map((n) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  onClick={() => setOpen(false)}
-                  className={`block border-b border-line py-4 text-lg font-semibold ${isActive(n.href) ? "text-gold" : ""}`}
-                >
-                  {n.label}
-                </Link>
-              </li>
-            ))}
+            <li>
+              <MobileNav onPick={() => setOpen(false)} />
+            </li>
             <li className="grid gap-3 py-4">
               <Link href="/track" onClick={() => setOpen(false)} className="btn btn-white w-full">
                 Track My Order
