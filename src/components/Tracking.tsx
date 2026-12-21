@@ -106,22 +106,30 @@ export function Tracking() {
         <div
           role="dialog"
           aria-label="Cookie choices"
-          className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-xl rounded-2xl border border-line bg-white p-3 shadow-2xl sm:p-5"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.3)] sm:inset-x-3 sm:bottom-3 sm:mx-auto sm:max-w-xl sm:rounded-2xl sm:border sm:p-5 sm:shadow-2xl"
         >
-          <p className="text-xs leading-relaxed sm:text-sm">
-            We&apos;d like to use cookies to see how people find and use our site, and to measure our adverts on Google and TikTok. Essential cookies
-            (your basket and login) are always on.{" "}
-            <Link href="/privacy-policy#cookies" className="font-semibold underline">
-              More about cookies
-            </Link>
-          </p>
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3">
-            <button type="button" className="btn btn-white min-h-10 sm:min-h-12" onClick={() => choose("no")}>
-              Reject
-            </button>
-            <button type="button" className="btn btn-gold min-h-10 sm:min-h-12" onClick={() => choose("yes")}>
-              Accept
-            </button>
+          {/* Phones: one slim strip, so the registration box and the first
+              screen stay visible. Larger screens: the full explanation. */}
+          <div className="flex items-center gap-2 sm:block">
+            <p className="min-w-0 flex-1 text-[11px] leading-snug sm:text-sm sm:leading-relaxed">
+              <span className="sm:hidden">Cookies help us improve the site and measure our ads.</span>
+              <span className="hidden sm:inline">
+                We&apos;d like to use cookies to see how people find and use our site, and to measure our adverts on Google and TikTok. Essential
+                cookies (your basket and login) are always on.
+              </span>{" "}
+              <Link href="/privacy-policy#cookies" className="font-semibold underline">
+                <span className="sm:hidden">More</span>
+                <span className="hidden sm:inline">More about cookies</span>
+              </Link>
+            </p>
+            <div className="flex shrink-0 gap-1.5 sm:mt-3 sm:grid sm:grid-cols-2 sm:gap-2">
+              <button type="button" className="btn btn-white min-h-9 px-3 text-xs sm:min-h-12 sm:text-sm" onClick={() => choose("no")}>
+                Reject
+              </button>
+              <button type="button" className="btn btn-gold min-h-9 px-3 text-xs sm:min-h-12 sm:text-sm" onClick={() => choose("yes")}>
+                Accept
+              </button>
+            </div>
           </div>
         </div>
       )}
