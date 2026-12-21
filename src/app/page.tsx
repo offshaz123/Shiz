@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
-import { RegForm } from "@/components/RegForm";
 import { TrustBadges } from "@/components/TrustBadges";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { RatingBadge } from "@/components/RatingBadge";
@@ -11,6 +10,7 @@ import { ChristmasGifts } from "@/components/ChristmasGifts";
 import { LiveSaleBanner } from "@/components/LiveSaleBanner";
 import { PlatePreview } from "@/components/PlatePreview";
 import { HeroPlate } from "@/components/HeroPlate";
+import { HeroOffersSide, HeroOffersTicker } from "@/components/HeroOffers";
 import { type PlateConfig, changeDay, defaultConfig, lastDayBefore, money, sizePrice, sizes, styles, upcomingPrice } from "@/lib/plates";
 import { products } from "@/lib/content";
 import { site } from "@/lib/site";
@@ -115,14 +115,19 @@ export default async function Home() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="hero-drift object-cover object-center"
         />
         {/* Darken the photo so the writing stays easy to read, with a warm gold glow. */}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/85" />
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-[#f2dc93] opacity-15 blur-3xl"
+          className="hero-glow pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-[#f2dc93] opacity-15 blur-3xl"
         />
+        {/* A soft gold light sweeping across now and then. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="hero-sweep absolute -inset-y-1/2 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#f6e6ae]/25 to-transparent blur-2xl" />
+        </div>
+        <HeroOffersSide />
         <div className="relative mx-auto max-w-5xl px-4 py-10 text-center sm:px-6 sm:py-24">
           <RatingBadge
             dark
@@ -141,12 +146,10 @@ export default async function Home() {
             Premium road-legal 3D gel &amp; 4D number plates, handcrafted and finished by hand.
           </p>
 
-          <div className="mt-7 sm:mt-9">
-            <HeroPlate />
-          </div>
+          <HeroOffersTicker />
 
-          <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-white/25 bg-white/10 p-5 text-white backdrop-blur sm:p-6">
-            <RegForm inline />
+          <div className="mt-5 sm:mt-8">
+            <HeroPlate />
           </div>
 
           {/* Three small badges on phones, full cards on bigger screens. */}

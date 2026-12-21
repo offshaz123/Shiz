@@ -299,3 +299,31 @@ body {
     animation: none;
   }
 }
+
+/* Homepage hero: the photo slowly drifts, a gold light sweeps across, and
+   the offer bubbles pop in. */
+@keyframes hero-drift {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.12) translate3d(-2%, -1%, 0); }
+}
+.hero-drift { animation: hero-drift 24s ease-in-out infinite alternate; }
+@keyframes hero-sweep {
+  0% { transform: translateX(-60%) rotate(12deg); opacity: 0; }
+  20% { opacity: 0.35; }
+  60%, 100% { transform: translateX(160%) rotate(12deg); opacity: 0; }
+}
+.hero-sweep { animation: hero-sweep 7s ease-in-out infinite; }
+@keyframes hero-glow {
+  from { opacity: 0.1; transform: translateX(-50%) scale(1); }
+  to { opacity: 0.25; transform: translateX(-50%) scale(1.15); }
+}
+.hero-glow { animation: hero-glow 4s ease-in-out infinite alternate; }
+@keyframes hero-bubble {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.hero-bubble { animation: hero-bubble 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-drift, .hero-sweep, .hero-glow { animation: none; }
+  .hero-bubble { animation: none; }
+}
