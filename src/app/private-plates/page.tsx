@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { PlatePreview } from "@/components/PlatePreview";
+import { RegFinder } from "@/components/RegFinder";
 import { SellForm } from "@/components/SellForm";
 import { getCurrentUser } from "@/lib/auth";
 import { listPublicListings } from "@/lib/reg-listings";
@@ -30,45 +31,28 @@ export default async function PrivatePlatesPage(props: PageProps<"/private-plate
   return (
     <>
       <PageHero eyebrow="Private plates" title="Buy, Sell & Value Private Plates">
-        Registrations for sale through PlatedUp, and a free way to value and sell your own.{" "}
+        Find your new registration, browse plates for sale, or value and sell your own.{" "}
         <a href="#sell" className="font-semibold underline">
           Sell or value my plate ↓
         </a>
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        {/* New registrations come straight from the DVLA. Linked through GOV.UK:
-            DVLA's own site asks for written consent before other sites link to it. We don't sell those,
-            but we help with buying and assigning one, then make the plates. */}
-        <section className="mb-12 grid gap-5 rounded-3xl border-2 border-[#d9c37a] bg-[#fdf8e7] p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        {/* Find your new reg: customers ask for any registration here and we
+            send the price, buy it for them and make the plates. */}
+        <section id="find" className="mb-14 grid scroll-mt-32 gap-8 rounded-3xl border-2 border-[#d9c37a] bg-[#fdf8e7] p-5 sm:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
           <div>
-            <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">New registrations</span>
-            <h2 className="mt-3 font-display text-3xl font-bold">Looking for a brand new reg from the DVLA?</h2>
-            <p className="mt-2 text-muted">
-              Registrations nobody has owned before are sold by the DVLA itself. Find them through the official
-              GOV.UK page and buy straight from the DVLA. You don&apos;t need to buy it through us.
+            <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">Find your new reg</span>
+            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Want a private reg? Tell us what you&apos;re after</h2>
+            <p className="mt-3 text-muted">
+              Your name, initials, a word or a lucky number. Type it in and we&apos;ll find it, or the closest match, and send you the price.
             </p>
-            <p className="mt-2 text-muted">
-              Not sure how it works? We&apos;ll help you for free: picking one, buying it, putting it on your car, and then we
-              make your plates.
-            </p>
+            <ul className="mt-4 space-y-2 text-sm">
+              <li>✓ We check it and get back to you, usually the same working day</li>
+              <li>✓ We handle the buying and the paperwork for you</li>
+              <li>✓ Then we make your plates for it in our London workshop</li>
+            </ul>
           </div>
-          <div className="grid gap-3">
-            <a
-              href="https://www.gov.uk/buy-a-personalised-registration-number"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-dark h-14 rounded-xl text-base"
-            >
-              Find DVLA registrations ↗
-            </a>
-            <a
-              href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi PlatedUp, can you help me buy a registration from the DVLA?")}`}
-              className="btn btn-white h-14 rounded-xl text-base"
-            >
-              Help me with it on WhatsApp
-            </a>
-            <p className="text-center text-xs text-muted">Opens the official GOV.UK page. PlatedUp is not part of the DVLA.</p>
-          </div>
+          <RegFinder />
         </section>
 
         <h2 className="mb-4 font-display text-3xl font-bold">Plates for sale</h2>

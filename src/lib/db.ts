@@ -223,6 +223,20 @@ const schema = [
     INDEX (status),
     INDEX (created_at)
   )`,
+  // Registrations customers ask us to find and buy for them (lib/reg-requests).
+  `CREATE TABLE IF NOT EXISTS reg_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reg VARCHAR(20) NOT NULL,
+    name VARCHAR(190) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    phone VARCHAR(40) NULL,
+    budget VARCHAR(40) NULL,
+    notes TEXT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'new',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (status),
+    INDEX (created_at)
+  )`,
   `CREATE TABLE IF NOT EXISTS weekly_reports (
     week CHAR(10) PRIMARY KEY,
     sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
