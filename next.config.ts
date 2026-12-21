@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
       { source: "/product-category/:slug*", destination: "/design", permanent: true },
       { source: "/faq/:slug*", destination: "/faqs", permanent: true },
       { source: "/payment-confirmation", destination: "/track", permanent: true },
+      // Selling and buying private plates are one page now.
+      { source: "/sell-plate", destination: "/private-plates#sell", permanent: true },
     ];
   },
   async headers() {

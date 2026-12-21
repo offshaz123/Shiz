@@ -29,7 +29,7 @@ export function MyListings({ rows }: { rows: Row[] }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">Plates you&apos;ve put up for sale. Buyers contact us and we&apos;ll get in touch with you.</p>
-        <Link href="/sell-plate" className="btn btn-dark text-sm">
+        <Link href="/private-plates#sell" className="btn btn-dark text-sm">
           + Sell another plate
         </Link>
       </div>

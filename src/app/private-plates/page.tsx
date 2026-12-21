@@ -2,36 +2,45 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { PlatePreview } from "@/components/PlatePreview";
+import { SellForm } from "@/components/SellForm";
+import { getCurrentUser } from "@/lib/auth";
 import { listPublicListings } from "@/lib/reg-listings";
 import { defaultConfig, money } from "@/lib/plates";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Private Number Plates for Sale",
-  description: "Private registrations for sale through PlatedUp. Enquire on WhatsApp, then design your plates for it in our builder.",
+  title: "Private Number Plates: Buy, Sell & Value",
+  description:
+    "Private registrations for sale through PlatedUp, and a free way to value and sell your own plate at your own price. Enquire on WhatsApp, then design your plates in our builder.",
   alternates: { canonical: "/private-plates" },
 };
 
-// Re-read the listings every few minutes (and straight away after an admin change).
-export const revalidate = 300;
+const steps = [
+  { title: "Type your reg", text: "See its estimated value straight away, worked out from its length and style." },
+  { title: "Set your price", text: "Make a free account and choose your price. Your plate goes on this page straight away." },
+  { title: "We find the buyer", text: "Buyers contact us, and we get in touch with you. Change your price or take it down any time in your account." },
+];
 
-export default async function PrivatePlatesPage() {
-  const plates = await listPublicListings();
-  const ask = (reg: string, price: number) =>
-    `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Hi PlatedUp, I'm interested in the private plate ${reg} (${money(price)}).`)}`;
+// Buying and selling private plates, on one page: the plates for sale at the
+// top, and the sell & value form underneath (the old /sell-plate address comes here).
+export default async function PrivatePlatesPage(props: PageProps<"/private-plates">) {
+  const [plates, user, { reg }] = await Promise.all([listPublicListings(), getCurrentUser(), props.searchParams]);
+  const ask = (r: string, price: number) =>
+    `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Hi PlatedUp, I'm interested in the private plate ${r} (${money(price)}).`)}`;
   return (
     <>
-      <PageHero eyebrow="Private plates" title="Private Plates for Sale">
-        Registrations for sale through PlatedUp. Ask us about any of them on WhatsApp, then design the plates to go with it.
+      <PageHero eyebrow="Private plates" title="Buy, Sell & Value Private Plates">
+        Registrations for sale through PlatedUp, and a free way to value and sell your own.{" "}
+        <a href="#sell" className="font-semibold underline">
+          Sell or value my plate ↓
+        </a>
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <h2 className="mb-4 font-display text-3xl font-bold">Plates for sale</h2>
         {plates.length === 0 ? (
           <div className="rounded-3xl border border-line bg-surface p-8 text-center">
-            <h2 className="font-display text-2xl font-bold">New plates coming soon</h2>
-            <p className="mt-2 text-muted">Got a private registration to sell? List it here for free at your own price.</p>
-            <Link href="/sell-plate" className="btn btn-dark mt-5">
-              Sell my plate
-            </Link>
+            <h3 className="font-display text-2xl font-bold">New plates coming soon</h3>
+            <p className="mt-2 text-muted">Got a private registration to sell? List it below for free at your own price.</p>
           </div>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -51,11 +60,30 @@ export default async function PrivatePlatesPage() {
             ))}
           </ul>
         )}
-        {plates.length > 0 && (
-          <p className="mt-8 text-center text-sm text-muted">
-            Want to sell yours? <Link href="/sell-plate" className="font-semibold text-ink underline">List it for free</Link>.
+
+        <section id="sell" className="mt-16 scroll-mt-32">
+          <h2 className="font-display text-3xl font-bold">Sell or value your plate</h2>
+          <p className="mt-2 text-muted">
+            Got a private registration you don&apos;t use? See what it could be worth and list it here for free.
           </p>
-        )}
+          <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+            <div>
+              <ol className="grid gap-4">
+                {steps.map((s, i) => (
+                  <li key={s.title} className="flex gap-4 rounded-3xl border border-line bg-surface p-5">
+                    <span className="gold-bg flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-xl font-bold">{i + 1}</span>
+                    <div>
+                      <h3 className="font-display text-xl font-bold">{s.title}</h3>
+                      <p className="mt-1 text-sm text-muted">{s.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 text-sm text-muted">The transfer itself is done through the DVLA, and we help you with each step.</p>
+            </div>
+            <SellForm loggedIn={Boolean(user)} initialReg={typeof reg === "string" ? reg : ""} />
+          </div>
+        </section>
       </div>
     </>
   );

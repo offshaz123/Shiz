@@ -10,7 +10,7 @@ import { MAX_LISTINGS_PER_ACCOUNT, addListing, listedByOther } from "@/lib/reg-l
 
 const clip = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 
-// Sell & Value (/sell-plate): a logged-in customer lists their registration
+// Sell & Value (on /private-plates): a logged-in customer lists their registration
 // at their own price. It goes on /private-plates straight away.
 export async function POST(req: Request) {
   if (rateLimited(`sell:${clientIp(req)}`, 10))

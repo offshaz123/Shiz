@@ -1,7 +1,7 @@
 import { execute, isDbConfigured, query } from "./db";
 
 // Sell & Value: a customer with an account types their private registration
-// on /sell-plate, sets their own price and it goes on /private-plates straight
+// on /private-plates, sets their own price and it goes on /private-plates straight
 // away. They change the price, mark it sold or take it down from My Account →
 // My Plates for Sale. The shop sees everything in Admin → Sell & value and can
 // hide anything. Buyers enquire through the shop, never directly with the seller.

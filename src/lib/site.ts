@@ -34,7 +34,6 @@ export type NavItem = { label: string; href?: string; items?: NavLink[]; mega?: 
 export const nav: NavItem[] = [
   { label: "Number Plates", href: "/design", mega: true },
   { label: "Private Plates", href: "/private-plates" },
-  { label: "Sell & Value", href: "/sell-plate" },
   { label: "Reviews", href: "/reviews" },
   { label: "Trade", href: "/trade" },
   {

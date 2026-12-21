@@ -22,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...cities.map((c) => `/number-plates/${c.slug}`),
     "/trade",
     "/reviews",
-    "/sell-plate",
     "/private-plates",
     "/about",
     "/contact",

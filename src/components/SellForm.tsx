@@ -7,7 +7,7 @@ import { estimatePlateValue } from "@/lib/plate-value";
 import { defaultConfig, formatReg, isValidReg } from "@/lib/plates";
 import { trackLead } from "@/lib/track";
 
-// Sell & Value (/sell-plate): type a registration to see a rough estimate,
+// Sell & Value (on /private-plates): type a registration to see a rough estimate,
 // then (with an account) list it at your own price. It goes live at once.
 export function SellForm({ loggedIn, initialReg = "" }: { loggedIn: boolean; initialReg?: string }) {
   const [reg, setReg] = useState(initialReg.toUpperCase().slice(0, 9));
@@ -17,7 +17,7 @@ export function SellForm({ loggedIn, initialReg = "" }: { loggedIn: boolean; ini
   const valid = isValidReg(reg);
   const shown = valid ? formatReg(reg) : reg;
   const estimate = estimatePlateValue(reg);
-  const back = `/sell-plate${valid ? `?reg=${encodeURIComponent(formatReg(reg))}` : ""}`;
+  const back = `/private-plates${valid ? `?reg=${encodeURIComponent(formatReg(reg))}` : ""}#sell`;
 
   if (done)
     return (
