@@ -673,11 +673,12 @@ the home-services market.
 
 **Other holes found, none of them touched anywhere in the 114:**
 
-- [ ] How to Answer a Bad Review — target: "how to respond to a bad review UK", "replying to
-      negative Google reviews" (CAREFUL: review-gating-the-shortcut-that-gets-your-listing-
-      suspended has one section headed "What to do with a bad review instead". Only write this
-      if it goes much further than that section — the reply itself, what not to write, the
-      second reader it is really for, and when to take it offline — otherwise extend that post.)
+- [x] How to Answer a Bad Review — target: "how to respond to a bad review UK", "replying to
+      negative Google reviews" (written 2026-12-21. The review-gating post's section is the WHY
+      — a bad review is not fatal and the reply is for the next customer — in four short
+      paragraphs. This is the HOW: what to type, what never to type, and the fake-review case.
+      Opens by linking back to that post rather than re-arguing it. Includes the data protection
+      point about putting a customer's details in a public reply.)
 - [ ] Google Local Services Ads and the Google Guaranteed Badge — target: "Google Local Services
       Ads UK", "Google Guaranteed UK" (VERIFY current UK availability and which trade categories
       are eligible on Google's own help pages first. Nothing on the site mentions it at all, and

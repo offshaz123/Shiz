@@ -16,6 +16,83 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "how-to-answer-a-bad-review",
+    title: "How to Answer a Bad Review",
+    description:
+      "The reply is not for the person who wrote the review. It is for the next customer reading it. What to write, what never to write, and when to stay out of it.",
+    publishedAt: "2026-12-21",
+    keywords: [
+      "how to respond to a bad review UK",
+      "replying to negative Google reviews",
+      "how to answer a one star review",
+      "responding to bad reviews small business",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "A one-star review lands and the instinct is to answer it immediately, to the person who wrote it, explaining exactly why they are wrong. That reply almost always does more damage than the review did.",
+          "We have written before about why a bad review is not the disaster it feels like, and why a profile of nothing but five stars reads as suspicious. This is the practical half: what to actually type in the box.",
+        ],
+      },
+      {
+        heading: "You are not writing to them",
+        paragraphs: [
+          "Get this one thing right and most of the rest follows. The person who left the review has, usually, already decided what they think of you. Your reply is very unlikely to change their mind.",
+          "The people your reply is actually for are the dozens who will read it over the next two years while deciding whether to ring you. They are not checking whether you were right. They are checking how you behave when something goes wrong, because one day the thing going wrong might be their job.",
+          "So write every reply for that reader. Calm, specific, brief, and slightly more generous than the review was.",
+        ],
+      },
+      {
+        heading: "Wait before you write anything",
+        paragraphs: [
+          "Leave it a few hours, or until the next morning. A reply written while you are still annoyed reads as annoyed, however carefully you think you have worded it.",
+          "Use the time to find out what actually happened. Check the job, the dates, the messages, and ask whoever was there. A surprising number of bad reviews turn out to be partly right, and you want to know that before you write a reply that confidently says otherwise.",
+        ],
+      },
+      {
+        heading: "The shape of a good reply",
+        paragraphs: [
+          "Most good replies are four or five sentences and follow roughly the same pattern.",
+        ],
+        bullets: [
+          "Thank them for taking the time, and mean it. It costs nothing and it sets the tone for everyone reading.",
+          "Acknowledge the specific thing that went wrong, in plain words. Not a general apology for any inconvenience — the actual thing.",
+          "Say what you have done about it, or what you are going to do. This is the part that sells, because it shows the next customer the problem gets fixed.",
+          "Offer to put it right directly, with a real way to reach you, and invite them to get in touch.",
+          "Sign it with a name. A reply from Dan reads like a person; a reply from The Management reads like a policy.",
+        ],
+      },
+      {
+        heading: "What never to write",
+        paragraphs: [
+          "Some replies turn a bad review into a worse one.",
+        ],
+        bullets: [
+          "Anything about the customer personally. Their address, what they were charged, what was said on a call, anything about their circumstances. Apart from looking spiteful, putting a customer's details in a public reply can be a data protection problem in its own right.",
+          "Sarcasm, or anything that would read badly if it were screenshotted. Assume it will be.",
+          "A line-by-line rebuttal. Even when you are right on every point, a long argument in public reads as defensive, and the reader stops caring who was right.",
+          "The same pasted reply on every review. People read several, and a copied apology looks like nobody read the complaint.",
+          "Promising something you will not do. \"We will be in touch\" followed by silence is worse than no reply at all, because now it is on the record.",
+        ],
+      },
+      {
+        heading: "When the review is unfair, or not a customer at all",
+        paragraphs: [
+          "Sometimes the review is from somebody you have never served, or from a competitor, or it is about a completely different business with a similar name.",
+          "Google lets you flag a review that breaks its policies — fake engagement, off-topic content, conflicts of interest and the like. Flag it, and accept that Google decides. A genuine customer's honest bad experience is not against the rules, however much it stings, and will almost certainly stay up.",
+          "Reply to it anyway while you wait, and keep it short and factual: you cannot find a record of them as a customer, and you would like them to get in touch so you can look into it. That reads as reasonable to every other reader, and it does not depend on anyone believing your side of an argument.",
+        ],
+      },
+      {
+        heading: "The short version",
+        paragraphs: [
+          "Wait. Find out what happened. Then write four calm sentences for the stranger reading it next year: thanks, the specific thing, what you did about it, how to reach you.",
+          "Do that consistently and the bad reviews stop being the worst thing on your profile. They become the clearest evidence that when something goes wrong, you deal with it — which is the thing most customers are actually trying to find out.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "meta-instagram-ads-for-roofers",
     title: "Meta & Instagram Ads for Roofers",
     description:
