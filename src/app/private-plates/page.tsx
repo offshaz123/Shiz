@@ -36,15 +36,16 @@ export default async function PrivatePlatesPage(props: PageProps<"/private-plate
         </a>
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        {/* New registrations come straight from the DVLA. We don't sell those,
+        {/* New registrations come straight from the DVLA. Linked through GOV.UK:
+            DVLA's own site asks for written consent before other sites link to it. We don't sell those,
             but we help with buying and assigning one, then make the plates. */}
         <section className="mb-12 grid gap-5 rounded-3xl border-2 border-[#d9c37a] bg-[#fdf8e7] p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
             <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">New registrations</span>
             <h2 className="mt-3 font-display text-3xl font-bold">Looking for a brand new reg from the DVLA?</h2>
             <p className="mt-2 text-muted">
-              Registrations nobody has owned before are sold by the DVLA itself. Search their official site and buy straight from
-              them. You don&apos;t need to buy it through us.
+              Registrations nobody has owned before are sold by the DVLA itself. Find them through the official
+              GOV.UK page and buy straight from the DVLA. You don&apos;t need to buy it through us.
             </p>
             <p className="mt-2 text-muted">
               Not sure how it works? We&apos;ll help you for free: picking one, buying it, putting it on your car, and then we
@@ -53,12 +54,12 @@ export default async function PrivatePlatesPage(props: PageProps<"/private-plate
           </div>
           <div className="grid gap-3">
             <a
-              href="https://dvlaregistrations.dvla.gov.uk/"
+              href="https://www.gov.uk/buy-a-personalised-registration-number"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-dark h-14 rounded-xl text-base"
             >
-              Search DVLA registrations ↗
+              Find DVLA registrations ↗
             </a>
             <a
               href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi PlatedUp, can you help me buy a registration from the DVLA?")}`}
@@ -66,7 +67,7 @@ export default async function PrivatePlatesPage(props: PageProps<"/private-plate
             >
               Help me with it on WhatsApp
             </a>
-            <p className="text-center text-xs text-muted">Opens the official DVLA website. PlatedUp is not part of the DVLA.</p>
+            <p className="text-center text-xs text-muted">Opens the official GOV.UK page. PlatedUp is not part of the DVLA.</p>
           </div>
         </section>
 
