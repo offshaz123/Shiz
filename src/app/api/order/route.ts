@@ -2,7 +2,7 @@ import { loadPriceChanges } from "@/lib/prices";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { describe, delivery, deliveryPrice, money, sanitiseItem, unitPrice } from "@/lib/plates";
 import { field, orderRef, readUploads, sendToShop } from "@/lib/mail";
-import { site } from "@/lib/site";
+import { isLiveSaleOn, site } from "@/lib/site";
 import { isDbConfigured } from "@/lib/db";
 import { getCurrentUser, isValidPhone } from "@/lib/auth";
 import { clientIp, rateLimited } from "@/lib/places";
@@ -50,6 +50,11 @@ export async function POST(req: Request) {
   if (items.length === 0 || items.some((i) => i === null))
     return Response.json({ error: "Something in your basket isn't valid. Please check your plates." }, { status: 400 });
   const plates = items.filter((i) => i !== null);
+  // Free sale plate: only while the sale is on, one per order, and only with a pair.
+  const hasPair = plates.some((i) => i.which === "pair" && !i.freePlate && !i.keepsake);
+  const freePlates = plates.filter((i) => i.freePlate).length;
+  if (freePlates && (!isLiveSaleOn() || freePlates > 1 || !hasPair))
+    return Response.json({ error: "One free show plate per order, with a pair of plates. Please remove the extra free plate." }, { status: 400 });
 
   const option = delivery.find((d) => d.id === field(form, "delivery")) ?? delivery[0];
   // Show plates don't need documents; anything road legal does.
@@ -65,7 +70,8 @@ export async function POST(req: Request) {
   const subtotal = plates.reduce((n, i) => n + unitPrice(i) * i.qty, 0);
   const shipping = deliveryPrice(option.id, subtotal);
   const total = subtotal + shipping;
-  const lines = plates.map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));
+  // Free plates stay on the order but aren't sent to Stripe as £0 lines.
+  const lines = plates.filter((i) => unitPrice(i) > 0).map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));
   if (shipping) lines.push({ name: option.name, amount: shipping, qty: 1 });
   const baseUrl = requestBaseUrl(req);
 

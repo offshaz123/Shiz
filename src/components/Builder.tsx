@@ -7,6 +7,7 @@ import { PlatePreview } from "./PlatePreview";
 import { LaunchPrice } from "./LaunchPrice";
 import { DispatchCountdown } from "./DispatchCountdown";
 import { SaveDesign } from "./SaveDesign";
+import { isLiveSaleOn, liveSale } from "@/lib/site";
 import { useCart } from "@/lib/cart";
 import { trackAddToCart, trackViewBuilder } from "@/lib/track";
 import { KlarnaNote } from "./Klarna";
@@ -79,7 +80,16 @@ function FreeGift() {
     <p className="mt-3 flex items-center gap-2 rounded-xl border border-[#e8d89a] bg-[#fdf8e7] px-3 py-2 text-sm">
       <span aria-hidden className="text-lg">🎁</span>
       <span>
-        <strong>FREE surprise gift</strong> in every order. A little extra from us, packed with your plates.
+        {isLiveSaleOn() ? (
+          <>
+            <strong>{liveSale?.name}:</strong> buy a pair and claim a <strong>FREE show plate</strong> with any name in your basket, plus 10% off with{" "}
+            <strong>{liveSale?.code}</strong> and a free surprise gift.
+          </>
+        ) : (
+          <>
+            <strong>FREE surprise gift</strong> in every order. A little extra from us, packed with your plates.
+          </>
+        )}
       </span>
     </p>
   );
@@ -350,7 +360,9 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                 <PlatePreview config={c} side="rear" className="w-full drop-shadow-md" />
                 <ZoomHint />
               </button>
-              <p className="mt-2 text-center text-sm font-semibold lg:hidden">🎁 FREE surprise gift in every order</p>
+              <p className="mt-2 text-center text-sm font-semibold lg:hidden">
+                {isLiveSaleOn() ? "🎁 FREE show plate with any pair + surprise gift" : "🎁 FREE surprise gift in every order"}
+              </p>
 
               {/* Plate size first: it changes the shape, so customers pick it before anything else. */}
               <div className="mt-5">

@@ -8,6 +8,7 @@ import { TrustBadges } from "@/components/TrustBadges";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { RatingBadge } from "@/components/RatingBadge";
 import { ChristmasGifts } from "@/components/ChristmasGifts";
+import { LiveSaleBanner } from "@/components/LiveSaleBanner";
 import { PlatePreview } from "@/components/PlatePreview";
 import { type PlateConfig, changeDay, defaultConfig, lastDayBefore, money, sizePrice, sizes, styles, upcomingPrice } from "@/lib/plates";
 import { products } from "@/lib/content";
@@ -159,6 +160,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <LiveSaleBanner />
 
       {/* Trust strip */}
       <div className="border-b border-line bg-white py-5">

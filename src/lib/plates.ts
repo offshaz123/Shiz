@@ -338,6 +338,9 @@ export type PlateConfig = {
   // A single show plate copy of a road-legal plate, offered in the basket to
   // put up at home, at a fixed price.
   keepsake?: boolean;
+  // The TikTok Live sale's free show plate (lib/site liveSale): one white or
+  // yellow standard plate with any text, free with a road-legal pair.
+  freePlate?: boolean;
 };
 
 export const KEEPSAKE_PRICE = 1599;
@@ -349,7 +352,8 @@ export const defaultConfig: PlateConfig = {
   reg: "",
   size: "standard",
   material: "standard",
-  style: "3d-gel",
+  // New plates start on the cheapest style, so the first price is the lowest.
+  style: "standard",
   which: "pair",
   border: "none",
   badge: "none",
@@ -422,6 +426,7 @@ export function sizePrice(prices: { pair: number; single: number }, size: PlateS
 }
 
 export function unitPrice(c: PlateConfig) {
+  if (c.freePlate) return 0;
   if (c.keepsake) return KEEPSAKE_PRICE;
   const style = styles.find((s) => s.id === c.style) ?? styles[0];
   const size = sizeOf(c);
@@ -441,7 +446,8 @@ export function describe(c: PlateConfig) {
   if (sizeOf(c).id !== "standard") parts.push(sizeOf(c).short);
   parts.push(style.name);
   if (c.material === "premium") parts.push("Premium Acrylic");
-  if (c.keepsake) parts.push(`1 ${c.which === "front" ? "white" : "yellow"} plate to display`);
+  if (c.freePlate) parts.push(`FREE ${c.which === "front" ? "white" : "yellow"} show plate (TikTok Live Sale)`);
+  else if (c.keepsake) parts.push(`1 ${c.which === "front" ? "white" : "yellow"} plate to display`);
   else parts.push(which.name);
   const badge = badges.find((b) => b.id === c.badge)!;
   if (c.badge !== "none") parts.push(badge.name);
@@ -486,6 +492,9 @@ function checkItem(raw: unknown, badgeList: { id: BadgeId }[]): CartItem | null 
   if (!style || !which || !badge || !border || !fixing || !size || !material) return null;
   if (!isValidPlateText({ type, reg }) || !Number.isInteger(qty) || qty < 1 || qty > 10) return null;
   if (!fitsSize({ size, type, reg })) return null;
+  // The free sale plate: one standard white or yellow show plate, nothing extra.
+  if (r.freePlate === true && type === "show" && (which === "front" || which === "rear"))
+    return { type, id: typeof r.id === "string" ? r.id.slice(0, 40) : "", reg: plateText({ type, reg }), size: "standard", material: "standard", style: "standard", which, badge: "none", border: "none", fixing: "none", qty: 1, freePlate: true };
   // The show plate copy is one plate, white or yellow, with no extras charged.
   const keepsake = r.keepsake === true && type === "show" && (which === "front" || which === "rear");
   if (keepsake)

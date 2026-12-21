@@ -8,6 +8,7 @@ import { useCart } from "@/lib/cart";
 import { FREE_DELIVERY_FROM, describe, fixings, money, unitPrice } from "@/lib/plates";
 import { KlarnaNote } from "@/components/Klarna";
 import { ShowPlateOffer } from "@/components/ShowPlateOffer";
+import { FreePlateOffer } from "@/components/FreePlateOffer";
 
 export default function BasketPage() {
   const { items, ready, subtotal, setQty, remove, setFixing } = useCart();
@@ -29,7 +30,7 @@ export default function BasketPage() {
     );
 
   // The show plate copy isn't shown on the car.
-  const previewable = items.filter((i) => !i.keepsake);
+  const previewable = items.filter((i) => !i.keepsake && !i.freePlate);
   const shown = previewable.find((i) => i.id === shownId) ?? previewable[0] ?? items[0];
 
   return (
@@ -60,6 +61,7 @@ export default function BasketPage() {
         </div>
       </section>
 
+      <FreePlateOffer />
       <ShowPlateOffer />
 
       <ul className="mt-8 space-y-4">
@@ -73,7 +75,7 @@ export default function BasketPage() {
                 <p className="whitespace-pre font-display text-2xl font-bold">{item.reg}</p>
                 <p className="text-sm text-muted">{describe(item)}</p>
               </div>
-              {item.fixing === "none" && !item.keepsake && !noFixings.includes(item.id) && (
+              {item.fixing === "none" && !item.keepsake && !item.freePlate && !noFixings.includes(item.id) && (
                 <div className="rounded-2xl border border-[#e8d89a] bg-[#fdf8e7] p-4">
                   <p className="font-semibold">Need something to fit them?</p>
                   <p className="mt-0.5 text-sm text-muted">
@@ -103,7 +105,7 @@ export default function BasketPage() {
                 </div>
               )}
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center rounded-full border border-line">
+                <div className={`flex items-center rounded-full border border-line ${item.freePlate ? "invisible" : ""}`}>
                   <button
                     type="button"
                     className="h-11 w-11 text-xl"
@@ -128,7 +130,7 @@ export default function BasketPage() {
                   <button type="button" className="text-sm text-muted underline" onClick={() => remove(item.id)}>
                     Remove
                   </button>
-                  <p className="font-display text-2xl font-bold">{money(unitPrice(item) * item.qty)}</p>
+                  <p className="font-display text-2xl font-bold">{item.freePlate ? "FREE" : money(unitPrice(item) * item.qty)}</p>
                 </div>
               </div>
             </div>

@@ -76,3 +76,15 @@ export const tracking = {
   // people leave. Only after "Accept".
   clarityId: "z3sc0lemd7",
 };
+
+// The TikTok Live sale: buy any pair and claim ONE FREE show plate per order
+// (standard style, any name or text), plus 10% off with the code and the
+// free surprise gift in every order. Set `ends` to switch it off by itself,
+// or set liveSale to null to end it now.
+export const liveSale: { name: string; code: string; ends: string } | null = {
+  name: "TikTok Live Sale",
+  code: "WELCOME10",
+  ends: "2027-01-04T23:59:00Z",
+};
+
+export const isLiveSaleOn = (now = Date.now()) => Boolean(liveSale && now < Date.parse(liveSale.ends));

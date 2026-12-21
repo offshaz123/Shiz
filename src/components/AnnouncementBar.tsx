@@ -1,13 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { announcement } from "@/lib/site";
+import Link from "next/link";
+import { announcement, isLiveSaleOn, liveSale } from "@/lib/site";
 import { FREE_DELIVERY_FROM, money } from "@/lib/plates";
 
 // Slim offer bar above the header: free delivery, and the discount code with
 // a button to copy it. One line on phones, so it doesn't push the page down.
 export function AnnouncementBar() {
   const [copied, setCopied] = useState(false);
+  // The TikTok Live sale takes over the bar while it's on (lib/site liveSale).
+  if (liveSale && isLiveSaleOn())
+    return (
+      <Link href="/live" className="gold-deep block whitespace-nowrap px-3 py-1.5 text-center text-xs font-bold sm:py-2 sm:text-sm">
+        <span className="sm:hidden">🎁 FREE show plate with any pair + 10% OFF ›</span>
+        <span className="hidden sm:inline">
+          📺 {liveSale.name}: FREE show plate with any pair · 10% OFF with {liveSale.code} · free surprise gift in every order ›
+        </span>
+      </Link>
+    );
   const delivery = (
     <span className="font-bold">
       🚚 FREE <span className="hidden sm:inline">tracked </span>delivery from {money(FREE_DELIVERY_FROM)}

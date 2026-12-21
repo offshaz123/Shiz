@@ -1,5 +1,6 @@
 "use client";
 
+import { FreePlateOffer } from "@/components/FreePlateOffer";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -216,6 +217,7 @@ export default function CheckoutPage() {
           </>
         )}
       </p>
+      <FreePlateOffer />
       {needsDocs && (
         <p className="mt-4 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] px-4 py-3 text-sm">
           ✅ <strong>Pay now, send your V5C later.</strong> It takes a minute after you&apos;ve paid, and we make your plates as soon as we have it.
