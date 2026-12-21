@@ -268,6 +268,22 @@ export default async function Home() {
             />
           </div>
         </div>
+        {/* Inside the workshop: the bench, every style we make, and a finished 4D plate. */}
+        <div className="mx-auto mt-10 max-w-5xl px-4 sm:px-6">
+          <h3 className="text-center font-display text-2xl font-bold">Inside our workshop</h3>
+          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-4">
+            {[
+              { src: "/workshop/bench.jpg", w: 900, h: 1600, alt: "The PlatedUp workbench with the plate press, letter trays and label printer", caption: "Our bench" },
+              { src: "/workshop/style-board.jpg", w: 1000, h: 1113, alt: "PlatedUp sample board showing 3D Gel, 4D 3mm, 4D 5mm, 5mm Gel and 7mm Gel plates", caption: "Every style we make" },
+              { src: "/workshop/4d-of5-shaz.jpg", w: 1000, h: 1259, alt: "A finished 4D number plate with raised black letters on the workshop bench", caption: "A finished 4D plate" },
+            ].map((p) => (
+              <figure key={p.src}>
+                <Image src={p.src} alt={p.alt} width={p.w} height={p.h} sizes="(min-width: 1024px) 320px, 33vw" className={`aspect-[3/4] w-full rounded-2xl border border-line shadow-sm ${p.src.includes("style-board") ? "bg-[#1a1a1a] object-contain" : "object-cover"}`} />
+                <figcaption className="mt-2 text-center text-xs font-semibold text-muted sm:text-sm">{p.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Hex plates */}
