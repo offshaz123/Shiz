@@ -1,5 +1,6 @@
 import { execute, query } from "./db";
 import { money } from "./plates";
+import { seasonFor } from "./seasonal";
 
 // Discount codes the shop creates in the admin (Admin → Discount codes).
 // A code takes money off the plates only, never delivery.
@@ -91,6 +92,12 @@ export async function checkDiscount(
 ): Promise<DiscountCheck> {
   const code = cleanCode(input);
   if (!code) return { ok: false, error: "Please type a discount code." };
+  // Today's seasonal code (lib/seasonal): 10% off for everyone, no set-up.
+  const season = seasonFor(code);
+  if (season) {
+    const d = { kind: "percent" as const, value: season.percent };
+    return { ok: true, code, title: `${season.name} ${season.percent}% off`, label: describeDiscount(d), discount: discountAmount(d, subtotal) };
+  }
   const d = await getDiscount(code);
   if (!d || !d.active) return { ok: false, error: "That code isn't valid." };
   if (d.expires_at && new Date(d.expires_at) < new Date()) return { ok: false, error: "That code has expired." };

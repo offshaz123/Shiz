@@ -27,7 +27,7 @@ export function AnnouncementBar() {
   if (!announcement)
     return <div className="gold-deep px-3 py-1.5 text-center text-xs sm:py-2 sm:text-sm">{delivery}</div>;
   const { text, code } = announcement;
-  // "10% OFF your first order" → "10% OFF" on phones.
+  // "10% OFF · New Year sale" → "10% OFF" on phones.
   const short = text.match(/^\S+\s+OFF/i)?.[0] ?? text;
   return (
     <div className="gold-deep whitespace-nowrap px-3 py-1.5 text-center text-xs sm:whitespace-normal sm:py-2 sm:text-sm">

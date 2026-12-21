@@ -1,4 +1,5 @@
 import { describe, money, sizeOf, unitPrice, type CartItem } from "./plates";
+import { currentSeason } from "./seasonal";
 import { site, whatsappHref } from "./site";
 import { trackingLink } from "./tracking";
 import type { Order } from "./orders";
@@ -636,7 +637,7 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
     <p style="font:15px/1.6 Arial,sans-serif;color:${MUTED};margin:0 0 18px;">You were nearly done at the checkout on ${site.name}. Here's what you designed:</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>
     <p style="margin:22px 0 8px;text-align:center;">${button(link, "Finish my order", GOLD)}</p>
-    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">New customer? Use <strong>WELCOME10</strong> for 10% off. Pay now and send your V5C afterwards; it takes a minute.</p>
+    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">Use <strong>${currentSeason().code}</strong> for 10% off. Pay now and send your V5C afterwards; it takes a minute.</p>
     <p style="font:12px/1.5 Arial,sans-serif;color:${MUTED};margin:20px 0 0;">We've sent this one reminder because you started an order on our website. We won't email you about it again.</p>
     `,
     "web",
@@ -647,7 +648,7 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
     ...items.map((i) => `- "${i.reg}": ${describe(i)} (${money(unitPrice(i) * i.qty)})`),
     "",
     `Finish your order: ${link}`,
-    "New customer? Use WELCOME10 for 10% off. Pay now and send your V5C afterwards.",
+    `Use ${currentSeason().code} for 10% off. Pay now and send your V5C afterwards.`,
     "",
     "We've sent this one reminder because you started an order on our website. We won't email you about it again.",
   ].join("\n");

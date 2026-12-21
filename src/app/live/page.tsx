@@ -68,7 +68,7 @@ export default function LivePage() {
         </ol>
         <p className="mt-6 text-xs text-muted">
           The free show plate is one standard printed plate (white or yellow) with up to 12 characters. Show plates are for display and are not road
-          legal. The 10% code is for your first order. One free show plate per order, with any pair, while the offer runs.
+          legal. The 10% code works on any order. One free show plate per order, with any pair, while the offer runs.
         </p>
       </div>
     </>

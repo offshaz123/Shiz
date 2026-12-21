@@ -1,3 +1,4 @@
+import { currentSeason } from "./seasonal";
 // Everything about the business in one place. Change these and the whole
 // site updates. Anything marked TODO still needs the real details.
 export const site = {
@@ -53,10 +54,16 @@ export function safeNext(next: unknown) {
 }
 
 // The offer in the gold bar at the top of every page. Set to null to hide it.
-// The code itself is managed in Admin → Discount codes.
-export const announcement: { text: string; code: string } | null = {
-  text: "10% OFF your first order",
-  code: "WELCOME10",
+// The code is today's seasonal 10% code (lib/seasonal), which changes by
+// itself (NEWYEAR27, LOVE27, EASTER27, SUMMER27, XMAS27...). WELCOME10 still
+// works too (Admin → Discount codes).
+export const announcement: { readonly text: string; readonly code: string } | null = {
+  get text() {
+    return `10% OFF · ${currentSeason().name} sale`;
+  },
+  get code() {
+    return currentSeason().code;
+  },
 };
 
 // Advert and analytics tags. These IDs are public (they show in every page),
@@ -81,9 +88,12 @@ export const tracking = {
 // (standard style, any name or text), plus 10% off with the code and the
 // free surprise gift in every order. Set `ends` to switch it off by itself,
 // or set liveSale to null to end it now.
-export const liveSale: { name: string; code: string; ends: string } | null = {
+// The code shown with it is today's seasonal 10% code (lib/seasonal).
+export const liveSale: { name: string; readonly code: string; ends: string } | null = {
   name: "TikTok Live Sale",
-  code: "WELCOME10",
+  get code() {
+    return currentSeason().code;
+  },
   ends: "2027-01-04T23:59:00Z",
 };
 

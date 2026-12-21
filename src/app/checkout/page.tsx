@@ -1,5 +1,6 @@
 "use client";
 
+import { currentSeason } from "@/lib/seasonal";
 import { FreePlateOffer } from "@/components/FreePlateOffer";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -388,7 +389,7 @@ export default function CheckoutPage() {
                         applyCode();
                       }
                     }}
-                    placeholder="e.g. WELCOME10"
+                    placeholder={`e.g. ${currentSeason().code}`}
                     autoComplete="off"
                     maxLength={40}
                     aria-invalid={!!codeError}
