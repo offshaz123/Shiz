@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { type BadgeId, type BorderId, type FlagId, type StyleId, badges, borders, cleanShowText, formatReg, sizes, styles } from "@/lib/plates";
+import { type BadgeId, type BorderId, type FlagId, type StyleId, allStyles, badges, borders, cleanShowText, formatReg, sizes, styles } from "@/lib/plates";
 import { site } from "@/lib/site";
 import { HEX_INSET, MARGIN, fontFor, hexPoints, legalLayout, plateLines, showFontSize } from "@/lib/plate-layout";
 
@@ -29,7 +29,7 @@ export async function renderPlate(q: URLSearchParams) {
   const type = q.get("type") === "show" ? "show" : "legal";
   const raw = q.get("text") ?? "";
   const text = (type === "show" ? cleanShowText(raw).trim() : formatReg(raw)) || "YOUR REG";
-  const style = styles.find((s) => s.id === (q.get("style") as StyleId)) ?? styles[0];
+  const style = allStyles.find((s) => s.id === (q.get("style") as StyleId)) ?? styles[0];
   const size = sizes.find((s) => s.id === q.get("size")) ?? sizes[0];
   const { hex } = size;
   // Hex and two-line plates have no room for a flag; hex plates no border either.

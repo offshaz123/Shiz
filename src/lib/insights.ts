@@ -4,7 +4,7 @@ import { FUNNEL_STEPS, type FunnelStep, SOURCES, type SourceId, isSource } from 
 import { type Order, listOpenOrders, listOrdersCreatedBetween, listPaidOrdersBetween } from "./orders";
 import { costHistory, costsOn, orderCost } from "./costs";
 import { orderMoney } from "./order-money";
-import { type CartItem, badges, sizeOf, styles, unitPrice } from "./plates";
+import { type CartItem, allStyles, badges, sizeOf, unitPrice } from "./plates";
 import type { OrderMoney } from "./order-money";
 
 // How the shop is doing over a period, compared with the period before, and
@@ -173,7 +173,7 @@ export async function getInsights(days: number, end = new Date()): Promise<Insig
   for (const o of paid)
     for (const i of o.items) {
       plates += i.qty;
-      const name = `${styles.find((s) => s.id === i.style)?.name ?? i.style}${sizeOf(i).hex ? ` (${sizeOf(i).short})` : ""}`;
+      const name = `${allStyles.find((s) => s.id === i.style)?.name ?? i.style}${sizeOf(i).hex ? ` (${sizeOf(i).short})` : ""}`;
       styleCount.set(name, (styleCount.get(name) ?? 0) + i.qty);
       if (sizeOf(i).hex) hex += i.qty;
       if (i.material === "premium") premium += i.qty;

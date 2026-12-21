@@ -11,11 +11,11 @@ import { type PlateConfig, SHOW_MAX, cleanShowText, defaultConfig, formatReg, is
 // builder with it.
 const demos: Partial<PlateConfig>[] = [
   { reg: "PL24 TED", style: "4d-5mm", badge: "uk" },
-  { reg: "G0 LDY", style: "7mm-gel", border: "black" },
+  { reg: "G0 LDY", style: "3d-gel", border: "black" },
   { reg: "EV24 VLT", style: "4d-3mm", badge: "green" },
   { reg: "K1 NGS", style: "3d-gel", badge: "eng" },
   { reg: "AB12 CDE", style: "standard" },
-  { reg: "MA55 SON", style: "5mm-gel", badge: "uk" },
+  { reg: "MA55 SON", style: "4d-3mm", badge: "uk" },
 ];
 
 export function HeroPlate() {
@@ -53,7 +53,7 @@ export function HeroPlate() {
 
   const typed = mine ?? "";
   const shown = mine === null ? reg.slice(0, chars) : isValidReg(typed) ? formatReg(typed) : cleanShowText(typed);
-  // Your plate keeps the style the animation was showing when you tapped it.
+  // While typing, your plate keeps the style the animation was showing.
   const config: PlateConfig = { ...defaultConfig, ...demo, reg: shown || " ", type: mine !== null && typed && !isValidReg(typed) ? "show" : "legal" };
 
   function start() {
@@ -72,8 +72,9 @@ export function HeroPlate() {
           start();
           return;
         }
-        const style = demo.style ? `&style=${demo.style}` : "";
-        router.push(`/design?reg=${encodeURIComponent(isValidReg(text) ? formatReg(text) : text)}${style}`);
+        // The style on the animation is only for show: the customer picks
+        // their own in the builder.
+        router.push(`/design?reg=${encodeURIComponent(isValidReg(text) ? formatReg(text) : text)}`);
       }}
     >
       <label htmlFor="hero-reg" className="block cursor-text" onClick={start}>

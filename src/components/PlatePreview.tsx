@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { site } from "@/lib/site";
 import { HEX_INSET, MARGIN, fontFor, hexPoints, legalLayout, plateLines, showFontSize } from "@/lib/plate-layout";
-import { type FlagId, type PlateConfig, badges, plateText, sizeOf, styles } from "@/lib/plates";
+import { type FlagId, type PlateConfig, allStyles, badges, plateText, sizeOf, styles } from "@/lib/plates";
 
 function Flag({ badge, w, h }: { badge: FlagId; w: number; h: number }) {
   if (badge === "uk")
@@ -58,7 +58,7 @@ export function PlatePreview({
 }) {
   const uid = useId().replace(/:/g, "");
   const reg = label ?? (plateText(config) || (config.type === "show" ? "YOUR TEXT" : "YOUR REG"));
-  const style = styles.find((s) => s.id === config.style) ?? styles[0];
+  const style = allStyles.find((s) => s.id === config.style) ?? styles[0];
   // Drawn in millimetres: 520 × 111 for a standard plate, shorter for small hex plates.
   const size = sizeOf(config);
   const { width: w, height: h, hex } = size;

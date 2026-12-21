@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
       { source: "/product-category/:slug*", destination: "/design", permanent: true },
       { source: "/faq/:slug*", destination: "/faqs", permanent: true },
       { source: "/payment-confirmation", destination: "/track", permanent: true },
+      // 5mm and 7mm gel aren't made any more: their pages go to the nearest styles.
+      { source: "/plates/5mm-gel/:kind*", destination: "/plates/4d-5mm/:kind*", permanent: true },
+      { source: "/plates/7mm-gel/:kind*", destination: "/plates/4d-5mm/:kind*", permanent: true },
+      { source: "/blog/5mm-vs-7mm-gel-plates", destination: "/blog/3d-gel-vs-4d-number-plates", permanent: true },
     ];
   },
   async headers() {

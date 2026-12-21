@@ -36,7 +36,7 @@ const features = [
 
 const showcase: (Partial<PlateConfig> & { caption: string })[] = [
   { reg: "PL24 TED", style: "4d-5mm", badge: "uk", caption: "4D 5MM with UK Flag" },
-  { reg: "G0 LDY", style: "7mm-gel", border: "black", caption: "7MM Gel with black border" },
+  { reg: "G0 LDY", style: "3d-gel", border: "black", caption: "3D Gel with black border" },
   { reg: "EV24 VLT", style: "4d-3mm", badge: "green", caption: "4D 3MM with Green Strip" },
   { reg: "EN07 UPS", style: "3d-gel", badge: "eng", caption: "3D Gel with England flag" },
 ];
@@ -50,14 +50,14 @@ function fromPrice(config: Partial<PlateConfig>) {
 // The plate sizes, each shown to scale with an example registration.
 const sizeShowcase: { title: string; text: string; href: string; config: Partial<PlateConfig> }[] = [
   { title: "Standard Car", text: "520 × 111mm. Fits most cars.", href: "/design", config: { reg: "AB12 CDE", style: "3d-gel" } },
-  { title: "Hex Plates", text: "Cut to your registration, 4 to 7 characters.", href: "/design?size=hex5", config: { reg: "K1 NGS", style: "5mm-gel", size: "hex5" } },
+  { title: "Hex Plates", text: "Cut to your registration, 4 to 7 characters.", href: "/design?size=hex5", config: { reg: "K1 NGS", style: "3d-gel", size: "hex5" } },
   { title: "Motorbike", text: "9 × 7 in, two lines, rear plate.", href: "/design?size=motorbike", config: { reg: "MT23 BKE", style: "4d-5mm", size: "motorbike" } },
-  { title: "4x4 / Import", text: "11 × 8 in square plate, two lines.", href: "/design?size=square", config: { reg: "LR70 VER", style: "7mm-gel", size: "square" } },
+  { title: "4x4 / Import", text: "11 × 8 in square plate, two lines.", href: "/design?size=square", config: { reg: "LR70 VER", style: "4d-3mm", size: "square" } },
 ];
 
 const hexShowcase: (Partial<PlateConfig> & { caption: string })[] = [
   { reg: "MAX 1", size: "hex4", style: "4d-3mm", caption: "Hex 4 · 4D 3MM" },
-  { reg: "K1 NGS", size: "hex5", style: "7mm-gel", caption: "Hex 5 · 7MM Gel" },
+  { reg: "K1 NGS", size: "hex5", style: "3d-gel", caption: "Hex 5 · 3D Gel" },
   { reg: "B16 BOY", size: "hex6", style: "3d-gel", caption: "Hex 6 · 3D Gel" },
   { reg: "PL24 TED", size: "hex7", style: "4d-5mm", caption: "Hex 7 · 4D 5MM" },
 ];
@@ -265,7 +265,7 @@ export default async function Home() {
             <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Hex Number Plates</h2>
             <p className="mx-auto mt-2 max-w-2xl text-muted">
               Pointed ends and a plate cut to the length of your registration. Fully road legal, in every style from
-              printed to 7mm gel. Perfect for short and private plates.
+              printed to 4D. Perfect for short and private plates.
             </p>
           </div>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -296,7 +296,7 @@ export default async function Home() {
             <span className="inline-block rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-gold">Every vehicle</span>
             <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Plates for Cars, Bikes, 4x4s &amp; Imports</h2>
             <p className="mx-auto mt-2 max-w-2xl text-muted">
-              Every size in every style, from printed to 7mm gel, made to the same road-legal standard.
+              Every size in every style, from printed to 4D, made to the same road-legal standard.
             </p>
           </div>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">

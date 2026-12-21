@@ -188,6 +188,8 @@ type StyleDef = {
   depth: number;
   // How far the letters stand off the plate, in mm (for product pictures).
   thickness: number;
+  // No longer sold: kept only so orders already placed still show.
+  retired?: boolean;
   // Today's prices (pence), after any price change.
   readonly pair: number;
   readonly single: number;
@@ -238,6 +240,7 @@ const baseStyles: (Omit<StyleDef, "pair" | "single"> & { pair: number; single: n
     id: "5mm-gel",
     name: "5MM Gel",
     blurb: "5mm acrylic letters topped with glossy gel.",
+    retired: true,
     look: "gel",
     depth: 2.6,
     thickness: 5.5,
@@ -248,6 +251,7 @@ const baseStyles: (Omit<StyleDef, "pair" | "single"> & { pair: number; single: n
     id: "7mm-gel",
     name: "7MM Gel",
     blurb: "Our deepest 7mm gel letters. Maximum impact.",
+    retired: true,
     look: "gel",
     depth: 3.6,
     thickness: 7,
@@ -257,7 +261,8 @@ const baseStyles: (Omit<StyleDef, "pair" | "single"> & { pair: number; single: n
 ];
 
 // The styles with their prices worked out live (base price, or the latest change).
-export const styles: StyleDef[] = baseStyles.map((base) => {
+// Every style, including ones no longer sold (for orders already placed).
+export const allStyles: StyleDef[] = baseStyles.map((base) => {
   const style = { ...base };
   Object.defineProperties(style, {
     pair: { get: () => priceOf(base.id, base).pair, enumerable: true },
@@ -265,6 +270,9 @@ export const styles: StyleDef[] = baseStyles.map((base) => {
   });
   return style;
 });
+
+// The styles customers can choose. 5mm and 7mm gel aren't made any more.
+export const styles: StyleDef[] = allStyles.filter((s) => !s.retired);
 
 export const basePrices = (id: StyleId) => {
   const b = baseStyles.find((s) => s.id === id)!;
@@ -428,7 +436,7 @@ export function sizePrice(prices: { pair: number; single: number }, size: PlateS
 export function unitPrice(c: PlateConfig) {
   if (c.freePlate) return 0;
   if (c.keepsake) return KEEPSAKE_PRICE;
-  const style = styles.find((s) => s.id === c.style) ?? styles[0];
+  const style = allStyles.find((s) => s.id === c.style) ?? styles[0];
   const size = sizeOf(c);
   let p = sizePrice(style, size, c.which);
   p += materials.find((m) => m.id === c.material)?.price ?? 0;
@@ -440,7 +448,7 @@ export function unitPrice(c: PlateConfig) {
 }
 
 export function describe(c: PlateConfig) {
-  const style = styles.find((s) => s.id === c.style)!;
+  const style = allStyles.find((s) => s.id === c.style) ?? styles[0];
   const which = whichPlates.find((w) => w.id === c.which)!;
   const parts = [c.type === "show" ? "SHOW PLATE (not road legal)" : "Road Legal"];
   if (sizeOf(c).id !== "standard") parts.push(sizeOf(c).short);
@@ -463,21 +471,21 @@ export function money(pence: number) {
 // Re-checks anything that came from the browser so a tampered basket can't
 // change prices or sneak in an option we don't sell.
 export function sanitiseItem(raw: unknown): CartItem | null {
-  return checkItem(raw, offeredBadges);
+  return checkItem(raw, offeredBadges, styles);
 }
 
 // The same check for orders already placed, which may have an option we've
 // since stopped selling.
 export function sanitiseSavedItem(raw: unknown): CartItem | null {
-  return checkItem(raw, badges);
+  return checkItem(raw, badges, allStyles);
 }
 
-function checkItem(raw: unknown, badgeList: { id: BadgeId }[]): CartItem | null {
+function checkItem(raw: unknown, badgeList: { id: BadgeId }[], styleList: { id: StyleId }[]): CartItem | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const pick = <T extends string>(v: unknown, list: { id: T }[]) =>
     list.find((x) => x.id === v)?.id;
-  const style = pick(r.style, styles);
+  const style = pick(r.style, styleList);
   const which = pick(r.which, whichPlates);
   const badge = pick(r.badge, badgeList);
   const border = pick(r.border, borders);

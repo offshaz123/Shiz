@@ -107,8 +107,7 @@ export default async function CityPage(props: PageProps<"/number-plates/[city]">
           <p>
             Choose from classic <Link href="/plates/standard" className={link}>2D printed plates</Link>, glossy{" "}
             <Link href="/plates/3d-gel" className={link}>3D gel plates</Link>, laser-cut{" "}
-            <Link href="/4d-plates" className={link}>4D plates</Link> or deep{" "}
-            <Link href="/plates/7mm-gel" className={link}>7mm gel</Link>, in standard, hex,{" "}
+            <Link href="/4d-plates" className={link}>4D plates</Link>, in standard, hex,{" "}
             <Link href="/plates/3d-gel/motorbike" className={link}>motorbike</Link> and{" "}
             <Link href="/plates/3d-gel/4x4-import" className={link}>4x4 / import</Link> sizes. Need something for display?
             We make <Link href="/plates/3d-gel/show" className={link}>show plates</Link> with any text too.

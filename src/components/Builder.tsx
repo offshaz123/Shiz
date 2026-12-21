@@ -161,10 +161,11 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   const { add } = useCart();
   const [c, setC] = useState<PlateConfig>({ ...defaultConfig, ...initial });
   const [tab, setTabState] = useState(0);
-  // Customers see the styles and the extras before the plate goes in the
-  // basket: until they have, the button takes them to the next step. A style
-  // chosen already (e.g. on a 4D plates page) counts as seen.
-  const [seen, setSeen] = useState<number[]>(initial.style ? [0, 1] : [0]);
+  // Customers go through every step (size, style, extras) before the plate
+  // goes in the basket: until they have, the button takes them to the next
+  // step. A style picked before arriving (from a link or a style page) is
+  // only a starting point, so the Style step is still shown.
+  const [seen, setSeen] = useState<number[]>([0]);
   const [stepError, setStepError] = useState("");
   const setTab = (i: number) => {
     setTabState(i);
@@ -321,7 +322,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                     setRegError("");
                   }}
                   // Road-legal plates get the legal spacing; show plates keep it exactly as typed.
-                  onBlur={() => c.reg && c.type === "legal" && set({ reg: formatReg(c.reg) })}
+                  onBlur={() => c.type === "legal" && isValidReg(c.reg) && set({ reg: formatReg(c.reg) })}
                   placeholder={c.type === "show" ? "Type anything" : "Enter registration"}
                   maxLength={c.type === "show" ? SHOW_MAX : size.hex ? size.chars + 1 : 9}
                   autoComplete="off"
@@ -484,7 +485,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
 
               {stepError && (
                 <p role="alert" className="mt-3 rounded-lg border border-[#f1c9a5] bg-[#fff5ec] p-3 text-sm font-semibold text-[#8a4a12]">
-                  {stepError}, then press Add to Basket.
+                  {stepError}, then carry on.
                 </p>
               )}
 
@@ -505,10 +506,17 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                             name="plate-type"
                             checked={c.type === t.id}
                             onChange={() => {
-                              // Back to road legal: snap the text to the legal spacing.
-                              set(t.id === "legal" ? { type: t.id, reg: formatReg(c.reg) } : { type: t.id });
+                              // Back to road legal: snap a real registration to the legal
+                              // spacing. Anything else is kept as typed (so switching back to
+                              // a show plate doesn't lose it) and they're asked for their reg.
+                              const real = isValidReg(c.reg);
+                              set(t.id === "legal" ? { type: t.id, reg: real ? formatReg(c.reg) : c.reg } : { type: t.id });
                               setAutoShow(false);
-                              setRegError("");
+                              setRegError(
+                                t.id === "legal" && c.reg.trim() && !real
+                                  ? `"${c.reg.trim()}" isn't a UK registration. Type your car's registration, e.g. AB12 CDE`
+                                  : "",
+                              );
                             }}
                             className="absolute right-3 top-3 h-5 w-5 accent-[#8a6812]"
                           />
