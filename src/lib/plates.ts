@@ -238,9 +238,8 @@ const baseStyles: (Omit<StyleDef, "pair" | "single"> & { pair: number; single: n
   },
   {
     id: "5mm-gel",
-    name: "5MM Gel",
+    name: "5M Gel",
     blurb: "5mm acrylic letters topped with glossy gel.",
-    retired: true,
     look: "gel",
     depth: 2.6,
     thickness: 5.5,
@@ -249,9 +248,8 @@ const baseStyles: (Omit<StyleDef, "pair" | "single"> & { pair: number; single: n
   },
   {
     id: "7mm-gel",
-    name: "7MM Gel",
-    blurb: "Our deepest 7mm gel letters. Maximum impact.",
-    retired: true,
+    name: "7M Gel",
+    blurb: "Our deepest 7M gel letters. Maximum impact.",
     look: "gel",
     depth: 3.6,
     thickness: 7,
@@ -271,7 +269,7 @@ export const allStyles: StyleDef[] = baseStyles.map((base) => {
   return style;
 });
 
-// The styles customers can choose. 5mm and 7mm gel aren't made any more.
+// The styles customers can choose (all of them unless one is marked retired).
 export const styles: StyleDef[] = allStyles.filter((s) => !s.retired);
 
 export const basePrices = (id: StyleId) => {

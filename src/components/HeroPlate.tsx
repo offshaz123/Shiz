@@ -11,11 +11,11 @@ import { type PlateConfig, SHOW_MAX, cleanShowText, defaultConfig, formatReg, is
 // builder with it.
 const demos: Partial<PlateConfig>[] = [
   { reg: "PL24 TED", style: "4d-5mm", badge: "uk" },
-  { reg: "G0 LDY", style: "3d-gel", border: "black" },
+  { reg: "G0 LDY", style: "7mm-gel", border: "black" },
   { reg: "EV24 VLT", style: "4d-3mm", badge: "green" },
   { reg: "K1 NGS", style: "3d-gel", badge: "eng" },
   { reg: "AB12 CDE", style: "standard" },
-  { reg: "MA55 SON", style: "4d-3mm", badge: "uk" },
+  { reg: "MA55 SON", style: "5mm-gel", badge: "uk" },
 ];
 
 export function HeroPlate() {

@@ -22,6 +22,8 @@ At PlatedUp we make 4D plates in two depths:
 - **4D 3mm**: a crisp, raised look that suits almost any car.
 - **4D 5mm**: deeper characters for a bolder, more aggressive finish.
 
+You can also go one step further with our **5M and 7M gel** styles, where the acrylic characters are topped with a glossy gel finish.
+
 ## Are 4D plates road legal?
 
 Yes, as long as they're made properly. The British Standard for number plates, **BS AU 145e**, allows raised characters as long as they are a single solid black colour, use the correct font and spacing, and the plate shows the supplier's name and the standard's mark. Every 4D plate we make ticks all of those boxes. We go into more detail in our post on [whether 4D plates are legal](/blog/are-4d-number-plates-legal).
@@ -116,7 +118,7 @@ Ready to order? Start in the [plate builder](/design).`,
       "Gel or acrylic? We compare 3D gel and 4D number plates on looks, durability and price so you can pick the right style for your car.",
     date: "2026-10-08",
     category: "Styles",
-    plate: { text: "GEL VS 4D", style: "4d-5mm", type: "show" },
+    plate: { text: "GEL VS 4D", style: "5mm-gel", type: "show" },
     body: `3D gel and 4D are the two most popular raised plate styles in the UK. Both are road legal when made to BS AU 145e, and both look far better than a flat printed plate. So which one is right for you?
 
 ## 3D gel plates
@@ -137,13 +139,13 @@ On a 4D plate, each character is **laser-cut from solid black acrylic** and bond
 
 ## Can't decide? Have both
 
-For the most depth, go for **4D 5mm**: our thickest laser-cut letters. For the most shine, go for **3D Gel**.
+Our **5M gel** and **7M gel** plates combine the two: thick acrylic characters topped with a glossy gel finish. You get the depth of 4D and the shine of gel. The 7M gel is the deepest, most eye-catching plate we make.
 
 ## Quick comparison
 
 - **Most subtle:** 3D Gel
 - **Sharpest edges:** 4D 3mm or 4D 5mm
-- **Most depth:** 4D 5mm
+- **Most depth and shine:** 5M Gel or 7M Gel
 
 ## Try them on your own reg
 
@@ -188,7 +190,7 @@ We have a whole post of [show plate ideas](/blog/show-plate-ideas) if you need i
 
 ## How to order a show plate
 
-Type anything into the box on our [homepage](/) or [plate builder](/design). If it isn't a UK registration, we'll set it up as a show plate for you automatically. Then pick your style, from classic printed to raised 4D letters, and add a flag, border or green strip if you like.`,
+Type anything into the box on our [homepage](/) or [plate builder](/design). If it isn't a UK registration, we'll set it up as a show plate for you automatically. Then pick your style, from classic printed to deep 7M gel, and add a flag, border or green strip if you like.`,
   },
   {
     slug: "green-flash-number-plates",
@@ -419,7 +421,7 @@ If your plates are tired, cracked or questionable, replace them before the test.
       "Keep your 3D gel, 4D and printed plates looking brand new for years with these simple cleaning and care tips.",
     date: "2026-10-16",
     category: "Guides",
-    plate: { text: "SH1NE", style: "3d-gel", type: "show" },
+    plate: { text: "SH1NE", style: "7mm-gel", type: "show" },
     body: `A dirty number plate isn't just ugly. If it can't be read easily, you could be fined. Here's how to keep your plates clean and looking new.
 
 ## The basics
@@ -476,7 +478,7 @@ To make road-legal plates, a registered supplier needs to see proof you're entit
 A private plate deserves more than a basic print. Popular choices include:
 
 - [4D 5mm plates](/4d-plates) for a sharp, bold look
-- [4D 5mm plates](/plates/4d-5mm) for maximum depth
+- [7M gel plates](/3d-gel-plates) for maximum depth and shine
 - A flag badge or a green strip if your car is electric
 
 ## Keep it legal
@@ -639,7 +641,7 @@ At PlatedUp, you can upload your documents at checkout or [send them later](/upl
       "Good number plates can last for many years. Here's what wears them out and the signs it's time for a new set.",
     date: "2026-10-22",
     category: "Guides",
-    plate: { text: "L4ST", style: "4d-5mm", type: "show" },
+    plate: { text: "L4ST", style: "5mm-gel", type: "show" },
     body: `There's no set expiry date for number plates. A good-quality set made to BS AU 145e can last for many years, but how long yours last depends on what they go through.
 
 ## What wears plates out
@@ -673,6 +675,40 @@ Modern plates made to **BS AU 145e** are tested for durability, so a quality set
 Read more in our guide to [cleaning your plates](/blog/how-to-clean-number-plates). When it's time for a new set, [we're here](/design).`,
   },
   {
+    slug: "5mm-vs-7mm-gel-plates",
+    title: "5M Gel vs 7M Gel Plates: How Much Depth Do You Want?",
+    description:
+      "Thinking about deep gel plates? We compare 5M and 7M gel number plates so you can choose the right depth for your car.",
+    date: "2026-10-23",
+    category: "Styles",
+    plate: { text: "7M GEL", style: "7mm-gel", type: "show" },
+    body: `Our gel plates are some of the most eye-catching we make. Both styles use **thick acrylic characters topped with a glossy gel finish**, but there's a real difference between 5M and 7M.
+
+## 5M gel
+
+- Characters stand out **5mm** from the plate.
+- A bold, glossy look that still feels refined.
+- Great on hatchbacks, saloons and everyday cars.
+
+## 7M gel
+
+- Our **deepest** characters at **7mm**.
+- Maximum depth, shadow and shine, so they're very hard to miss.
+- Perfect for performance cars, 4x4s and anything that deserves to stand out.
+
+## Are deep gel plates legal?
+
+Yes. Depth isn't the issue; the characters must be **one solid shade of black**, in the legal font and spacing, with the supplier's markings and the BS AU 145e mark. All our gel plates are made that way. Learn more about [BS AU 145e](/blog/bs-au-145e-explained).
+
+## Fitting deep plates
+
+Because the characters are deeper, check there's enough room in your plate recess, especially at the front behind the bumper. Sticky pads keep the face of the plate clean; read our [fitting guide](/blog/how-to-fit-number-plates) for tips.
+
+## See them on your reg
+
+The best way to choose is to compare them side by side. Open the [plate builder](/design), type your registration and switch between 5M Gel and 7M Gel to see the difference on the live preview.`,
+  },
+  {
     slug: "number-plates-hornchurch-romford",
     title: "Number Plates in Barking, Ilford, Romford and East London",
     description:
@@ -687,6 +723,7 @@ Read more in our guide to [cleaning your plates](/blog/how-to-clean-number-plate
 - [2D printed plates](/2d-printed-plates): classic, legal replacements
 - [3D gel plates](/3d-gel-plates): glossy, domed characters
 - [4D plates](/4d-plates): laser-cut 3mm and 5mm acrylic
+- 5M and 7M gel plates for maximum depth
 - [Show plates](/blog/show-plates-explained) with any text, for display
 
 ## Fast turnaround
@@ -869,7 +906,7 @@ In our [plate builder](/design), choose **Both Plates**, **Front Only** or **Rea
       "Need inspiration for a show plate? Here are 25 fun ideas for names, messages and gifts, plus how to make yours.",
     date: "2026-10-30",
     category: "Guides",
-    plate: { text: "BIG BOSS", style: "3d-gel", type: "show" },
+    plate: { text: "BIG BOSS", style: "7mm-gel", type: "show" },
     body: `A show plate can say anything you like, with any spacing. Here are some ideas to get you started. Remember: show plates are for **display only**, never for the road.
 
 ## Names and nicknames
@@ -914,7 +951,7 @@ In our [plate builder](/design), choose **Both Plates**, **Front Only** or **Rea
 
 ## How to make one
 
-Type your text into our [plate builder](/design). Show plates can be up to 12 characters, including spaces, and you can choose any of our styles, from classic print to raised 4D letters. Add a flag or a green strip for an extra touch. No documents needed.
+Type your text into our [plate builder](/design). Show plates can be up to 12 characters, including spaces, and you can choose any of our styles, from classic print to deep 7M gel. Add a flag or a green strip for an extra touch. No documents needed.
 
 Read more: [show plates explained](/blog/show-plates-explained).`,
   },
@@ -925,7 +962,7 @@ Read more: [show plates explained](/blog/show-plates-explained).`,
       "Looking for a gift for a car lover? Personalised show plates make a unique present for birthdays, Christmas and new drivers.",
     date: "2026-10-31",
     category: "Guides",
-    plate: { text: "G1FT", style: "4d-5mm", badge: "uk", type: "show" },
+    plate: { text: "G1FT", style: "5mm-gel", badge: "uk", type: "show" },
     body: `Buying for someone who loves cars can be tricky. A personalised **show plate** is a gift they won't have already, and it can be made to say exactly what you want.
 
 ## Great occasions for a plate gift
@@ -940,7 +977,7 @@ Read more: [show plates explained](/blog/show-plates-explained).`,
 ## Ideas for the gift
 
 - Recreate the registration of their **first car** as a show plate for display
-- Their **name** in raised 4D letters
+- Their **name** in deep 7M gel
 - A matching pair for a couple
 - Their **business name** for their office or garage
 
@@ -1026,7 +1063,7 @@ Order before 2pm on a working day and we'll make and dispatch your plates the **
       "Ever wondered how a 4D or gel number plate is made? Take a look inside the PlatedUp workshop in Barking.",
     date: "2026-11-03",
     category: "Behind the Scenes",
-    plate: { text: "PLATEDUP", style: "3d-gel", type: "show" },
+    plate: { text: "PLATEDUP", style: "7mm-gel", type: "show" },
     body: `Every PlatedUp plate is made to order in our workshop in **Barking (IG11 9XY)**. Here's what happens after you press "Pay".
 
 ## 1. Checking your order
@@ -1042,6 +1079,7 @@ Your registration is laid out in the legal **Charles Wright 2001** font, with th
 - **Standard plates:** characters are printed crisp and black.
 - **3D gel plates:** clear resin gel is carefully applied over each character and left to set into a glossy dome.
 - **4D plates:** characters are **laser-cut** from solid black acrylic in 3mm or 5mm and bonded to the plate.
+- **5M and 7M gel:** thick acrylic characters are topped with gel for depth and shine.
 
 ## 4. Pressing and finishing
 
@@ -1087,6 +1125,7 @@ Switch between styles and watch the live preview change:
 - [Standard 2D](/plates/standard): flat, crisp print
 - [3D Gel](/plates/3d-gel): raised, glossy gel letters
 - [4D 3mm](/plates/4d-3mm) and [4D 5mm](/plates/4d-5mm): laser-cut acrylic letters
+- [5M Gel](/plates/5mm-gel) and [7M Gel](/plates/7mm-gel): deep letters topped with gel
 
 ## 5. Add the finishing touches
 
@@ -1138,7 +1177,7 @@ Open the [plate builder](/design), choose [4D 3mm](/plates/4d-3mm) or [4D 5mm](/
   },
   {
     slug: "what-are-gel-number-plates",
-    title: "What Are Gel Number Plates? 3D Gel Explained",
+    title: "What Are Gel Number Plates? 3D, 5M and 7M Gel Explained",
     description:
       "Gel number plates have raised, glossy letters that catch the light. Here's what they are, the different depths, and whether they're legal.",
     date: "2026-11-11",
@@ -1153,8 +1192,10 @@ Clear resin gel is applied over each character and left to set into a smooth, do
 ## The three gel styles
 
 - **[3D Gel](/plates/3d-gel)**: our most popular style. Printed characters topped with a glossy gel dome. A clean upgrade that suits any car.
+- **[5M Gel](/plates/5mm-gel)**: 5mm acrylic characters topped with gel, for real depth and shine.
+- **[7M Gel](/plates/7mm-gel)**: our deepest letters at 7mm. Maximum impact.
 
-Comparing gel with laser-cut letters? See [3D gel vs 4D](/blog/3d-gel-vs-4d-number-plates).
+Can't decide between the deeper ones? Read [5M vs 7M gel](/blog/5mm-vs-7mm-gel-plates). Comparing gel with laser-cut letters? See [3D gel vs 4D](/blog/3d-gel-vs-4d-number-plates).
 
 ## Are gel plates legal?
 
@@ -1166,7 +1207,7 @@ Gel works on every plate size we make: [motorbike](/plates/3d-gel/motorbike), [4
 
 ## Try it on your reg
 
-The quickest way to choose is to see it. [Open the builder](/design), type your registration and switch between 3D Gel and 4D on the live preview.`,
+The quickest way to choose is to see it. [Open the builder](/design), type your registration and switch between 3D Gel, 5M Gel and 7M Gel on the live preview.`,
   },
   {
     slug: "hex-number-plates",
@@ -1204,7 +1245,7 @@ You don't need to work it out yourself. In the [plate builder](/design), choose 
 
 - Hex plates have **no room for a flag or border**, because of the cut shape.
 - Measure your plate recess if it's an unusual shape, especially for short plates.
-- Hex plates come in every style: [standard](/plates/standard/hex), [3D gel](/plates/3d-gel/hex), [4D 3mm](/plates/4d-3mm/hex) and [4D 5mm](/plates/4d-5mm/hex).
+- Hex plates come in every style: [standard](/plates/standard/hex), [3D gel](/plates/3d-gel/hex), [4D 3mm](/plates/4d-3mm/hex), [4D 5mm](/plates/4d-5mm/hex) and our deep gels.
 
 [Design your hex plates](/design) and see the shape on your own registration.`,
   },
@@ -1257,7 +1298,7 @@ We make motorbike plates in every style, including [standard](/plates/standard/m
       "Got a car with a square plate space, like a US or Japanese import or a 4x4? Here's how two-line square number plates work in the UK.",
     date: "2026-11-21",
     category: "The Law",
-    plate: { text: "LR70 VER", style: "3d-gel", type: "show" },
+    plate: { text: "LR70 VER", style: "7mm-gel", type: "show" },
     body: `Not every car has room for a long, standard number plate. Many **US and Japanese imports** and some **4x4s** have a square space for the plate. That's where a square, two-line plate comes in.
 
 ## Are square plates legal?
@@ -1281,7 +1322,7 @@ There isn't room for a flag at the legal character size on a square plate, but y
 
 ## Which styles?
 
-Square plates come in every style, from [standard](/plates/standard/4x4-import) to [3D gel](/plates/3d-gel/4x4-import) and our deepest, [4D 5mm](/plates/4d-5mm/4x4-import).
+Square plates come in every style, from [standard](/plates/standard/4x4-import) to [3D gel](/plates/3d-gel/4x4-import), [4D 5mm](/plates/4d-5mm/4x4-import) and our deepest [7M gel](/plates/7mm-gel/4x4-import).
 
 [Design your square plates](/design?size=square), type your registration and see both lines on the live preview.`,
   },

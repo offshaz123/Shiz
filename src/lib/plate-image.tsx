@@ -76,7 +76,7 @@ export async function renderPlate(q: URLSearchParams) {
         })();
   const depth = style.depth * 2;
   // Blurring a shadow takes a lot of memory, and on the shared hosting a
-  // blur over about 3px made the thicker styles (4D, 5mm/7mm gel) fail to
+  // blur over about 3px made the thicker styles (4D, 5M/7M gel) fail to
   // draw at all. The solid offset gives the raised look; the blur only softens it.
   const blur = (b: number) => Math.min(b, 3);
   // Product pictures (hero=1): the letters drawn as solid pieces, with their

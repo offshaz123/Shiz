@@ -35,17 +35,17 @@ export const products: {
   },
   {
     slug: "3d-gel-plates",
-    styles: ["3d-gel"],
+    styles: ["3d-gel", "5mm-gel", "7mm-gel"],
     title: "3D Gel Number Plates: Road Legal Gel Plates",
     heading: "3D Gel Plates",
     intro:
-      "Raised, domed gel characters with a glossy finish that catches the light. Fully road legal and made in our London workshop.",
+      "Raised, domed gel characters with a glossy finish that catches the light. Choose classic 3D Gel, or go deeper with 5M and 7M gel.",
     points: [
       "Raised resin-gel characters with a glossy finish",
       "Fully road legal with solid black characters",
       "Made to BS AU 145e",
       "Optional flag badge, EV green flash and border",
-      "Made in our own London workshop",
+      "Available in 3D, 5M and 7M depths",
     ],
   },
   {

@@ -271,6 +271,18 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
       <div className="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 sm:pt-6 lg:pb-10">
         <h1 className="text-center font-display text-2xl font-bold sm:text-4xl">Build Your Number Plates</h1>
 
+        {/* The offer, big and at the top, so nobody misses it. */}
+        <p className="gold-bg mx-auto mt-3 max-w-2xl rounded-xl px-4 py-3 text-center font-display text-lg font-bold leading-snug shadow-sm sm:text-2xl">
+          {isLiveSaleOn() ? (
+            <>
+              🎁 Buy a pair, get a show plate <span className="underline decoration-2 underline-offset-4">FREE</span>
+              <span className="mt-0.5 block font-sans text-sm font-semibold">Plus a surprise gift and 10% off with {liveSale?.code}</span>
+            </>
+          ) : (
+            "🎁 FREE surprise gift in every order"
+          )}
+        </p>
+
         <ul className="mt-5 hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-4">
           {trust.map((t) => (
             <li
@@ -361,9 +373,6 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                 <PlatePreview config={c} side="rear" className="w-full drop-shadow-md" />
                 <ZoomHint />
               </button>
-              <p className="mt-2 text-center text-sm font-semibold lg:hidden">
-                {isLiveSaleOn() ? "🎁 FREE show plate with any pair + surprise gift" : "🎁 FREE surprise gift in every order"}
-              </p>
 
               {/* Plate size first: it changes the shape, so customers pick it before anything else. */}
               <div className="mt-5">

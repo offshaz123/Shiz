@@ -69,6 +69,8 @@ export const plateMenu = {
     { href: "/2d-printed-plates", label: "Standard Printed" },
     { href: "/3d-gel-plates", label: "3D Gel" },
     { href: "/4d-plates", label: "4D 3mm & 5mm" },
+    { href: "/design?style=5mm-gel", label: "5M Gel" },
+    { href: "/design?style=7mm-gel", label: "7M Gel" },
   ],
   sizes: [
     { href: "/design", label: "Standard Car" },
