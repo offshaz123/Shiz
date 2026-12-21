@@ -28,9 +28,9 @@ export default async function PrivatePlatesPage() {
         {plates.length === 0 ? (
           <div className="rounded-3xl border border-line bg-surface p-8 text-center">
             <h2 className="font-display text-2xl font-bold">New plates coming soon</h2>
-            <p className="mt-2 text-muted">Got a private registration to sell? Get a free valuation and we&apos;ll list it here.</p>
+            <p className="mt-2 text-muted">Got a private registration to sell? List it here for free at your own price.</p>
             <Link href="/sell-plate" className="btn btn-dark mt-5">
-              Sell or value my plate
+              Sell my plate
             </Link>
           </div>
         ) : (
@@ -53,7 +53,7 @@ export default async function PrivatePlatesPage() {
         )}
         {plates.length > 0 && (
           <p className="mt-8 text-center text-sm text-muted">
-            Want to sell yours? <Link href="/sell-plate" className="font-semibold text-ink underline">Get a free valuation</Link>.
+            Want to sell yours? <Link href="/sell-plate" className="font-semibold text-ink underline">List it for free</Link>.
           </p>
         )}
       </div>

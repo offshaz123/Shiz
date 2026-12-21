@@ -1,10 +1,10 @@
 import { execute, isDbConfigured, query } from "./db";
 
-// Sell & value: someone types their private registration on /sell-plate,
-// asks to sell it or just for a valuation, and it lands in Admin → Sell &
-// value as "pending". The shop values it, sets the website price and presses
-// "List on website": only then does it show on /private-plates. Buyers enquire
-// through the shop, never directly with the seller.
+// Sell & Value: a customer with an account types their private registration
+// on /sell-plate, sets their own price and it goes on /private-plates straight
+// away. They change the price, mark it sold or take it down from My Account →
+// My Plates for Sale. The shop sees everything in Admin → Sell & value and can
+// hide anything. Buyers enquire through the shop, never directly with the seller.
 
 export type ListingStatus = "pending" | "listed" | "sold" | "hidden";
 export const listingStatuses: ListingStatus[] = ["pending", "listed", "sold", "hidden"];
@@ -21,23 +21,53 @@ export type Listing = {
   phone: string | null;
   notes: string | null;
   status: ListingStatus;
+  user_id: number | null;
   created_at: Date;
 };
 
-export async function addListing(l: Pick<Listing, "reg" | "wants" | "asking" | "held_on" | "name" | "email" | "phone" | "notes">) {
-  // The same registration sent again while it's still waiting just updates it.
-  const open = await query<{ id: number }>("SELECT id FROM plate_listings WHERE reg = ? AND status = 'pending' LIMIT 1", [l.reg]);
-  if (open[0]) {
-    await execute("UPDATE plate_listings SET wants = ?, asking = ?, held_on = ?, name = ?, email = ?, phone = ?, notes = ? WHERE id = ?", [
-      l.wants, l.asking, l.held_on, l.name, l.email, l.phone, l.notes, open[0].id,
+export const MAX_LISTINGS_PER_ACCOUNT = 20;
+
+// A customer lists a plate at their own price. It's on the website at once.
+export async function addListing(l: Pick<Listing, "reg" | "price" | "held_on" | "name" | "email" | "phone" | "notes"> & { user_id: number }) {
+  // Listing the same registration again just updates their listing.
+  const mine = await query<{ id: number }>("SELECT id FROM plate_listings WHERE reg = ? AND user_id = ? AND status IN ('listed', 'hidden', 'pending') LIMIT 1", [
+    l.reg,
+    l.user_id,
+  ]);
+  if (mine[0]) {
+    await execute("UPDATE plate_listings SET price = ?, held_on = ?, phone = ?, notes = ?, status = 'listed' WHERE id = ? AND status <> 'hidden'", [
+      l.price, l.held_on, l.phone, l.notes, mine[0].id,
     ]);
-    return open[0].id;
+    return { id: mine[0].id, isNew: false };
   }
+  const count = await query<{ n: number }>("SELECT COUNT(*) AS n FROM plate_listings WHERE user_id = ? AND status = 'listed'", [l.user_id]);
+  if (Number(count[0]?.n ?? 0) >= MAX_LISTINGS_PER_ACCOUNT) throw new Error("too many");
   const res = await execute(
-    "INSERT INTO plate_listings (reg, wants, asking, held_on, name, email, phone, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    [l.reg, l.wants, l.asking, l.held_on, l.name, l.email, l.phone, l.notes],
+    "INSERT INTO plate_listings (reg, wants, asking, price, held_on, name, email, phone, notes, status, user_id) VALUES (?, 'sell', ?, ?, ?, ?, ?, ?, ?, 'listed', ?)",
+    [l.reg, l.price, l.price, l.held_on, l.name, l.email, l.phone, l.notes, l.user_id],
   );
-  return res.insertId;
+  return { id: res.insertId, isNew: true };
+}
+
+// Someone else already has this registration up for sale.
+export async function listedByOther(reg: string, userId: number) {
+  const rows = await query("SELECT 1 FROM plate_listings WHERE reg = ? AND status = 'listed' AND (user_id IS NULL OR user_id <> ?) LIMIT 1", [reg, userId]);
+  return rows.length > 0;
+}
+
+// A customer's own plates (My Account → My Plates for Sale). "pending" here
+// means they took it down; it stays in their list so they can put it back up.
+export async function listForUser(userId: number) {
+  return query<Listing>("SELECT * FROM plate_listings WHERE user_id = ? AND status IN ('listed', 'sold', 'pending') ORDER BY created_at DESC", [userId]);
+}
+
+// The seller changes their price, marks it sold, takes it down or relists it.
+// Only their own, and never one the shop has hidden.
+export async function updateOwnListing(userId: number, id: number, change: { price?: number; status?: "listed" | "sold" | "pending" }) {
+  if (change.price !== undefined)
+    await execute("UPDATE plate_listings SET price = ? WHERE id = ? AND user_id = ? AND status <> 'hidden'", [change.price, id, userId]);
+  if (change.status)
+    await execute("UPDATE plate_listings SET status = ? WHERE id = ? AND user_id = ? AND status <> 'hidden'", [change.status, id, userId]);
 }
 
 export async function listAllListings() {

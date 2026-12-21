@@ -10,6 +10,8 @@ import { PlatePreview } from "@/components/PlatePreview";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AccountDetailsForm } from "@/components/AccountDetailsForm";
 import { LogoutButton } from "@/components/LogoutButton";
+import { MyListings } from "@/components/MyListings";
+import { listForUser } from "@/lib/reg-listings";
 
 export const metadata: Metadata = { title: "My Account", robots: { index: false } };
 
@@ -23,7 +25,9 @@ export default async function AccountPage(props: PageProps<"/account">) {
   if (!user) redirect("/login?next=/account");
   const { tab } = await props.searchParams;
   const showDetails = tab === "details";
-  let orders = showDetails ? [] : await listOrdersForUser(user.id);
+  const showPlates = tab === "plates";
+  const plates = showPlates ? await listForUser(user.id) : [];
+  let orders = showDetails || showPlates ? [] : await listOrdersForUser(user.id);
   if (isStripeConfigured() && (await refreshPendingPayments(orders))) orders = await listOrdersForUser(user.id);
 
   const tabClass = (on: boolean) =>
@@ -40,9 +44,12 @@ export default async function AccountPage(props: PageProps<"/account">) {
           <LogoutButton />
         </div>
 
-        <nav className="mt-6 flex gap-2" aria-label="Account">
-          <Link href="/account" className={tabClass(!showDetails)} aria-current={!showDetails ? "page" : undefined}>
+        <nav className="mt-6 flex flex-wrap gap-2" aria-label="Account">
+          <Link href="/account" className={tabClass(!showDetails && !showPlates)} aria-current={!showDetails && !showPlates ? "page" : undefined}>
             My Orders
+          </Link>
+          <Link href="/account?tab=plates" className={tabClass(showPlates)} aria-current={showPlates ? "page" : undefined}>
+            My Plates for Sale
           </Link>
           <Link href="/account?tab=details" className={tabClass(showDetails)} aria-current={showDetails ? "page" : undefined}>
             Account Details
@@ -50,7 +57,17 @@ export default async function AccountPage(props: PageProps<"/account">) {
         </nav>
 
         <div className="mt-6">
-          {showDetails ? (
+          {showPlates ? (
+            <MyListings
+              rows={plates.map((p) => ({
+                id: p.id,
+                reg: p.reg,
+                price: p.price ? String(p.price / 100) : "",
+                status: p.status === "listed" || p.status === "sold" ? p.status : "pending",
+                date: fmt(p.created_at),
+              }))}
+            />
+          ) : showDetails ? (
             <div className="rounded-2xl border border-line bg-white p-5 sm:p-7">
               <AccountDetailsForm user={user} />
             </div>

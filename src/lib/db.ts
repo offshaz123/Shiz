@@ -258,6 +258,8 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["orders", "delivered_at", "DATETIME NULL"],
   // Where the customer came from (see lib/sources.ts), if they accepted cookies.
   ["orders", "source", "VARCHAR(20) NULL"],
+  // The customer account that listed a private plate for sale (Sell & Value).
+  ["plate_listings", "user_id", "INT NULL"],
 ];
 
 async function ensureSchema() {

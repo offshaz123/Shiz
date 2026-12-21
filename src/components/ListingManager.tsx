@@ -25,7 +25,7 @@ const badge = {
   sold: "bg-[#e8f0fe] text-[#1a4fb5]",
   hidden: "bg-[#f3f3f3] text-[#555]",
 };
-const label = { pending: "New: value it", listed: "On the website", sold: "Sold", hidden: "Hidden" };
+const label = { pending: "Taken down by seller", listed: "On the website", sold: "Sold", hidden: "Hidden by you" };
 
 // Admin → Sell & value: registrations people want to sell or have valued.
 export function ListingManager({ rows }: { rows: Row[] }) {
