@@ -2,9 +2,8 @@ import { OfferTicker } from "./OfferTicker";
 import { isLiveSaleOn, liveSale } from "@/lib/site";
 import { currentSeason } from "@/lib/seasonal";
 
-// The offers around the homepage plate: chat-style messages popping up on
-// the left, "You're getting" on the right (big screens), and one line that
-// swaps between them on phones.
+// The offers on the homepage: "You're getting" on the right (big screens),
+// and one line that swaps between the offers on phones.
 function offers() {
   const sale = Boolean(liveSale && isLiveSaleOn());
   const code = currentSeason().code;
@@ -27,20 +26,9 @@ function offers() {
 }
 
 export function HeroOffersSide() {
-  const { messages, getting, urgency } = offers();
+  const { getting, urgency } = offers();
   return (
     <>
-      <ul aria-label="Offers" className="pointer-events-none absolute left-6 top-1/2 hidden w-64 -translate-y-1/2 space-y-3 xl:block 2xl:left-16">
-        {messages.map((m, i) => (
-          <li
-            key={m}
-            className="hero-bubble w-fit max-w-full rounded-2xl rounded-bl-sm bg-white px-4 py-2.5 text-left text-sm font-semibold text-ink shadow-lg shadow-black/30"
-            style={{ animationDelay: `${0.6 + i * 0.9}s` }}
-          >
-            {m}
-          </li>
-        ))}
-      </ul>
       <div
         className="hero-bubble absolute right-6 top-1/2 hidden w-64 -translate-y-1/2 rounded-2xl border border-white/25 bg-black/45 p-5 text-left backdrop-blur xl:block 2xl:right-16"
         style={{ animationDelay: "1.2s" }}
