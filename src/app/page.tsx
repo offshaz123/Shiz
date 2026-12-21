@@ -10,6 +10,7 @@ import { ChristmasGifts } from "@/components/ChristmasGifts";
 import { LiveSaleBanner } from "@/components/LiveSaleBanner";
 import { PlatePreview } from "@/components/PlatePreview";
 import { HeroPlate } from "@/components/HeroPlate";
+import { WorkshopSlideshow } from "@/components/WorkshopSlideshow";
 import { HeroOffersSide, HeroOffersTicker } from "@/components/HeroOffers";
 import { type PlateConfig, changeDay, defaultConfig, lastDayBefore, money, sizePrice, sizes, styles, upcomingPrice } from "@/lib/plates";
 import { products } from "@/lib/content";
@@ -221,7 +222,7 @@ export default async function Home() {
             <span className="inline-block rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-gold">Made in our workshop</span>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Real plates, made by hand in London</h2>
             <p className="mt-3 text-muted">
-              Every plate is pressed, finished and checked in our own workshop, from classic printed plates to deep 7mm gel. These are real
+              Every plate is pressed, finished and checked in our own workshop, from classic printed plates to raised 4D letters. These are real
               3D Gel plates, ready to go out to our customers.
             </p>
             <ul className="mt-4 space-y-1.5 text-sm">
@@ -240,49 +241,19 @@ export default async function Home() {
               ))}
             </div>
           </div>
-          {/* Real orders from the workshop, on the right. */}
-          <div className="grid grid-cols-2 gap-3">
-            <Image
-              src="/workshop/gel-8ldo-hand.jpg"
-              alt="A finished 3D Gel rear number plate held up in the PlatedUp workshop, with a front plate and a square 4x4 plate behind"
-              width={900}
-              height={1600}
-              sizes="(min-width: 768px) 230px, 50vw"
-              className="row-span-2 h-full w-full rounded-2xl border border-line object-cover object-[50%_80%] shadow-sm"
-            />
-            <Image
-              src="/workshop/gel-8ldo-square.jpg"
-              alt="A 3D Gel car number plate and a square 4x4 / import plate on the workshop bench"
-              width={900}
-              height={1600}
-              sizes="(min-width: 768px) 230px, 50vw"
-              className="aspect-square w-full rounded-2xl border border-line object-cover object-[50%_65%] shadow-sm"
-            />
-            <Image
-              src="/workshop/3d-gel-pair.jpg"
-              alt="A finished 3D Gel front and rear number plate pair held up in the PlatedUp workshop, with sample plates of every style on the wall"
-              width={1200}
-              height={1500}
-              sizes="(min-width: 768px) 230px, 50vw"
-              className="aspect-square w-full rounded-2xl border border-line object-cover shadow-sm"
-            />
-          </div>
-        </div>
-        {/* Inside the workshop: the bench, every style we make, and a finished 4D plate. */}
-        <div className="mx-auto mt-10 max-w-5xl px-4 sm:px-6">
-          <h3 className="text-center font-display text-2xl font-bold">Inside our workshop</h3>
-          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-4">
-            {[
-              { src: "/workshop/bench.jpg", w: 900, h: 1600, alt: "The PlatedUp workbench with the plate press, letter trays and label printer", caption: "Our bench" },
-              { src: "/workshop/style-board.jpg", w: 1000, h: 1113, alt: "PlatedUp sample board showing 3D Gel, 4D 3mm, 4D 5mm, 5mm Gel and 7mm Gel plates", caption: "Every style we make" },
-              { src: "/workshop/4d-of5-shaz.jpg", w: 1000, h: 1259, alt: "A finished 4D number plate with raised black letters on the workshop bench", caption: "A finished 4D plate" },
-            ].map((p) => (
-              <figure key={p.src}>
-                <Image src={p.src} alt={p.alt} width={p.w} height={p.h} sizes="(min-width: 1024px) 320px, 33vw" className={`aspect-[3/4] w-full rounded-2xl border border-line shadow-sm ${p.src.includes("style-board") ? "bg-[#1a1a1a] object-contain" : "object-cover"}`} />
-                <figcaption className="mt-2 text-center text-xs font-semibold text-muted sm:text-sm">{p.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
+          {/* Real orders and the workshop, as one slideshow on the right. */}
+          <WorkshopSlideshow
+            slides={[
+              { src: "/workshop/gel-8ldo-hand.jpg", caption: "3D Gel plates, ready to go out", alt: "A finished 3D Gel rear number plate held up in the PlatedUp workshop, with a front plate and a square 4x4 plate behind" },
+              { src: "/workshop/gel-8ldo-square.jpg", caption: "Car and 4x4 / import plates", alt: "A 3D Gel car number plate and a square 4x4 / import plate on the workshop bench" },
+              { src: "/workshop/3d-gel-pair.jpg", caption: "A 3D Gel pair, front and rear", alt: "A finished 3D Gel front and rear number plate pair held up in the PlatedUp workshop" },
+              { src: "/workshop/4d-of5-shaz.jpg", caption: "A finished 4D plate", alt: "A finished 4D number plate with raised black letters on the workshop bench" },
+              { src: "/workshop/side-3d-gel.jpg", caption: "3D Gel up close", alt: "Close-up side view of a PlatedUp 3D Gel plate showing the raised domed letters" },
+              { src: "/workshop/side-3d-4d.jpg", caption: "3D Gel and 4D 3mm side by side", alt: "Side view of a 3D Gel plate above a 4D 3mm plate, showing the depth of the letters" },
+              { src: "/workshop/side-4d.jpg", caption: "4D 3mm and 4D 5mm letters", alt: "Side view of 4D 3mm and 4D 5mm plates showing the raised acrylic letters" },
+              { src: "/workshop/bench.jpg", caption: "Our bench in the workshop", alt: "The PlatedUp workbench with the plate press, letter trays and label printer" },
+            ]}
+          />
         </div>
       </section>
 
