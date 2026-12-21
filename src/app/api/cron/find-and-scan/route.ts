@@ -5,6 +5,7 @@ import { REGIONS } from "@/lib/regions";
 import { scanBatch } from "@/lib/scan-batch";
 import { sweepAddresses } from "@/lib/sweep-addresses";
 import { countQueueBlockers } from "@/lib/prospects";
+import { searchHeld } from "@/lib/settings";
 import { recordCronRun } from "@/lib/admin-data";
 
 export const runtime = "nodejs";
@@ -119,6 +120,10 @@ async function run(request: Request) {
   const perRegion = forced
     ? Math.max(1, Math.floor(count / REGIONS.length))
     : SEARCHES_PER_REGION;
+  // Held from the settings page. A hand-forced run still searches: somebody
+  // asking for it by URL is a deliberate override, not the daily job.
+  const held = !forced && (await searchHeld());
+
   const runs = [];
   for (const region of REGIONS) {
     const stock = forced ? null : await countQueueBlockers(region);
@@ -126,7 +131,7 @@ async function run(request: Request) {
     // Not the ones that can never be emailed.
     const waiting = stock ? stock.ready + stock.notScanned : null;
     const full = waiting !== null && waiting >= ENOUGH_READY;
-    const search = full
+    const search = full || held
       ? null
       : await runAutoSearch(new Date(), perRegion, offset, region).catch((err) => {
           console.error(`Auto search (${region}):`, err);
@@ -163,7 +168,13 @@ async function run(request: Request) {
   await recordCronRun("find-and-scan", {
     considered: found,
     detail:
-      (full
+      // Held first. Otherwise a held day has no search and is not "full",
+      // and fell through to "search failed" — a false alarm every day the
+      // hold is on, which is how a working job ends up being "fixed".
+      (held
+        ? `Searching held from Settings, so no new businesses. ` +
+          `${waiting} usable already waiting. ${scan?.scanned ?? 0} scanned.`
+        : full
         ? `${waiting} usable in both countries, so no searching today. ` +
           `${scan?.scanned ?? 0} scanned.`
         : runs.some((r) => r.search)
@@ -187,7 +198,12 @@ async function run(request: Request) {
         : ""),
   });
 
-  if (full) {
+  if (held) {
+    console.log(
+      `[find-and-scan] Search held from Settings. ${waiting} usable waiting. ` +
+        `${scan?.scanned ?? 0} scanned.`,
+    );
+  } else if (full) {
     console.log(
       `[find-and-scan] ${waiting} usable in the pipeline, skipping the search. ` +
         `${scan?.scanned ?? 0} scanned.`,

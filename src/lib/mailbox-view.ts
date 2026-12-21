@@ -54,8 +54,13 @@ export type MailboxCounts = {
   /** Sent today, and in the last seven days, per country. */
   today: Record<string, number>;
   week: Record<string, number>;
-  /** Failed at the point of sending, last seven days. */
+  /** Failed attempts at the point of sending, last seven days. ATTEMPTS,
+   *  not businesses: one dead address retried on every run counts once
+   *  per run. */
   failedWeek: number;
+  /** How many different businesses those failed attempts were to. The
+   *  number that answers "how many emails are stuck". */
+  failedBusinessesWeek: number;
   /** Businesses whose address has been proved dead. */
   deadAddresses: number;
   /** Replies, counted from the prospects table rather than the mailbox,
@@ -207,6 +212,17 @@ export async function mailboxCounts(): Promise<MailboxCounts | null> {
       [fallback],
     );
 
+    // Distinct businesses behind the failed attempts. Before 2026-12-21 a
+    // dead address went back to the front of the queue and was retried on
+    // every run, so the attempt count above could read in the thousands for
+    // a few hundred businesses. Showing both makes that visible instead of
+    // alarming.
+    const [[distinctFailed]] = await db.query<(RowDataPacket & Record<string, unknown>)[]>(
+      `SELECT COUNT(DISTINCT prospect_id) AS n
+         FROM prospect_emails
+        WHERE status <> 'sent' AND sent_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)`,
+    );
+
     const [[extra]] = await db.query<(RowDataPacket & Record<string, unknown>)[]>(
       `SELECT (SELECT COUNT(*) FROM prospects WHERE email_dead_at IS NOT NULL) AS dead,
               (SELECT COUNT(*) FROM prospects
@@ -233,6 +249,7 @@ export async function mailboxCounts(): Promise<MailboxCounts | null> {
       today,
       week,
       failedWeek,
+      failedBusinessesWeek: Number(distinctFailed?.n ?? 0),
       deadAddresses: Number(extra?.dead ?? 0),
       repliesWeek: Number(extra?.replies ?? 0),
       byFrom: byFrom.map((r) => ({ from: String(r.f), n: Number(r.n) })),

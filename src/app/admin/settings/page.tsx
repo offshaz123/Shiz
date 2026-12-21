@@ -5,7 +5,8 @@ import { AdminHeading } from "@/components/AdminHeading";
 import { LoginForm } from "../LoginForm";
 import { NotYours } from "../NotYours";
 import { PhoneSystemSettings } from "@/components/PhoneSystemSettings";
-import { callerIdFor, pbxId } from "@/lib/settings";
+import { callerIdFor, pbxId, searchHeld } from "@/lib/settings";
+import { setSearchHeld } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,12 @@ export default async function SettingsPage() {
   if (!who) return <LoginForm />;
   if (!canSee(who, "settings")) return <NotYours page="settings" />;
 
-  const [pbx, uk, us] = await Promise.all([pbxId(), callerIdFor("uk"), callerIdFor("us")]);
+  const [pbx, uk, us, held] = await Promise.all([
+    pbxId(),
+    callerIdFor("uk"),
+    callerIdFor("us"),
+    searchHeld(),
+  ]);
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
@@ -55,6 +61,36 @@ export default async function SettingsPage() {
 
         <div className="mt-4">
           <PhoneSystemSettings pbxId={pbx} ukNumber={uk} usNumber={us} />
+        </div>
+      </section>
+
+      <section id="finding" className="mt-10 scroll-mt-6">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-muted">
+          Finding new businesses
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          The daily job searches Google for new businesses to write to. While this is held it
+          stops searching, so the emails already waiting can be worked through first. Scanning the
+          businesses already found carries on either way.
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-4">
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-bold ${
+              held ? "bg-amber-500/15 text-amber-500" : "bg-emerald-500/15 text-emerald-500"
+            }`}
+          >
+            {held ? "Held — not searching" : "Searching daily"}
+          </span>
+          <form action={setSearchHeld}>
+            <input type="hidden" name="hold" value={held ? "0" : "1"} />
+            <button
+              type="submit"
+              className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-brand-pink/60"
+            >
+              {held ? "Start searching again" : "Hold the search"}
+            </button>
+          </form>
         </div>
       </section>
     </main>

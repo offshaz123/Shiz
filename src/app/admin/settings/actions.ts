@@ -71,3 +71,17 @@ export async function saveNumbers(
         : "Cleared. Calls go out on whatever the extension is set to.",
   };
 }
+
+/**
+ * Holds or resumes the search for new businesses. See searchHeld.
+ *
+ * Plain form action, no form state: it is a switch, and the page it
+ * redraws is the confirmation.
+ */
+export async function setSearchHeld(formData: FormData): Promise<void> {
+  await requireOwner();
+  const hold = String(formData.get("hold") ?? "") === "1";
+  await setSetting("search_held", hold ? "1" : "0");
+  await logAction(await actor(), hold ? "hold-search" : "resume-search", "");
+  revalidatePath("/admin/settings");
+}

@@ -1,6 +1,12 @@
 import MailComposer from "nodemailer/lib/mail-composer";
 import { sendMail, smtpConfigured } from "./mailer";
-import { getProspect, recordProspectEmail } from "./prospects";
+import {
+  countDeliveryFailures,
+  getProspect,
+  markEmailDead,
+  recordProspectEmail,
+} from "./prospects";
+import { deliveryVerdict, MAX_DELIVERY_FAILURES } from "./mail-limits";
 import { siteConfig } from "./site-config";
 import { fileInSent } from "./mail-store";
 import { prospectUnsubscribeUrl } from "./unsubscribe-url";
@@ -135,16 +141,40 @@ export async function sendProspectEmail(
       return { ok: false, reason: "over_budget" };
     }
     console.error(`Outreach email to prospect ${id} failed:`, posted.error);
+    const error = String(posted.error ?? posted.reason);
+    const verdict = deliveryVerdict(error);
+
     await recordProspectEmail(id, {
       recipient: prospect.email,
       subject: cleanSubject,
       body: cleanBody,
       step,
-      status: "failed",
+      // Our own fault is recorded so it shows up, but under a status that
+      // never counts against the business. See deliveryVerdict.
+      status: verdict === "ours" ? "deferred" : "failed",
       sentBy,
       sentFrom: fromAddress,
-      error: String(posted.error ?? posted.reason),
+      error,
     });
+
+    // Retire the address rather than queue it to fail again. Before this,
+    // a failed business went straight back to the front of the queue and
+    // was retried on every run, indefinitely — which is how a few hundred
+    // bad addresses turned into thousands of "failed emails", and how a
+    // sender gets itself treated as a spammer by the servers it keeps
+    // hitting. markEmailDead also stops the sequence, so this takes the
+    // business out of the follow-up queue as well as the opener queue.
+    if (verdict === "dead") {
+      await markEmailDead(prospect.email, `Their mail server says the address does not exist: ${error}`.slice(0, 200));
+    } else if (verdict === "retry") {
+      const failures = await countDeliveryFailures(id);
+      if (failures >= MAX_DELIVERY_FAILURES) {
+        await markEmailDead(
+          prospect.email,
+          `Delivery failed ${failures} times; last: ${error}`.slice(0, 200),
+        );
+      }
+    }
     return { ok: false, reason: "send_failed" };
   }
 

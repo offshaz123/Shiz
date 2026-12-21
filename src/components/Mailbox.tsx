@@ -226,11 +226,17 @@ export function Mailbox({ regions }: { regions: Region[] }) {
             label="Wrote back"
             note="last 7 days, both countries"
           />
+          {/* Businesses, not attempts. The attempt count used to be the
+              headline, and a dead address retried every run made it read in
+              the thousands for a few hundred businesses — which looked like
+              a backlog to clear rather than a loop to stop. */}
           <Tile
-            value={counts?.failedWeek ?? 0}
-            label="Failed to send"
-            note={`${counts?.deadAddresses ?? 0} addresses proved dead`}
-            warn={(counts?.failedWeek ?? 0) > 0}
+            value={counts?.failedBusinessesWeek ?? 0}
+            label="Businesses that failed"
+            note={`${(counts?.failedWeek ?? 0).toLocaleString()} attempts · ${
+              counts?.deadAddresses ?? 0
+            } addresses proved dead`}
+            warn={(counts?.failedBusinessesWeek ?? 0) > 0}
           />
         </div>
 
@@ -743,6 +749,7 @@ function QueueCard({ batch }: { batch: QueuedBatch }) {
               { n: batch.blocked.notScanned, say: "not scanned yet, so there is nothing to say" },
               { n: batch.blocked.noFindings, say: "scanned, nothing wrong with their site" },
               { n: batch.blocked.deadEmail, say: "address bounced" },
+              { n: batch.blocked.failing, say: "failed to deliver three times — stopped trying" },
             ]
               .filter((r) => r.n > 0)
               .map((r) => (

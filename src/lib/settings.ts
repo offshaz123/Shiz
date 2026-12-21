@@ -14,7 +14,8 @@ export type SettingName =
   | "owner_extension"
   | "zadarma_pbx_id"
   | "uk_number"
-  | "us_number";
+  | "us_number"
+  | "search_held";
 
 export async function getSetting(name: SettingName): Promise<string> {
   const found = await withDb(async (db) => {
@@ -77,4 +78,23 @@ export async function callerIdFor(region: "uk" | "us"): Promise<string> {
 export async function ownerExtension(): Promise<string> {
   const saved = await getSetting("owner_extension");
   return saved || process.env.ZADARMA_OWNER_EXTENSION || "";
+}
+
+/**
+ * Whether the daily job may go looking for NEW businesses.
+ *
+ * Asked for on 2026-12-21: "don't get more businesses until these emails
+ * have been sent". Held by default — true unless the setting has been
+ * explicitly turned back on — because that is the only way the hold takes
+ * effect the moment it is deployed. Nobody but the owner can write to the
+ * live database, so a default of "off" would have meant the instruction did
+ * nothing until somebody found the switch.
+ *
+ * Only the searching stops. Scanning carries on, because scanning works
+ * through businesses already found — it is what turns a "not scanned" one
+ * into one that can be written to — and stopping it would shrink the very
+ * backlog this is meant to give room to clear.
+ */
+export async function searchHeld(): Promise<boolean> {
+  return (await getSetting("search_held")) !== "0";
 }

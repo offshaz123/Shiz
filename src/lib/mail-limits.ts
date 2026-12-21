@@ -117,3 +117,86 @@ export function looksLikeQuota(error: unknown): boolean {
     text.includes("sending restricted")
   );
 }
+
+/**
+ * Why one send failed, in the only three categories that change what
+ * happens next.
+ *
+ *  - "dead"  The receiving server said the address does not exist. It will
+ *            not start existing, so the address is retired straight away.
+ *  - "ours"  The failure is on our side — our login, our connection, our
+ *            relay. Nothing is wrong with the recipient, so it must not count
+ *            against them at all.
+ *  - "retry" Anything else: a temporary refusal, greylisting, a policy block.
+ *            Worth another go, but not forever.
+ *
+ * WHY THIS EXISTS
+ *
+ * Before this, every failure was treated the same: write a failed row, put
+ * the business back in the queue. The queue is oldest-first and the business
+ * went back with its original date, so a dead address went straight back to
+ * the FRONT of the queue and was tried again on the next run, and the next —
+ * one failed row per run, indefinitely. Reproduced against a real database:
+ * one business, six runs, six failures, front of the queue every time. That
+ * is how a few hundred bad addresses become many thousands of "failed
+ * emails", and it is the pattern mail servers read as a spammer: the same
+ * sender hitting the same rejecting mailbox again and again.
+ *
+ * WHY "ours" MATTERS MORE THAN IT LOOKS
+ *
+ * The obvious fix is "retire an address after three failures". On its own
+ * that is dangerous. If our mailbox password stops working, EVERY send fails
+ * with an authentication error, and three runs later the entire prospect
+ * list has been marked dead for a fault that was ours. So errors that
+ * describe our own setup are recognised first and never count against the
+ * business.
+ *
+ * "dead" leans on the enhanced status code — 5.1.x is the family for "this
+ * address or domain is wrong" — plus the unambiguous phrasings. It does NOT
+ * match "address rejected" on its own, because Postfix says "Recipient
+ * address rejected: Access denied" for a policy block (5.7.1), which is about
+ * us, not about whether the mailbox exists.
+ */
+export type DeliveryVerdict = "dead" | "ours" | "retry";
+
+/**
+ * Failures that are about our own sending setup. Exported as a source string
+ * so the database query that discounts historical failures uses exactly the
+ * same definition as the code — see listNeverContacted. Plain alternation
+ * only, so it means the same thing to MariaDB's REGEXP as it does here.
+ */
+export const OUR_SIDE_FAILURE =
+  "EAUTH|authentication|invalid login|username and password|" +
+  "535 |534 |530 |ECONNREFUSED|ETIMEDOUT|ENOTFOUND|ECONNRESET|EHOSTUNREACH|" +
+  "ESOCKET|ETLS|greeting never received|connection timeout|certificate|" +
+  "relay access denied|relaying denied|not permitted to relay|" +
+  "no recipients defined";
+// Deliberately NOT here:
+//  - a bare "not accepted", which recipient servers also use for policy
+//    blocks ("message not accepted for policy reasons"). Excusing those
+//    would leave them looping forever, which is the bug this is fixing.
+//  - "sender address rejected", which usually comes from the RECIPIENT'S
+//    server refusing our domain. That server is not going to change its
+//    mind on the fourth try either, so it should count as a strike.
+
+const OURS = new RegExp(OUR_SIDE_FAILURE, "i");
+
+const DEAD =
+  /\b5\.1\.(0|1|2|3|6|10)\b|user unknown|unknown user|no such (user|recipient|mailbox)|user not found|recipient not found|mailbox (unavailable|not found|does not exist|is disabled)|address does not exist|does not exist|invalid recipient|unknown recipient|account (has been )?disabled|inactive user/i;
+
+export function deliveryVerdict(error: unknown): DeliveryVerdict {
+  const text = String(error ?? "");
+  // Ours is checked first and wins. "530 authentication required" also
+  // contains digits that could look like something else; it must never be
+  // allowed to retire a recipient.
+  if (OURS.test(text)) return "ours";
+  if (DEAD.test(text)) return "dead";
+  return "retry";
+}
+
+/**
+ * How many recipient-side failures a business gets before its address is
+ * retired. Three, because one is noise, two can be a bad hour on their
+ * server, and by three the answer is not going to change on the fourth.
+ */
+export const MAX_DELIVERY_FAILURES = 3;

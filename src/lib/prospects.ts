@@ -13,6 +13,7 @@ import {
   type CallOutcome,
   type ProspectCall,
 } from "./prospect-types";
+import { MAX_DELIVERY_FAILURES, OUR_SIDE_FAILURE } from "./mail-limits";
 
 /**
  * The call list.
@@ -521,7 +522,10 @@ export async function recordProspectEmail(
     subject: string;
     body: string;
     step: number;
-    status: "sent" | "failed";
+    /** "deferred" is a failure that was ours — our login, our connection —
+     *  recorded so it is visible, but never counted against the business.
+     *  See deliveryVerdict in mail-limits.ts. */
+    status: "sent" | "failed" | "deferred";
     /** The scheduler, or a person pressing send. */
     sentBy: "auto" | "hand";
     /** The mailbox it left from. Recorded per message rather than read
@@ -566,6 +570,46 @@ export async function recordProspectEmail(
   }).catch(() => null);
 }
 
+
+/**
+ * True when a business has failed delivery too often to keep trying.
+ *
+ * SQL rather than a flag, so it takes effect on the existing backlog the
+ * moment it is deployed, with no migration and not one extra send. Every
+ * business already stuck in the retry loop drops out of both queues on the
+ * next run.
+ *
+ * Counts only recipient-side failures. Rows written before failures were
+ * classified are all marked 'failed', including any from a time our own
+ * login or connection was broken, so those are discounted by matching the
+ * error text against the same OUR_SIDE_FAILURE pattern the code uses. A
+ * past outage on our side therefore cannot retire anybody.
+ *
+ * Takes the table alias, and contributes two parameters in this order:
+ * OUR_SIDE_FAILURE, MAX_DELIVERY_FAILURES.
+ */
+function failedTooOften(alias: string): string {
+  return `(SELECT COUNT(*) FROM prospect_emails f
+            WHERE f.prospect_id = ${alias}.id
+              AND f.status = 'failed'
+              AND (f.error IS NULL OR f.error NOT REGEXP ?)) >= ?`;
+}
+const FAILED_TOO_OFTEN_PARAMS = [OUR_SIDE_FAILURE, MAX_DELIVERY_FAILURES] as const;
+
+/** Recipient-side delivery failures for one business. */
+export async function countDeliveryFailures(prospectId: number): Promise<number> {
+  const n = await withDb(async (db) => {
+    const [[row]] = await db.query<(RowDataPacket & { n: number })[]>(
+      `SELECT COUNT(*) AS n FROM prospect_emails f
+        WHERE f.prospect_id = ? AND f.status = 'failed'
+          AND (f.error IS NULL OR f.error NOT REGEXP ?)`,
+      [prospectId, OUR_SIDE_FAILURE],
+    );
+    return Number(row?.n ?? 0);
+  });
+  return n ?? 0;
+}
+
 /**
  * Prospects owed the next email in the sequence.
  *
@@ -598,11 +642,12 @@ export async function listSequenceDue(limit = 20): Promise<SequenceDue[] | null>
           AND p.email IS NOT NULL AND p.email <> ''
           AND p.email_dead_at IS NULL
           AND p.status NOT IN ('interested', 'not-interested', 'customer')
+          AND NOT ${failedTooOften("p")}
         GROUP BY p.id
        HAVING last_step IS NOT NULL AND last_step < 3
         ORDER BY p.sequence_started_at ASC
         LIMIT ?`,
-      [limit],
+      [...FAILED_TOO_OFTEN_PARAMS, limit],
     );
     return rows.map((row) => ({
       prospect: toProspect(row),
@@ -663,9 +708,12 @@ export async function listNeverContacted(
           AND scanned_at IS NOT NULL
           AND site_findings IS NOT NULL AND site_findings <> ''
           AND status NOT IN ('interested', 'not-interested', 'customer')
+          AND NOT ${failedTooOften("prospects")}
         ORDER BY created_at ASC
         LIMIT ?`,
-      region ? [region, limit] : [limit],
+      region
+        ? [region, ...FAILED_TOO_OFTEN_PARAMS, limit]
+        : [...FAILED_TOO_OFTEN_PARAMS, limit],
     );
     return rows.map(toProspect);
   });
@@ -831,6 +879,10 @@ export type QueueBlockers = {
   noEmail: number;
   /** The address bounced, so it is not used again. */
   deadEmail: number;
+  /** Failed delivery too many times to keep trying. Until 2026-12-21 these
+   *  were counted as "ready" while being retried every run, which made a
+   *  stuck queue look healthy. */
+  failing: number;
   /** Has a website nobody has read yet. Pipeline: a scan may well turn
    *  this into a business we can write to. */
   notScanned: number;
@@ -858,6 +910,7 @@ export async function countQueueBlockers(region: Region): Promise<QueueBlockers 
                 WHEN scanned_at IS NULL THEN 'not-scanned'
                 WHEN email IS NULL OR email = '' THEN 'no-email'
                 WHEN email_dead_at IS NOT NULL THEN 'dead-email'
+                WHEN ${failedTooOften("prospects")} THEN 'failing'
                 WHEN site_findings IS NULL OR site_findings = '' THEN 'no-findings'
                 ELSE 'ready'
               END AS why,
@@ -871,7 +924,7 @@ export async function countQueueBlockers(region: Region): Promise<QueueBlockers 
           AND status NOT IN ('interested', 'not-interested', 'customer')
           AND region = ?
         GROUP BY why`,
-      [region],
+      [...FAILED_TOO_OFTEN_PARAMS, region],
     );
     const by = new Map(rows.map((r) => [String(r.why), Number(r.n)]));
     const get = (k: string) => by.get(k) ?? 0;
@@ -879,6 +932,7 @@ export async function countQueueBlockers(region: Region): Promise<QueueBlockers 
       ready: get("ready"),
       noEmail: get("no-email"),
       deadEmail: get("dead-email"),
+      failing: get("failing"),
       notScanned: get("not-scanned"),
       noWebsite: get("no-website"),
       noFindings: get("no-findings"),
