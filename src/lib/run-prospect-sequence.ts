@@ -5,7 +5,6 @@ import { canBuildPreview, worthAPreview } from "./preview-worth-it";
 import { previewWouldWork } from "./preview-quality";
 import { prospectUnsubscribeUrl } from "./unsubscribe-url";
 import {
-  busiestRecentDay,
   claimForFirstEmail,
   countQueueBlockers,
   countStepOneSent,
@@ -65,16 +64,6 @@ const MAX_PER_RUN = 12;
  */
 const LINKS_PER = 7;
 const OUT_OF = 20;
-
-/**
- * The smallest day the climb will ever allow, per country.
- *
- * Without a floor, doubling the busiest recent day means a domain that
- * has sent nothing for a fortnight can never start again: twice nothing
- * is nothing. Twelve is a batch on the old plan — small enough to be
- * unremarkable from a cold start, big enough to be worth a morning.
- */
-const FLOOR_PER_DAY = 12;
 
 /** The floor for a batch of this size, rounded up, never above the batch. */
 function linkFloor(batch: number): number {
@@ -310,33 +299,24 @@ async function startNewSequences(summary: SequenceSummary): Promise<void> {
     if (already === null) continue;
     const room = allowanceNow(region, already, now);
 
-    // And a third ceiling: no large jump on yesterday.
+    // There was a third ceiling here: the day could be at most double the
+    // busiest day of the last fortnight. It was removed on 2026-12-21 at
+    // Walid's instruction, to go straight to 800 a day rather than climb
+    // to it over a week. He was told what it guarded against — a sudden
+    // jump in volume is what mail providers read as a compromised account
+    // — and chose the volume.
     //
-    // The mailbox plan went from a hundred messages a day to a thousand
-    // in one purchase. On the arithmetic alone that takes this country
-    // from twelve new businesses a day to eighty-one a batch, overnight,
-    // from the same address the invoices and the enquiry replies leave
-    // from — days after that address had a hundred and three messages
-    // refused for going over its limit.
-    //
-    // Mail providers read a jump of that shape as an account somebody
-    // else has got into, and what they do about it lands on the address
-    // Walid's customers write to. So the day's figure may be double the
-    // busiest day of the last fortnight and no more, which reaches any
-    // ceiling worth having inside a week and never in one morning. A
-    // list that cannot be read is not treated as a quiet fortnight.
-    const recent = await busiestRecentDay(region);
-    if (recent === null) continue;
-    const steady = Math.max(FLOOR_PER_DAY, recent * 2);
-    const climbed = Math.max(0, steady - already);
-
-    const allowance = Math.min(room, ramp, climbed);
+    // Still in force, and enough to stop a runaway: the daily total
+    // (outreachPerDay, 800), the two batches in each country's own working
+    // hours, the per-run spread below, and the automatic pause the moment
+    // the mail server says we have sent too much (mailer.ts).
+    const allowance = Math.min(room, ramp);
     if (allowance > 0) perRegion.set(region, allowance);
-    else if (climbed <= 0 && room > 0) summary.rampedUp = true;
+    else if (room <= 0) summary.rampedUp = true;
   }
   if (perRegion.size === 0) {
     summary.whyNothingNew = summary.rampedUp
-      ? "today's share of the gradual volume increase has gone — more tomorrow"
+      ? "today's batches have gone — more at the next sending slot"
       : "outside both countries' sending hours";
     return;
   }
@@ -396,6 +376,7 @@ async function startNewSequences(summary: SequenceSummary): Promise<void> {
       if (stuck.notScanned) bits.push(`${stuck.notScanned} unscanned`);
       if (stuck.noFindings) bits.push(`${stuck.noFindings} nothing wrong`);
       if (stuck.deadEmail) bits.push(`${stuck.deadEmail} bounced`);
+      if (stuck.failing) bits.push(`${stuck.failing} failed three times`);
       why.push(`${region.toUpperCase()}: ${stuck.total} waiting (${bits.join(", ")})`);
     }
     summary.whyNothingNew = why.length ? why.join("; ") : "nobody eligible";

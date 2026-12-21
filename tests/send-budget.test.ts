@@ -59,10 +59,36 @@ test("cold outreach runs out before anything else does", () => {
   assert.equal(capFor("reply"), DEFAULT_CAP);
 });
 
-test("what cold outreach leaves behind is the reserve", () => {
+test("cold outreach always leaves at least the reserve", () => {
   delete process.env.MAIL_DAILY_CAP;
-  assert.equal(DEFAULT_CAP - capFor("outreach"), RESERVE);
+  delete process.env.OUTREACH_PER_DAY;
+  assert.ok(DEFAULT_CAP - capFor("outreach") >= RESERVE);
   assert.ok(RESERVE >= 20, "too thin a reserve is no reserve");
+});
+
+/**
+ * Walid's number, set on 2026-12-21. It used to be "the plan minus a
+ * reserve of 25", which left almost nothing for enquiry replies and
+ * invoices on a heavy day.
+ */
+test("cold outreach is 800 a day, leaving 200 for everything that matters more", () => {
+  delete process.env.MAIL_DAILY_CAP;
+  delete process.env.OUTREACH_PER_DAY;
+  assert.equal(capFor("outreach"), 800);
+  assert.equal(capFor("reply") - capFor("outreach"), 200);
+});
+
+test("the target can be changed without a code change, but never past the plan", () => {
+  delete process.env.MAIL_DAILY_CAP;
+  process.env.OUTREACH_PER_DAY = "500";
+  assert.equal(capFor("outreach"), 500);
+  // Set absurdly high, it still stops at the plan minus the reserve.
+  process.env.OUTREACH_PER_DAY = "50000";
+  assert.equal(capFor("outreach"), DEFAULT_CAP - RESERVE);
+  // Rubbish falls back to the default rather than to zero or to infinity.
+  process.env.OUTREACH_PER_DAY = "lots";
+  assert.equal(capFor("outreach"), 800);
+  delete process.env.OUTREACH_PER_DAY;
 });
 
 test("a tiny cap does not produce a negative allowance", () => {
@@ -86,9 +112,23 @@ test("a batch is sized so the chases it creates have somewhere to go", () => {
   );
 });
 
-test("the batch grows with the plan", () => {
+test("the batch grows with the plan, up to the outreach target", () => {
+  delete process.env.OUTREACH_PER_DAY;
   assert.ok(openersPerSlot(1000, 2, 2) > openersPerSlot(100, 2, 2));
-  assert.ok(openersPerSlot(3000, 2, 2) > openersPerSlot(1000, 2, 2));
+  // Past the target a bigger plan is NOT more cold mail. Buying a bigger
+  // mailbox is not a decision to send more, so it must not become one.
+  assert.equal(openersPerSlot(3000, 2, 2), openersPerSlot(1000, 2, 2));
+});
+
+test("at 800 a day the sequence fits: openers plus their two chases", () => {
+  delete process.env.OUTREACH_PER_DAY;
+  const perSlot = openersPerSlot(1000, 2, 2);
+  const openersADay = perSlot * 2 * 2;
+  // Each opener costs three sends over its life. Steady state must land
+  // at or under the target, or day seven's chases overrun the day.
+  assert.ok(openersADay * 3 <= 800, `${openersADay} openers is ${openersADay * 3} sends`);
+  // And close to it — a target that rounds down to half is not 800 a day.
+  assert.ok(openersADay * 3 >= 760, `${openersADay * 3} is too far under 800`);
 });
 
 test("a batch is never zero, however small the plan", () => {

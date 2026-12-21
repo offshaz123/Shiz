@@ -69,10 +69,30 @@ export function dailyCap(): number {
 }
 
 /** The ceiling this kind of message may send the counter up to. */
+/**
+ * Cold outreach per day, all countries, all three steps of the sequence.
+ *
+ * Set by Walid on 2026-12-21: "raise to 800 a day". Explicit rather than
+ * "whatever the plan allows", for two reasons. It leaves two hundred of the
+ * thousand for enquiry replies, invoices and client mail, which matter more
+ * than any cold email. And it means a bigger mailbox plan does not silently
+ * become more cold sending — that is a decision, so it is made here or in
+ * OUTREACH_PER_DAY, not by a purchase.
+ *
+ * Never more than the plan minus the reserve, whatever it is set to.
+ */
+export const DEFAULT_OUTREACH_PER_DAY = 800;
+
+export function outreachPerDay(cap = dailyCap()): number {
+  const set = Number(process.env.OUTREACH_PER_DAY);
+  const target = Number.isFinite(set) && set > 0 ? Math.floor(set) : DEFAULT_OUTREACH_PER_DAY;
+  return Math.max(0, Math.min(target, cap - RESERVE));
+}
+
 export function capFor(kind: MailKind, cap = dailyCap()): number {
   if (kind === "reply") return cap;
   if (kind === "client") return Math.max(0, cap - CLIENT_RESERVE);
-  return Math.max(0, cap - RESERVE);
+  return outreachPerDay(cap);
 }
 
 /**
@@ -89,7 +109,7 @@ export function capFor(kind: MailKind, cap = dailyCap()): number {
  * countries, because that is the shape the sending already has.
  */
 export function openersPerSlot(cap: number, slots: number, regions: number): number {
-  const forOutreach = Math.max(0, cap - RESERVE);
+  const forOutreach = outreachPerDay(cap);
   const costOfAnOpener = 3;
   const perDay = Math.floor(forOutreach / costOfAnOpener);
   return Math.max(1, Math.floor(perDay / Math.max(1, slots * regions)));
