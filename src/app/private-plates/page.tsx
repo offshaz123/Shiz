@@ -36,6 +36,40 @@ export default async function PrivatePlatesPage(props: PageProps<"/private-plate
         </a>
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        {/* New registrations come straight from the DVLA. We don't sell those,
+            but we help with buying and assigning one, then make the plates. */}
+        <section className="mb-12 grid gap-5 rounded-3xl border-2 border-[#d9c37a] bg-[#fdf8e7] p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
+            <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-gold">New registrations</span>
+            <h2 className="mt-3 font-display text-3xl font-bold">Looking for a brand new reg from the DVLA?</h2>
+            <p className="mt-2 text-muted">
+              Registrations nobody has owned before are sold by the DVLA itself. Search their official site and buy straight from
+              them. You don&apos;t need to buy it through us.
+            </p>
+            <p className="mt-2 text-muted">
+              Not sure how it works? We&apos;ll help you for free: picking one, buying it, putting it on your car, and then we
+              make your plates.
+            </p>
+          </div>
+          <div className="grid gap-3">
+            <a
+              href="https://dvlaregistrations.dvla.gov.uk/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-dark h-14 rounded-xl text-base"
+            >
+              Search DVLA registrations ↗
+            </a>
+            <a
+              href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent("Hi PlatedUp, can you help me buy a registration from the DVLA?")}`}
+              className="btn btn-white h-14 rounded-xl text-base"
+            >
+              Help me with it on WhatsApp
+            </a>
+            <p className="text-center text-xs text-muted">Opens the official DVLA website. PlatedUp is not part of the DVLA.</p>
+          </div>
+        </section>
+
         <h2 className="mb-4 font-display text-3xl font-bold">Plates for sale</h2>
         {plates.length === 0 ? (
           <div className="rounded-3xl border border-line bg-surface p-8 text-center">
