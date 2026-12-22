@@ -25,6 +25,7 @@ export function AdminOrderActions({
   packlinkTracking = null,
   postageCost = null,
   viaPacklink = false,
+  packlinkPrice = null,
 }: {
   orderRef: string;
   status: OrderStatus;
@@ -40,6 +41,8 @@ export function AdminOrderActions({
   postageCost?: number | null;
   // Packlink's own label price counts automatically, so the box is only a fallback there.
   viaPacklink?: boolean;
+  // What Packlink charged for this order's label (pence), when it knows.
+  packlinkPrice?: number | null;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
@@ -56,6 +59,8 @@ export function AdminOrderActions({
     startCarrier && startCarrier in carriers ? (startCarrier as CarrierId) : "royalmail",
   );
   const [postage, setPostage] = useState(postageCost !== null ? (postageCost / 100).toFixed(2) : "");
+  // Postage is "known" when you typed it in, or Packlink has the label's price.
+  const [changePostage, setChangePostage] = useState(false);
   const cleanMoney = (v: string) => v.replace(/[^0-9.]/g, "").slice(0, 7);
   const refundable = canRefund && REFUNDABLE.includes(status);
   const amount = amountPaid !== null ? `£${(amountPaid / 100).toFixed(2)}` : "the payment";
@@ -243,32 +248,47 @@ export function AdminOrderActions({
           <span className="font-mono">{trackingNumber}</span>
         </p>
       )}
-      {/* Already dispatched: add what you paid for postage on its own, no email. */}
-      {status === "dispatched" && !dispatching && (
+      {/* Already dispatched: Packlink's label price counts by itself. Otherwise
+          (own label, or Packlink has no price) ask what was paid, no email. */}
+      {status === "dispatched" && !dispatching && postageCost === null && packlinkPrice !== null && !changePostage && (
+        <p className="flex flex-wrap items-center gap-2 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] px-3 py-2 text-sm text-[#1f5f33]">
+          ✓ Postage from Packlink: <strong>£{(packlinkPrice / 100).toFixed(2)}</strong> · counts in Money
+          <button type="button" className="font-semibold underline" onClick={() => setChangePostage(true)}>
+            Paid a different amount?
+          </button>
+        </p>
+      )}
+      {status === "dispatched" && !dispatching && (postageCost !== null || packlinkPrice === null || changePostage) && (
         <form
-          className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2"
-          onSubmit={(e) => {
+          className={`rounded-xl border-2 px-3 py-3 ${postageCost === null ? "border-[#f1b56a] bg-[#fff5ec]" : "border-line bg-surface"}`}
+          onSubmit={async (e) => {
             e.preventDefault();
-            post({ action: "postage", postage }, "postage");
+            if (await post({ action: "postage", postage }, "postage")) setChangePostage(false);
           }}
         >
-          <label htmlFor="postage-only" className="text-sm font-semibold">
-            Postage you paid £
+          <label htmlFor="postage-only" className="block text-sm font-bold">
+            {postageCost === null ? "💷 How much did you pay for postage?" : "Postage you paid"}
           </label>
-          <input
-            id="postage-only"
-            className="field h-10 w-28"
-            inputMode="decimal"
-            value={postage}
-            onChange={(e) => setPostage(cleanMoney(e.target.value))}
-            placeholder="e.g. 12.50"
-          />
-          <button type="submit" disabled={!!busy} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-            {busy === "postage" ? "Saving…" : "Save"}
-          </button>
-          <span className="text-xs text-muted">
-            {postageCost !== null ? `Saved: £${(postageCost / 100).toFixed(2)} · counts in Money` : viaPacklink ? "Packlink labels count automatically" : "Not added yet · counts in Money"}
-          </span>
+          {postageCost === null && (
+            <p className="mt-0.5 text-xs text-[#8a4a12]">
+              {viaPacklink ? "Packlink hasn't given a price for this one." : "This order didn't go through Packlink."} Add it so the profit in Money is right.
+            </p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-lg font-bold">£</span>
+            <input
+              id="postage-only"
+              className="field h-10 w-28"
+              inputMode="decimal"
+              value={postage}
+              onChange={(e) => setPostage(cleanMoney(e.target.value))}
+              placeholder="e.g. 12.50"
+            />
+            <button type="submit" disabled={!!busy || !postage} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              {busy === "postage" ? "Saving…" : "Save"}
+            </button>
+            {postageCost !== null && <span className="text-xs text-muted">Saved: £{(postageCost / 100).toFixed(2)} · counts in Money</span>}
+          </div>
         </form>
       )}
 

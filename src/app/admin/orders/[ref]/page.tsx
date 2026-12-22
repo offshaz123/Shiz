@@ -7,7 +7,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AdminOrderActions } from "@/components/AdminOrderActions";
 import { PacklinkSend } from "@/components/PacklinkSend";
-import { courierTracking, isPacklinkConfigured, syncTrackingFromPacklink } from "@/lib/packlink";
+import { courierTracking, isPacklinkConfigured, packlinkCost, syncTrackingFromPacklink } from "@/lib/packlink";
 import { PlatePreview } from "@/components/PlatePreview";
 import { docsLabels, getOrder, listDocuments } from "@/lib/orders";
 import { DocsChecker } from "@/components/DocsChecker";
@@ -40,6 +40,12 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
   const packlinkTracking =
     order.packlink_ref && !order.tracking_number && ["paid", "in_production"].includes(order.status)
       ? await Promise.race([courierTracking(order.packlink_ref), new Promise<null>((r) => setTimeout(() => r(null), 5000))])
+      : null;
+  // What Packlink charged for the label, if it went through Packlink. When it
+  // didn't (or Packlink has no price), the page asks what you paid instead.
+  const packlinkPrice =
+    order.status === "dispatched" && order.packlink_ref
+      ? await Promise.race([packlinkCost(order).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 5000))])
       : null;
   const [docs, emails, events] = await Promise.all([listDocuments(order.id), listEmailLog(order.id), listOrderEvents(order.id)]);
   const waText = encodeURIComponent(`Hi ${order.customer_name.split(" ")[0]}, it's PlatedUp about your order ${order.ref}.`);
@@ -132,6 +138,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
               packlinkTracking={packlinkTracking}
               postageCost={order.postage_cost}
               viaPacklink={Boolean(order.packlink_ref)}
+              packlinkPrice={packlinkPrice}
             />
           </Card>
         </div>
