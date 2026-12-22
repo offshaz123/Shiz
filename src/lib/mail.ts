@@ -21,7 +21,8 @@ function transport(timeout = 10000) {
     auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS") },
     connectionTimeout: timeout,
     greetingTimeout: timeout,
-    socketTimeout: timeout * 2,
+    // Long enough to upload document photos (up to 20MB) on the shop email.
+    socketTimeout: timeout * 6,
   });
 }
 

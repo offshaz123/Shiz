@@ -381,39 +381,50 @@ export async function sendDueDocsReminders() {
 // receipt to the customer. Email problems are logged, never thrown: the
 // payment is already taken and the order is safe in the database.
 export async function sendOrderEmails(order: Order) {
-  // Without the documents the shop email still goes, and they're on the order page.
-  const docs = await getDocuments(order.id).catch((err) => {
-    console.error(`Reading documents for ${order.ref} failed`, err);
-    return [];
-  });
+  const started = Date.now();
   const images = await emailImages(order);
   const mode = images ? "inline" : "web";
-  try {
-    const shop = shopOrderEmail(order, docs.length, mode);
-    await sendToShop({
-      subject: shop.subject,
-      text: shop.text,
-      html: shop.html,
-      replyTo: order.email,
-      attachments: [
-        ...(images ?? []),
-        ...docs.map((d) => ({ filename: d.filename, content: d.data, contentType: d.mime })),
-      ],
+  // The customer's email and the shop's go at the same time: the shop's
+  // carries the document photos (up to 20MB), which can take a while to
+  // upload, and the customer shouldn't wait for it.
+  const customerPart = async () => {
+    const token = newToken();
+    try {
+      const customer = customerOrderEmail(order, mode);
+      await sendMail({ to: order.email, subject: customer.subject, text: customer.text, html: withOpenTracker(customer.html, token), attachments: images ?? [] });
+      await logEmail({ orderId: order.id, kind: "receipt", recipient: order.email, ok: true, token });
+      const sincePaid = order.paid_at ? Math.round((Date.now() - new Date(order.paid_at).getTime()) / 1000) : null;
+      console.log(`Order email for ${order.ref} sent in ${Date.now() - started}ms${sincePaid !== null ? `, ${sincePaid}s after payment` : ""}`);
+    } catch (err) {
+      console.error(`Customer email for ${order.ref} failed`, err);
+      await logEmail({ orderId: order.id, kind: "receipt", recipient: order.email, ok: false, error: err });
+    }
+  };
+  const shopPart = async () => {
+    // Without the documents the shop email still goes, and they're on the order page.
+    const docs = await getDocuments(order.id).catch((err) => {
+      console.error(`Reading documents for ${order.ref} failed`, err);
+      return [];
     });
-    await logEmail({ orderId: order.id, kind: "shop", recipient: shopAddress(), ok: true });
-  } catch (err) {
-    console.error(`Shop email for ${order.ref} failed`, err);
-    await logEmail({ orderId: order.id, kind: "shop", recipient: shopAddress(), ok: false, error: err });
-  }
-  const token = newToken();
-  try {
-    const customer = customerOrderEmail(order, mode);
-    await sendMail({ to: order.email, subject: customer.subject, text: customer.text, html: withOpenTracker(customer.html, token), attachments: images ?? [] });
-    await logEmail({ orderId: order.id, kind: "receipt", recipient: order.email, ok: true, token });
-  } catch (err) {
-    console.error(`Customer email for ${order.ref} failed`, err);
-    await logEmail({ orderId: order.id, kind: "receipt", recipient: order.email, ok: false, error: err });
-  }
+    try {
+      const shop = shopOrderEmail(order, docs.length, mode);
+      await sendToShop({
+        subject: shop.subject,
+        text: shop.text,
+        html: shop.html,
+        replyTo: order.email,
+        attachments: [
+          ...(images ?? []),
+          ...docs.map((d) => ({ filename: d.filename, content: d.data, contentType: d.mime })),
+        ],
+      });
+      await logEmail({ orderId: order.id, kind: "shop", recipient: shopAddress(), ok: true });
+    } catch (err) {
+      console.error(`Shop email for ${order.ref} failed`, err);
+      await logEmail({ orderId: order.id, kind: "shop", recipient: shopAddress(), ok: false, error: err });
+    }
+  };
+  await Promise.all([customerPart(), shopPart()]);
 }
 
 // Paid orders whose emails never went at all: nothing in the email log, not
