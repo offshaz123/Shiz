@@ -41,7 +41,10 @@ export default async function AccountPage(props: PageProps<"/account">) {
             <p className="eyebrow">My Account</p>
             <h1 className="mt-1 font-display text-4xl font-bold">Hi, {user.name.split(" ")[0]}</h1>
           </div>
-          <LogoutButton />
+          <div className="flex flex-wrap gap-2">
+            <LogoutButton />
+            <LogoutButton everywhere />
+          </div>
         </div>
 
         <nav className="mt-6 flex flex-wrap gap-2" aria-label="Account">

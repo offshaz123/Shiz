@@ -97,13 +97,32 @@ export async function readUploads(
     if (file.size > MAX_FILE_BYTES) return { error: `Your ${f.label} file is over 10MB. Please upload a smaller photo.` };
     if (file.type && !ALLOWED_TYPES.includes(file.type))
       return { error: `Your ${f.label} must be a photo (JPG, PNG, HEIC) or a PDF.` };
+    const content = Buffer.from(await file.arrayBuffer());
+    // Go by what's really in the file, not the name or type the browser sent.
+    const kind = sniffFile(content);
+    if (!kind) return { error: `Your ${f.label} must be a photo (JPG, PNG, HEIC) or a PDF.` };
     attachments.push({
-      filename: `${f.label.replace(/[^a-z0-9]+/gi, "-")}-${file.name}`.slice(0, 120),
-      content: Buffer.from(await file.arrayBuffer()),
-      contentType: file.type || undefined,
+      filename: `${f.label.replace(/[^a-z0-9]+/gi, "-")}-${file.name}`.replace(/\.[a-z0-9]+$/i, "").slice(0, 110) + kind.ext,
+      content,
+      contentType: kind.mime,
     });
   }
   return { attachments };
+}
+
+// The file type from its first bytes: JPG, PNG, WebP, GIF, HEIC/HEIF or PDF.
+export function sniffFile(b: Buffer): { mime: string; ext: string } | null {
+  if (b.length < 12) return null;
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { mime: "image/jpeg", ext: ".jpg" };
+  if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { mime: "image/png", ext: ".png" };
+  if (b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return { mime: "image/webp", ext: ".webp" };
+  if (b.toString("latin1", 0, 4) === "GIF8") return { mime: "image/gif", ext: ".gif" };
+  if (b.toString("latin1", 0, 5) === "%PDF-") return { mime: "application/pdf", ext: ".pdf" };
+  if (b.toString("latin1", 4, 8) === "ftyp") {
+    const brand = b.toString("latin1", 8, 12);
+    if (/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(brand)) return { mime: "image/heic", ext: ".heic" };
+  }
+  return null;
 }
 
 export function field(form: FormData, name: string, max = 200) {

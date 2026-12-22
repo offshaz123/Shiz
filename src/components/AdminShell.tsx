@@ -46,6 +46,7 @@ export function AdminShell({ active, children }: { active: "orders" | "customers
               Notifications
             </Link>
             <LogoutButton className="rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold hover:bg-surface-2" />
+            <LogoutButton everywhere className="rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-[#b42318] hover:bg-surface-2" />
           </div>
         </div>
         <div className="mt-6">

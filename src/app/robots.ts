@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 // images Google Shopping checks. Googlebot and
 // Googlebot-Image are named as well, as Merchant Center asks for.
 const allow = ["/", "/api/plate-image", "/api/product-image"];
-const disallow = ["/api/", "/checkout", "/basket", "/order-confirmed", "/admin", "/account", "/login", "/signup"];
+const disallow = ["/api/", "/checkout", "/basket", "/order-confirmed", "/admin", "/account", "/login", "/signup", "/admin-login", "/forgot-password", "/reset-password"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

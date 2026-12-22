@@ -19,8 +19,8 @@ export type Review = {
   created_at: Date;
 };
 
-export async function createReview(r: { name: string; email: string; rating: number; body: string }) {
-  const bought = await query(
+export async function createReview(r: { name: string; email: string; rating: number; body: string; canVerify: boolean }) {
+  const bought = !r.canVerify ? [] : await query(
     "SELECT 1 FROM orders WHERE LOWER(email) = ? AND status IN ('paid', 'in_production', 'dispatched') LIMIT 1",
     [r.email.toLowerCase()],
   );

@@ -1,5 +1,8 @@
-import { getCurrentUser, hashPassword, isAdminEmail, isValidEmail, isValidPhone, verifyPassword } from "@/lib/auth";
+import { USER_COOKIE, getCurrentUser, hashPassword, isAdminEmail, isValidEmail, isValidPhone, verifyPassword } from "@/lib/auth";
+import { cookies } from "next/headers";
 import { execute, query } from "@/lib/db";
+import { sendMail } from "@/lib/mail";
+import { site } from "@/lib/site";
 
 // The logged-in customer's details (used to fill in checkout).
 export async function GET() {
@@ -22,13 +25,19 @@ export async function PATCH(req: Request) {
     if (taken.length) return Response.json({ error: "Another account already uses that email." }, { status: 409 });
   }
 
-  // Optional password change: check it first, so nothing is saved if it's wrong.
+  // A new password or a new email needs the current password (so someone
+  // using a logged-in phone can't take over the account). Checked first, so
+  // nothing is saved if it's wrong.
   const newPassword = String(b.newPassword ?? "");
-  if (newPassword) {
-    if (newPassword.length < 8) return Response.json({ error: "Your new password needs at least 8 characters." }, { status: 400 });
+  const emailChanged = email !== user.email;
+  if (newPassword && newPassword.length < 8) return Response.json({ error: "Your new password needs at least 8 characters." }, { status: 400 });
+  if (newPassword || emailChanged) {
     const rows = await query<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = ?", [user.id]);
     if (!(await verifyPassword(String(b.currentPassword ?? ""), rows[0].password_hash)))
-      return Response.json({ error: "Your current password isn't right." }, { status: 400 });
+      return Response.json(
+        { error: emailChanged && !newPassword ? "To change your email, type your current password in the password box below." : "Your current password isn't right." },
+        { status: 400 },
+      );
   }
 
   await execute(
@@ -36,6 +45,18 @@ export async function PATCH(req: Request) {
     [name, email, s("phone", 40), s("address1", 200), s("address2", 200), s("town", 100), s("postcode", 12).toUpperCase(), user.id],
   );
 
-  if (newPassword) await execute("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(newPassword), user.id]);
+  if (newPassword) {
+    await execute("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(newPassword), user.id]);
+    // Other phones and computers logged in to this account are logged out.
+    const token = (await cookies()).get(USER_COOKIE)?.value ?? "";
+    await execute("DELETE FROM sessions WHERE user_id = ? AND is_admin = 0 AND token <> ?", [user.id, token]);
+  }
+  // Tell the old address, in case it wasn't them.
+  if (emailChanged)
+    sendMail({
+      to: user.email,
+      subject: `Your ${site.name} account email was changed`,
+      text: `Hi ${user.name.split(" ")[0] || "there"},\n\nThe email on your ${site.name} account was just changed to ${email}. If this was you, there's nothing to do.\nIf it wasn't, reply to this email or message us on WhatsApp straight away.\n\n${site.name}`,
+    }).catch((err) => console.error("Email change notice failed", err));
   return Response.json({ ok: true });
 }

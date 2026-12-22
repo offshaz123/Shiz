@@ -3,7 +3,7 @@ import { isAdmin } from "./auth";
 
 // Use at the top of every admin page and route.
 export async function requireAdmin() {
-  if (!(await isAdmin())) redirect("/login");
+  if (!(await isAdmin())) redirect("/admin-login");
 }
 
 export function fmtDateTime(d: Date | null) {

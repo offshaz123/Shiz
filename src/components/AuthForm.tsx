@@ -71,6 +71,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           required
         />
         {signup && <span className="mt-1 block text-xs text-muted">At least 8 characters</span>}
+        {!signup && (
+          <Link href="/forgot-password" className="mt-1 inline-block text-sm font-semibold text-gold underline">
+            Forgot your password?
+          </Link>
+        )}
       </label>
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">

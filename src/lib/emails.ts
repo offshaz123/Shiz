@@ -693,3 +693,21 @@ export function reviewRequestEmail(name: string) {
   ].join("\n");
   return { subject: `${first}, how are your plates?`, html, text };
 }
+
+// "Forgot password": a link to choose a new one (works once, for an hour).
+export function passwordResetEmail(name: string, link: string) {
+  const first = name.trim().split(" ")[0] || "there";
+  const html = layout(
+    "Choose a new password",
+    "This link works once, for one hour.",
+    `
+    <p style="font:700 24px Arial,sans-serif;color:${INK};margin:0 0 8px;">Hi ${esc(first)}, choose a new password</p>
+    <p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0 0 18px;">Someone (hopefully you) asked to reset the password for your ${site.name} account. The link works once, for one hour.</p>
+    <p style="margin:8px 0 18px;text-align:center;">${button(link, "Choose a new password", GOLD)}</p>
+    <p style="font:13px/1.6 Arial,sans-serif;color:${MUTED};margin:0;">Didn't ask for this? Ignore this email: your password stays the same.</p>
+    `,
+    "web",
+  );
+  const text = `Hi ${first},\n\nChoose a new password for your ${site.name} account (works once, for one hour):\n${link}\n\nDidn't ask for this? Ignore this email: your password stays the same.`;
+  return { subject: `Reset your ${site.name} password`, html, text };
+}

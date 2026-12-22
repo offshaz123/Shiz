@@ -1,4 +1,4 @@
-import { isValidEmail } from "@/lib/auth";
+import { getCurrentUser, isValidEmail } from "@/lib/auth";
 import { isDbConfigured } from "@/lib/db";
 import { clientIp, rateLimited } from "@/lib/places";
 import { createReview } from "@/lib/reviews";
@@ -20,7 +20,10 @@ export async function POST(req: Request) {
   if (!(rating >= 1 && rating <= 5)) return Response.json({ error: "Please choose a star rating." }, { status: 400 });
   if (body.length < 10) return Response.json({ error: "Please write a few words about your plates." }, { status: 400 });
   try {
-    await createReview({ name, email, rating, body });
+    // "Verified buyer" only when they're logged in to the account that ordered
+    // (anyone can type a customer's email into the form).
+    const user = await getCurrentUser();
+    await createReview({ name, email, rating, body, canVerify: Boolean(user && user.email.toLowerCase() === email.toLowerCase()) });
   } catch (err) {
     console.error("Saving review failed", err);
     return Response.json({ error: "We couldn't save your review. Please try again." }, { status: 500 });

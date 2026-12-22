@@ -1,4 +1,4 @@
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { execute, isDbConfigured, query } from "./db";
@@ -93,8 +93,9 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
-// The shop owner logs in on the normal login page with ADMIN_EMAIL and
-// ADMIN_PASSWORD from the hosting settings, and lands in the admin portal.
+// The shop owner logs in on the separate admin login page (/admin-login) with
+// ADMIN_EMAIL and ADMIN_PASSWORD from the hosting settings, then a code from
+// an authenticator app (lib/admin-auth), and lands in the admin portal.
 // That email can't be used to sign up as a customer.
 export function isAdminConfigured() {
   return Boolean(process.env.ADMIN_EMAIL) && (process.env.ADMIN_PASSWORD ?? "").length >= 8;
@@ -111,8 +112,13 @@ export function checkAdminLogin(email: string, password: string) {
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
+// A short fingerprint of the current admin password: sessions made with an
+// older password stop working when ADMIN_PASSWORD is changed.
+const adminFingerprint = () => createHash("sha256").update(`pu-admin|${process.env.ADMIN_PASSWORD ?? ""}`).digest("hex").slice(0, 16);
+
 export async function startAdminSession() {
   const token = await createSession({ userId: null, admin: true, days: 7 });
+  await execute("UPDATE sessions SET pw_fp = ? WHERE token = ?", [adminFingerprint(), token]);
   const jar = await cookies();
   jar.set(ADMIN_COOKIE, token, cookieOptions(7 * DAY));
   jar.set(LOGGED_IN_HINT, "admin", cookieOptions(7 * DAY, false));
@@ -130,7 +136,7 @@ export async function isAdmin() {
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
   if (!isDbConfigured() || !token || !/^[a-f0-9]{64}$/.test(token)) return false;
   try {
-    const rows = await query("SELECT 1 FROM sessions WHERE token = ? AND is_admin = 1 AND expires_at > NOW()", [token]);
+    const rows = await query("SELECT 1 FROM sessions WHERE token = ? AND is_admin = 1 AND expires_at > NOW() AND pw_fp = ?", [token, adminFingerprint()]);
     return rows.length > 0;
   } catch (err) {
     console.error("Checking the admin session failed", err);

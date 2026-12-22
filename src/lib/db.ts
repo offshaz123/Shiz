@@ -160,6 +160,31 @@ const schema = [
     UNIQUE KEY (endpoint(255))
   ) CHARACTER SET utf8mb4`,
   // Settings the site creates for itself (e.g. the notification keys).
+  // Admin 2-step login: browsers trusted for 30 days, logins half done
+  // (password right, code still to type), and lock-outs after wrong tries.
+  `CREATE TABLE IF NOT EXISTS admin_devices (
+    token_hash CHAR(64) PRIMARY KEY,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at DATETIME NOT NULL
+  ) CHARACTER SET utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS admin_pending (
+    token_hash CHAR(64) PRIMARY KEY,
+    secret VARCHAR(64) NULL,
+    expires_at DATETIME NOT NULL
+  ) CHARACTER SET utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS login_locks (
+    name VARCHAR(80) PRIMARY KEY,
+    fails INT NOT NULL DEFAULT 0,
+    until DATETIME NULL
+  ) CHARACTER SET utf8mb4`,
+  // "Forgot password" links: single use, one hour.
+  `CREATE TABLE IF NOT EXISTS password_resets (
+    token_hash CHAR(64) PRIMARY KEY,
+    user_id INT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    INDEX (user_id)
+  ) CHARACTER SET utf8mb4`,
   `CREATE TABLE IF NOT EXISTS app_settings (
     name VARCHAR(50) PRIMARY KEY,
     value TEXT NOT NULL
@@ -276,6 +301,9 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["plate_listings", "user_id", "INT NULL"],
   // What the shop paid to post an order itself (not through Packlink), in pence.
   ["orders", "postage_cost", "INT NULL"],
+  // Admin sessions remember which admin password they were made with, so
+  // changing ADMIN_PASSWORD signs every admin device out.
+  ["sessions", "pw_fp", "CHAR(16) NULL"],
   // Where the order is posted (two-letter country code; GB for the UK).
   ["orders", "country", "VARCHAR(2) NOT NULL DEFAULT 'GB'"],
   // The checkout-leaver email's offer (free delivery + free show plate), 24 hours.

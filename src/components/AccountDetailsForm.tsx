@@ -68,7 +68,7 @@ export function AccountDetailsForm({ user }: { user: Omit<User, "id" | "created_
             <input className="field" name="newPassword" type="password" autoComplete="new-password" minLength={8} />
           </label>
         </div>
-        <p className="mt-2 text-xs text-muted">Leave blank to keep your current password.</p>
+        <p className="mt-2 text-xs text-muted">Leave blank to keep your current password. To change your email, type your current password here too.</p>
       </fieldset>
 
       {error && (
