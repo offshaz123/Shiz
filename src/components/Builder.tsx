@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PlatePreview } from "./PlatePreview";
-import { LookPreview, fitsCar } from "./CarPreview";
+import { CarPreview, fitsCar } from "./CarPreview";
 import { LaunchPrice } from "./LaunchPrice";
 import { DispatchCountdown } from "./DispatchCountdown";
 import { SaveDesign } from "./SaveDesign";
@@ -177,26 +177,13 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   // One button, worded the same everywhere: it goes to the next step the
   // customer hasn't seen, then adds the plate to the basket.
   const buttonLabel = nextStep === 1 ? "Next: Choose Style" : nextStep === 2 ? "Next: Extras" : "Add to Basket";
-  // The preview shows the plates on their own, or on the back of a car.
-  const [viewChoice, setView] = useState<"plates" | "car">("plates");
-  // The car photo shows a front car plate, so it's offered for car sizes only.
-  const view = fitsCar(c) ? viewChoice : "plates";
-  const viewToggle = fitsCar(c) && (
-    <div role="tablist" aria-label="Preview" className="mx-auto mb-3 grid w-full max-w-xs grid-cols-2 rounded-full bg-surface-2 p-1 text-sm font-semibold">
-      {(["plates", "car"] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          role="tab"
-          aria-selected={view === v}
-          onClick={() => setView(v)}
-          className={`rounded-full py-1.5 transition-colors ${view === v ? "gold-bg shadow-sm" : "text-muted"}`}
-        >
-          {v === "plates" ? "Your plates" : "🚗 On a car"}
-        </button>
-      ))}
-    </div>
-  );
+  // In the full-screen view, car plates are shown on the car: each tap zooms in, then back out.
+  const CAR_ZOOMS = [1, 2, 3.4];
+  const [carZoom, setCarZoom] = useState(0);
+  const openZoom = () => {
+    setCarZoom(0);
+    setZoom(true);
+  };
   // Tapping a plate shows it full screen (people tap the plate to see it closer).
   const [zoom, setZoom] = useState(false);
   useEffect(() => {
@@ -385,17 +372,15 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
 
               {/* On phones the full preview is further down the page, so show the plate
                   straight under the registration, where they see it as they type. */}
-              <div className="mt-3 rounded-xl bg-surface-2/60 p-3 lg:hidden">
-                {viewToggle}
-                {view === "car" ? (
-                  <LookPreview config={c} />
-                ) : (
-                  <button type="button" onClick={() => setZoom(true)} className="relative block w-full" aria-label="See your plates bigger">
-                    <PlatePreview config={c} side="rear" className="w-full drop-shadow-md" />
-                    <ZoomHint />
-                  </button>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={openZoom}
+                className="relative mt-3 block w-full rounded-xl bg-surface-2/60 p-3 lg:hidden"
+                aria-label="See your plates bigger"
+              >
+                <PlatePreview config={c} side="rear" className="w-full drop-shadow-md" />
+                <ZoomHint />
+              </button>
 
               {/* Plate size first: it changes the shape, so customers pick it before anything else. */}
               <div className="mt-5">
@@ -753,11 +738,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
           <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm lg:sticky lg:top-36">
             <h2 className="gold-bg px-6 py-3 font-display text-xl font-bold">Preview &amp; Summary</h2>
             <div className="p-5 sm:p-6">
-              {viewToggle}
-              {view === "car" ? (
-                <LookPreview config={c} />
-              ) : (
-              <button type="button" onClick={() => setZoom(true)} className="relative mx-auto grid w-full max-w-md gap-3 text-left" aria-label="See your plates bigger">
+              <button type="button" onClick={openZoom} className="relative mx-auto grid w-full max-w-md gap-3 text-left" aria-label="See your plates bigger">
                 {showFront && (
                   <span className="block">
                     <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">Front</span>
@@ -772,7 +753,6 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                 )}
                 <ZoomHint />
               </button>
-              )}
 
               {/* The price and the button come straight after the plates, so they're
                   in view without scrolling; the details are underneath. */}
@@ -860,8 +840,30 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
             </button>
           </div>
           <div className="mx-auto my-auto grid w-full max-w-3xl gap-6 py-6" onClick={(e) => e.stopPropagation()}>
-            {showFront && <PlatePreview config={c} side="front" className="w-full drop-shadow-xl" />}
-            {showRear && <PlatePreview config={c} side="rear" className="w-full drop-shadow-xl" />}
+            {fitsCar(c) && showFront ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setCarZoom((z) => (z + 1) % CAR_ZOOMS.length)}
+                  className="block w-full overflow-hidden rounded-3xl"
+                  aria-label={carZoom === CAR_ZOOMS.length - 1 ? "Zoom out" : "Zoom in on the plate"}
+                  style={{ cursor: carZoom === CAR_ZOOMS.length - 1 ? "zoom-out" : "zoom-in" }}
+                >
+                  {/* Zooms in on the plate (it sits at about 50% across, 68% down the photo). */}
+                  <div className="transition-transform duration-500 ease-out" style={{ transform: `scale(${CAR_ZOOMS[carZoom]})`, transformOrigin: "50% 68%" }}>
+                    <CarPreview config={c} />
+                  </div>
+                </button>
+                <p className="mt-2 text-center text-xs font-semibold text-white/70">
+                  {carZoom === CAR_ZOOMS.length - 1 ? "Tap to zoom out" : "🔍 Tap the car to zoom in"}
+                </p>
+              </div>
+            ) : (
+              <>
+                {showFront && <PlatePreview config={c} side="front" className="w-full drop-shadow-xl" />}
+                {showRear && <PlatePreview config={c} side="rear" className="w-full drop-shadow-xl" />}
+              </>
+            )}
             <p className="text-center text-sm text-white/70">
               {style.name} · {c.type === "show" ? "Show plate, not for road use" : "Road legal, BS AU 145e"}
             </p>
