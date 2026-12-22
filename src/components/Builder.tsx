@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PlatePreview } from "./PlatePreview";
+import { LookPreview, fitsCar } from "./CarPreview";
 import { LaunchPrice } from "./LaunchPrice";
 import { DispatchCountdown } from "./DispatchCountdown";
 import { SaveDesign } from "./SaveDesign";
@@ -176,6 +177,26 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   // One button, worded the same everywhere: it goes to the next step the
   // customer hasn't seen, then adds the plate to the basket.
   const buttonLabel = nextStep === 1 ? "Next: Choose Style" : nextStep === 2 ? "Next: Extras" : "Add to Basket";
+  // The preview shows the plates on their own, or on the back of a car.
+  const [viewChoice, setView] = useState<"plates" | "car">("plates");
+  // The car photo shows a front car plate, so it's offered for car sizes only.
+  const view = fitsCar(c) ? viewChoice : "plates";
+  const viewToggle = fitsCar(c) && (
+    <div role="tablist" aria-label="Preview" className="mx-auto mb-3 grid w-full max-w-xs grid-cols-2 rounded-full bg-surface-2 p-1 text-sm font-semibold">
+      {(["plates", "car"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={view === v}
+          onClick={() => setView(v)}
+          className={`rounded-full py-1.5 transition-colors ${view === v ? "gold-bg shadow-sm" : "text-muted"}`}
+        >
+          {v === "plates" ? "Your plates" : "🚗 On a car"}
+        </button>
+      ))}
+    </div>
+  );
   // Tapping a plate shows it full screen (people tap the plate to see it closer).
   const [zoom, setZoom] = useState(false);
   useEffect(() => {
@@ -364,15 +385,17 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
 
               {/* On phones the full preview is further down the page, so show the plate
                   straight under the registration, where they see it as they type. */}
-              <button
-                type="button"
-                onClick={() => setZoom(true)}
-                className="relative mt-3 block w-full rounded-xl bg-surface-2/60 p-3 lg:hidden"
-                aria-label="See your plates bigger"
-              >
-                <PlatePreview config={c} side="rear" className="w-full drop-shadow-md" />
-                <ZoomHint />
-              </button>
+              <div className="mt-3 rounded-xl bg-surface-2/60 p-3 lg:hidden">
+                {viewToggle}
+                {view === "car" ? (
+                  <LookPreview config={c} />
+                ) : (
+                  <button type="button" onClick={() => setZoom(true)} className="relative block w-full" aria-label="See your plates bigger">
+                    <PlatePreview config={c} side="rear" className="w-full drop-shadow-md" />
+                    <ZoomHint />
+                  </button>
+                )}
+              </div>
 
               {/* Plate size first: it changes the shape, so customers pick it before anything else. */}
               <div className="mt-5">
@@ -730,6 +753,10 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
           <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm lg:sticky lg:top-36">
             <h2 className="gold-bg px-6 py-3 font-display text-xl font-bold">Preview &amp; Summary</h2>
             <div className="p-5 sm:p-6">
+              {viewToggle}
+              {view === "car" ? (
+                <LookPreview config={c} />
+              ) : (
               <button type="button" onClick={() => setZoom(true)} className="relative mx-auto grid w-full max-w-md gap-3 text-left" aria-label="See your plates bigger">
                 {showFront && (
                   <span className="block">
@@ -745,6 +772,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                 )}
                 <ZoomHint />
               </button>
+              )}
 
               {/* The price and the button come straight after the plates, so they're
                   in view without scrolling; the details are underneath. */}
