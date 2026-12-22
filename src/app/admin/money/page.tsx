@@ -10,6 +10,7 @@ import { AD_PLATFORMS, type AdPayment, type AdSpend, adPayments, adSpend, google
 import { site } from "@/lib/site";
 import { CopyBox } from "@/components/CopyBox";
 import { AdSpendEditor } from "@/components/AdSpendEditor";
+import { PostageInline } from "@/components/PostageInline";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -154,7 +155,7 @@ function OrdersTable({ rows }: { rows: OrderMoney[] }) {
             <th className="p-3 text-right font-semibold">Customer paid</th>
             <th className="p-3 text-right font-semibold">Stripe fee</th>
             <th className="p-3 text-right font-semibold">Refunded</th>
-            <th className="p-3 text-right font-semibold">Packlink delivery</th>
+            <th className="p-3 text-right font-semibold">Postage</th>
             <th className="p-3 text-right font-semibold">You keep</th>
           </tr>
         </thead>
@@ -174,7 +175,7 @@ function OrdersTable({ rows }: { rows: OrderMoney[] }) {
               <td className="whitespace-nowrap p-3 text-right text-[#b42318]">{o.stripeFee === null ? <span className="text-muted">-</span> : gbp(-o.stripeFee)}</td>
               <td className="whitespace-nowrap p-3 text-right text-[#b42318]">{o.refunded ? gbp(-o.refunded) : <span className="text-muted">-</span>}</td>
               <td className="whitespace-nowrap p-3 text-right">
-                {o.delivery === null ? <span className="text-xs text-muted">{o.viaPacklink ? "Label not bought yet" : "Postage not added"}</span> : <span className="text-[#b42318]">{gbp(-o.delivery)}</span>}
+                {o.delivery === null ? <PostageInline orderRef={o.ref} viaPacklink={o.viaPacklink} /> : <span className="text-[#b42318]">{gbp(-o.delivery)}</span>}
               </td>
               <td className={`whitespace-nowrap p-3 text-right font-bold ${o.keep < 0 ? "text-[#b42318]" : "text-[#1f7a3d]"}`}>{gbp(o.keep)}</td>
             </tr>
@@ -195,7 +196,7 @@ function OrdersTable({ rows }: { rows: OrderMoney[] }) {
   );
 }
 
-// Delivery money only: what customers paid for it against what Packlink charged.
+// Delivery money only: what customers paid for it against what the postage cost.
 function DeliveryTable({ rows }: { rows: OrderMoney[] }) {
   const list = rows.filter((o) => o.deliveryCharged > 0 || o.delivery !== null || o.viaPacklink);
   const charged = list.reduce((n, o) => n + o.deliveryCharged, 0);
@@ -207,8 +208,8 @@ function DeliveryTable({ rows }: { rows: OrderMoney[] }) {
     <>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Customers paid for delivery" value={gbp(charged)} note={`${list.length} order${list.length === 1 ? "" : "s"}`} />
-        <Stat label="Packlink charged you" value={gbp(-cost)} note={`${labels.length} label${labels.length === 1 ? "" : "s"} bought`} />
-        <Stat label="Average label" value={labels.length ? gbp(Math.round(cost / labels.length)) : "-"} note="What one Packlink label costs you" />
+        <Stat label="Postage paid" value={gbp(-cost)} note={`${labels.length} label${labels.length === 1 ? "" : "s"}`} />
+        <Stat label="Average label" value={labels.length ? gbp(Math.round(cost / labels.length)) : "-"} note="What one label costs you" />
         <Stat
           label={diff >= 0 ? "Delivery profit" : "Delivery loss"}
           value={gbp(diff)}
@@ -225,7 +226,7 @@ function DeliveryTable({ rows }: { rows: OrderMoney[] }) {
                 <th className="p-3 font-semibold">Order</th>
                 <th className="p-3 font-semibold">Delivery chosen</th>
                 <th className="p-3 text-right font-semibold">Customer paid</th>
-                <th className="p-3 text-right font-semibold">Packlink charged</th>
+                <th className="p-3 text-right font-semibold">Postage paid</th>
                 <th className="p-3 text-right font-semibold">Difference</th>
               </tr>
             </thead>
@@ -243,7 +244,7 @@ function DeliveryTable({ rows }: { rows: OrderMoney[] }) {
                     <td className="p-3">{o.deliveryName}</td>
                     <td className="whitespace-nowrap p-3 text-right">{o.deliveryCharged ? gbp(o.deliveryCharged) : "FREE"}</td>
                     <td className="whitespace-nowrap p-3 text-right">
-                      {o.delivery === null ? <span className="text-xs text-muted">{o.viaPacklink ? "Label not bought yet" : "Postage not added"}</span> : gbp(-o.delivery)}
+                      {o.delivery === null ? <PostageInline orderRef={o.ref} viaPacklink={o.viaPacklink} /> : gbp(-o.delivery)}
                     </td>
                     <td className={`whitespace-nowrap p-3 text-right font-bold ${d === null ? "text-muted" : d < 0 ? "text-[#b42318]" : "text-[#1f7a3d]"}`}>
                       {d === null ? "-" : gbp(d)}
@@ -336,9 +337,9 @@ export default async function MoneyPage(props: PageProps<"/admin/money">) {
         <Stat
           label="Customers paid"
           value={gbp(taken)}
-          note={`${rangeText} · Stripe fees ${gbp(-(stripeFees + otherCharges))} · Refunds ${gbp(-refunds)} · Packlink ${gbp(-delivery)}`}
+          note={`${rangeText} · Stripe fees ${gbp(-(stripeFees + otherCharges))} · Refunds ${gbp(-refunds)} · Postage ${gbp(-delivery)}`}
         />
-        <Stat label="You keep" value={gbp(kept)} note={`${rangeText} · after Stripe fees, refunds and Packlink delivery`} />
+        <Stat label="You keep" value={gbp(kept)} note={`${rangeText} · after Stripe fees, refunds and postage`} />
         <Stat
           label="Spent on ads"
           value={gbp(adTotal)}
@@ -380,7 +381,7 @@ export default async function MoneyPage(props: PageProps<"/admin/money">) {
 
       <h2 className="mt-10 font-display text-2xl font-bold">What you keep from each order</h2>
       <p className="mt-1 text-sm text-muted">
-        What the customer paid, minus Stripe&apos;s fee, any refund and what Packlink charged for the label. Live from Stripe and Packlink.
+        What the customer paid, minus Stripe&apos;s fee, any refund and the postage (Packlink&apos;s label price, or what you typed in for a label bought elsewhere). Live from Stripe and Packlink.
       </p>
       <div className="mt-4">
         <DateRange from={fromText} to={toText} label="Download Excel sheet" />
@@ -392,7 +393,7 @@ export default async function MoneyPage(props: PageProps<"/admin/money">) {
 
       <h2 id="delivery" className="mt-10 font-display text-2xl font-bold">Delivery</h2>
       <p className="mt-1 text-sm text-muted">
-        All delivery money for the same dates: what customers paid for delivery against what Packlink charged for each label.
+        All delivery money for the same dates: what customers paid for delivery against what each label cost you.
       </p>
       <div className="mt-4">
         <DeliveryTable rows={perOrder} />
@@ -422,7 +423,7 @@ export default async function MoneyPage(props: PageProps<"/admin/money">) {
       <div className="mt-10 rounded-2xl border border-line bg-white p-5">
         <h2 className="font-display text-2xl font-bold">Download a spreadsheet</h2>
         <p className="mb-4 mt-1 text-sm text-muted">
-          Pick the dates and download every order (with Stripe fees, refunds, Packlink delivery and what you keep) and every Stripe movement.
+          Pick the dates and download every order (with Stripe fees, refunds, postage and what you keep) and every Stripe movement.
           Opens in Excel, Numbers or Google Sheets.
         </p>
         <DateRange from={fromText} to={toText} label="Download Excel sheet" />

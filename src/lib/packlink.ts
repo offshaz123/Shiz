@@ -222,7 +222,13 @@ export async function packlinkCost(order: Order): Promise<number | null> {
       : n(s.price) || n(s.base_price) + (n(s.total_taxes) || 0);
     const codes = [s.trackings, s.tracking_codes].find(Array.isArray) as unknown[] | undefined;
     // Only a bought label has a final price (and a tracking number).
-    if (!codes?.length || !Number.isFinite(total) || total <= 0) return null;
+    if (!codes?.length || !Number.isFinite(total) || total <= 0) {
+      // Logged (no personal details) so a missing price can be looked into.
+      console.warn(
+        `No Packlink price for ${order.ref}: state=${String(s.state ?? s.status ?? "?")} trackings=${codes?.length ?? 0} total=${total} price=${JSON.stringify(s.price ?? null).slice(0, 200)} keys=${Object.keys(s).join(",").slice(0, 400)}`,
+      );
+      return null;
+    }
     const pence = Math.round(total * 100);
     await execute("UPDATE orders SET packlink_cost = ? WHERE id = ?", [pence, order.id]);
     return pence;

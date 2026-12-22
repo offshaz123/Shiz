@@ -30,7 +30,7 @@ export async function GET(req: Request) {
       row([`PlatedUp money, ${dayString(from)} to ${dayString(new Date(to.getTime() - DAY))}`]),
       "",
       row(["ORDERS"]),
-      row(["Date paid", "Order", "Customer", "Status", "Customer paid (£)", "Stripe fee (£)", "Refunded (£)", "Delivery option", "Customer paid for delivery (£)", "Packlink delivery (£)", "You keep (£)"]),
+      row(["Date paid", "Order", "Customer", "Status", "Customer paid (£)", "Stripe fee (£)", "Refunded (£)", "Delivery option", "Customer paid for delivery (£)", "Postage (£)", "You keep (£)"]),
       ...orders.map((o) =>
         row([
           o.paidAt.toLocaleString("en-GB", { timeZone: "Europe/London" }),
