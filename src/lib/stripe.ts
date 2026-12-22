@@ -41,6 +41,8 @@ export async function createCheckoutSession(opts: {
   baseUrl?: string;
   // Money off the plates from a discount code.
   discount?: { amount: number; code: string };
+  // Where Stripe's back arrow goes: their saved order, so it's never lost.
+  cancelUrl?: string;
 }) {
   const base = opts.baseUrl ?? site.url;
   const body = new URLSearchParams({
@@ -51,7 +53,7 @@ export async function createCheckoutSession(opts: {
     "payment_intent_data[metadata][order_ref]": opts.ref,
     // Stripe fills in {CHECKOUT_SESSION_ID} so the thank-you page can check the payment.
     success_url: `${base}/order-confirmed?ref=${opts.ref}&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${base}/checkout`,
+    cancel_url: opts.cancelUrl ?? `${base}/checkout`,
     // An unpaid checkout closes after 1 hour; Stripe then tells us
     // (checkout.session.expired) and we send the customer one reminder.
     expires_at: String(Math.floor(Date.now() / 1000) + 60 * 60),
@@ -78,6 +80,14 @@ export async function createCheckoutSession(opts: {
   }
   const data = await stripe("checkout/sessions", { method: "POST", body });
   return { id: data.id as string, url: data.url as string };
+}
+
+// Closes an old payment page so the customer can't pay twice (a newer one
+// replaced it). Ignored if it's already closed or paid.
+export async function expireCheckoutSession(id: string) {
+  try {
+    await stripe(`checkout/sessions/${encodeURIComponent(id)}/expire`, { method: "POST", body: new URLSearchParams() });
+  } catch {}
 }
 
 export type PaidSession = {

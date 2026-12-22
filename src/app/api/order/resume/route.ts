@@ -1,9 +1,9 @@
 import { loadPriceChanges } from "@/lib/prices";
 import { isDbConfigured } from "@/lib/db";
 import { logOrderEvent } from "@/lib/email-log";
-import { checkoutLines, claimFreeDelivery, getOrder, resumeTokenMatches, setStatus, setStripeSession } from "@/lib/orders";
+import { RESUME_DAYS, checkoutLines, claimFreeDelivery, getOrder, markPaid, resumeTokenMatches, setStatus, setStripeSession } from "@/lib/orders";
 import { clientIp, rateLimited } from "@/lib/places";
-import { createCheckoutSession, isStripeConfigured, requestBaseUrl } from "@/lib/stripe";
+import { createCheckoutSession, expireCheckoutSession, getCheckoutSession, isStripeConfigured, requestBaseUrl } from "@/lib/stripe";
 
 const cleanRef = (v: unknown) => (typeof v === "string" ? v : "").replace(/[^A-Z0-9-]/gi, "").slice(0, 20);
 const cleanToken = (v: unknown) => (typeof v === "string" ? v : "").slice(0, 64);
@@ -39,16 +39,29 @@ export async function POST(req: Request) {
     // Already paid (e.g. they clicked twice): show their order.
     if (["paid", "in_production", "dispatched"].includes(saved.status)) return to(`/order-confirmed?ref=${saved.ref}`);
     if ((saved.status !== "expired" && saved.status !== "pending") || !isStripeConfigured()) return to("/design");
+    if (Date.now() - new Date(saved.created_at).getTime() > RESUME_DAYS * 86_400_000) return to(`/complete-order?ref=${saved.ref}&t=${encodeURIComponent(token)}`);
+    // Paid on an earlier payment page already? Then it's done.
+    const old = saved.stripe_session_id;
+    if (old) {
+      const before = await getCheckoutSession(old).catch(() => null);
+      if (before?.paid && before.ref === saved.ref) {
+        await markPaid(before);
+        return to(`/order-confirmed?ref=${saved.ref}&session_id=${encodeURIComponent(old)}`);
+      }
+    }
     const { order } = await claimFreeDelivery(saved);
     const session = await createCheckoutSession({
       ref: order.ref,
       email: order.email,
       lines: checkoutLines(order),
       baseUrl: base,
+      cancelUrl: `${base}/complete-order?ref=${encodeURIComponent(order.ref)}&t=${encodeURIComponent(token)}`,
       ...(order.discount > 0 && { discount: { amount: order.discount, code: order.discount_code ?? "Discount" } }),
     });
     await setStripeSession(order.ref, session.id);
     await setStatus(order.ref, "pending");
+    // Close the old payment page so it can't be paid as well.
+    if (old) await expireCheckoutSession(old);
     return Response.redirect(session.url, 303);
   } catch (err) {
     console.error(`Resuming order ${ref} failed`, err);

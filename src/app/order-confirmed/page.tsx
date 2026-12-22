@@ -9,6 +9,7 @@ import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { getCheckoutSession, isStripeConfigured } from "@/lib/stripe";
 import { type Order, getOrder, markPaid } from "@/lib/orders";
 import { money } from "@/lib/plates";
+import { ForgetOpenOrder } from "@/components/OpenOrderNote";
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
 
@@ -56,6 +57,7 @@ export default async function OrderConfirmed(props: PageProps<"/order-confirmed"
   return (
     <div className="mx-auto max-w-2xl px-4 py-20 text-center">
       <ClearBasket />
+      {order && paid && <ForgetOpenOrder orderRef={order.ref} />}
       {order?.status === "pending" && <AutoRefresh />}
       {order && freshPurchase && (
         <PurchaseTracker

@@ -11,7 +11,7 @@ import { checkDiscount } from "@/lib/discounts";
 import { adTrackingFrom, saveAdTracking } from "@/lib/ad-tracking";
 import { isSource } from "@/lib/sources";
 import { createCheckoutSession, isStripeConfigured, requestBaseUrl } from "@/lib/stripe";
-import { createOrder, getOrder, saveDocuments, sendOrderEmails, setStatus, setStripeSession } from "@/lib/orders";
+import { createOrder, getOrder, newResumeLink, saveDocuments, sendOrderEmails, setStatus, setStripeSession } from "@/lib/orders";
 
 export async function POST(req: Request) {
   await loadPriceChanges();
@@ -69,7 +69,28 @@ export async function POST(req: Request) {
   const hasDocs = uploads.attachments.length >= 2;
 
   const subtotal = plates.reduce((n, i) => n + unitPrice(i) * i.qty, 0);
-  let shipping = deliveryPrice(option.id, subtotal);
+  // A discount code takes money off the plates (checked again here, never
+  // trusted from the browser).
+  const user = await getCurrentUser();
+  const codeInput = field(form, "discount", 40);
+  let discount = 0;
+  let discountCode: string | null = null;
+  if (codeInput && isDbConfigured()) {
+    let check: Awaited<ReturnType<typeof checkDiscount>>;
+    try {
+      check = await checkDiscount(codeInput, { email: customer.email, userId: user?.id ?? null }, subtotal);
+    } catch (err) {
+      console.error("Checking discount failed", err);
+      return Response.json({ error: `We couldn't check your discount code. Please try again or message us on WhatsApp.` }, { status: 500 });
+    }
+    if (!check.ok) return Response.json({ error: `Discount code: ${check.error}` }, { status: 400 });
+    discount = check.discount;
+    discountCode = check.code;
+  }
+
+  // Free delivery is judged on what the plates cost after any discount.
+  const afterDiscount = subtotal - discount;
+  let shipping = deliveryPrice(option.id, afterDiscount);
   // The reminder email's offer: checked and used up here, on the server, for
   // the email it was sent to only. Free tracked delivery + a free show plate.
   const comebackToken = field(form, "comeback", 40);
@@ -85,7 +106,7 @@ export async function POST(req: Request) {
         { error: "Your welcome back offer has ended, was already used, or is for a different email. Press Pay again to order at the normal price.", comeback: "ended" },
         { status: 400 },
       );
-    shipping = comebackDeliveryPrice(option.id, subtotal);
+    shipping = comebackDeliveryPrice(option.id, afterDiscount);
     const gift = bonusShowPlate(plates);
     if (gift) plates.push(gift);
   }
@@ -96,25 +117,6 @@ export async function POST(req: Request) {
   const baseUrl = requestBaseUrl(req);
 
   if (!isDbConfigured()) return legacyOrder({ customer, plates, option, total, needsDocs, hasDocs, uploads: uploads.attachments, lines, baseUrl });
-
-  // A discount code takes money off the plates (checked again here, never
-  // trusted from the browser).
-  const user = await getCurrentUser();
-  const codeInput = field(form, "discount", 40);
-  let discount = 0;
-  let discountCode: string | null = null;
-  if (codeInput) {
-    let check: Awaited<ReturnType<typeof checkDiscount>>;
-    try {
-      check = await checkDiscount(codeInput, { email: customer.email, userId: user?.id ?? null }, subtotal);
-    } catch (err) {
-      console.error("Checking discount failed", err);
-      return Response.json({ error: `We couldn't check your discount code. Please try again or message us on WhatsApp.` }, { status: 500 });
-    }
-    if (!check.ok) return Response.json({ error: `Discount code: ${check.error}` }, { status: 400 });
-    discount = check.discount;
-    discountCode = check.code;
-  }
 
   // Save the order first. Nothing is emailed until Stripe confirms payment
   // (see /api/stripe/webhook and the thank-you page).
@@ -162,15 +164,19 @@ export async function POST(req: Request) {
 
   if (paying) {
     try {
+      // Their way back to this order for the next few days (Stripe's back
+      // arrow, and the "finish paying" note the site shows them).
+      const resumeUrl = await newResumeLink(ref, baseUrl);
       const session = await createCheckoutSession({
         ref,
         email: customer.email,
         lines,
         baseUrl,
+        cancelUrl: resumeUrl,
         ...(discountCode && { discount: { amount: discount, code: discountCode } }),
       });
       await setStripeSession(ref, session.id);
-      return Response.json({ ref, paymentUrl: session.url });
+      return Response.json({ ref, paymentUrl: session.url, resumeUrl });
     } catch (err) {
       console.error("Stripe session failed", err);
       // Don't lose the order: keep it as unpaid and let the shop send a payment link.

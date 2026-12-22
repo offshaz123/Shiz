@@ -10,6 +10,7 @@ import { orderSource, trackBeginCheckout } from "@/lib/track";
 import { AddressFields } from "@/components/AddressFields";
 import { type DeliveryId, FREE_DELIVERY_FROM, bonusShowPlate, comebackDeliveryPrice, delivery, deliveryPrice as basePrice, describe, money, unitPrice } from "@/lib/plates";
 import { type Comeback, clearComeback, readComeback } from "@/lib/comeback";
+import { OpenOrderNote, rememberOpenOrder } from "@/components/OpenOrderNote";
 import { KlarnaNote } from "@/components/Klarna";
 import { suggestEmail } from "@/lib/email-typo";
 
@@ -156,8 +157,9 @@ export default function CheckoutPage() {
 
   if (account === undefined) return <div className="min-h-[50vh]" />;
 
-  const deliveryPrice = priceFor(deliveryId, subtotal);
   const discount = applied?.discount ?? 0;
+  // Free delivery is judged on the plates after any discount (as the server does).
+  const deliveryPrice = priceFor(deliveryId, subtotal - discount);
   const total = subtotal - discount + deliveryPrice;
 
   async function applyCode() {
@@ -205,6 +207,7 @@ export default function CheckoutPage() {
       }
       if (!res.ok) throw new Error(data.error ?? "Something went wrong");
       if (data.paymentUrl) {
+        if (data.resumeUrl) rememberOpenOrder(data.ref, data.resumeUrl);
         window.location.href = data.paymentUrl;
         return;
       }
@@ -217,6 +220,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <OpenOrderNote />
       <h1 className="font-display text-4xl font-bold uppercase">Checkout</h1>
       <p className="mt-2 text-sm text-muted">
         {account ? (
@@ -283,16 +287,16 @@ export default function CheckoutPage() {
                   >
                     <span className="flex justify-between font-semibold">
                       {d.name}
-                      <span>{priceFor(d.id, subtotal) ? money(priceFor(d.id, subtotal)) : "FREE"}</span>
+                      <span>{priceFor(d.id, subtotal - discount) ? money(priceFor(d.id, subtotal - discount)) : "FREE"}</span>
                     </span>
                     <span className="block text-sm text-muted">{d.note}</span>
                   </button>
                 ))}
               </div>
               <p className="mt-2 text-sm text-muted">
-                {subtotal >= FREE_DELIVERY_FROM
+                {subtotal - discount >= FREE_DELIVERY_FROM
                   ? "Your order qualifies for FREE tracked delivery."
-                  : `Free tracked delivery on orders of ${money(FREE_DELIVERY_FROM)} or more. Spend ${money(FREE_DELIVERY_FROM - subtotal)} more to qualify.`}
+                  : `Free tracked delivery on orders of ${money(FREE_DELIVERY_FROM)} or more (after any discount). Spend ${money(FREE_DELIVERY_FROM - (subtotal - discount))} more to qualify.`}
               </p>
             </fieldset>
           </Section>

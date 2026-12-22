@@ -7,7 +7,7 @@ import { LookPreview, lookCaption } from "@/components/CarPreview";
 import { KlarnaNote } from "@/components/Klarna";
 import { PlatePreview } from "@/components/PlatePreview";
 import { isDbConfigured } from "@/lib/db";
-import { type Order, claimFreeDelivery, getOrder, resumeTokenMatches } from "@/lib/orders";
+import { type Order, RESUME_DAYS, claimFreeDelivery, getOrder, resumeTokenMatches } from "@/lib/orders";
 import { BONUS_ID, delivery, describe, money, unitPrice } from "@/lib/plates";
 import { site, whatsappHref } from "@/lib/site";
 
@@ -20,6 +20,8 @@ async function load(ref: string, token: string): Promise<Loaded> {
   try {
     const order = await getOrder(ref);
     if (!order || !(await resumeTokenMatches(ref, token))) return null;
+    const unpaid = order.status === "pending" || order.status === "expired";
+    if (unpaid && Date.now() - new Date(order.created_at).getTime() > RESUME_DAYS * 86_400_000) return null;
     // Only an unpaid order can still have the offer applied.
     if (order.status !== "pending" && order.status !== "expired") return { order, offer: "none" };
     return await claimFreeDelivery(order);

@@ -208,15 +208,23 @@ export async function markDocsReceived(orderId: number) {
 }
 
 // Returns true when this call changed it (so the reminder is sent only once).
-export async function markExpired(ref: string) {
-  const res = await execute("UPDATE orders SET status = 'expired' WHERE ref = ? AND status = 'pending'", [ref]);
+export async function markExpired(ref: string, sessionId?: string) {
+  // An old payment page closing (a newer one replaced it) doesn't count.
+  const res = sessionId
+    ? await execute("UPDATE orders SET status = 'expired' WHERE ref = ? AND status = 'pending' AND (stripe_session_id IS NULL OR stripe_session_id = ?)", [ref, sessionId])
+    : await execute("UPDATE orders SET status = 'expired' WHERE ref = ? AND status = 'pending'", [ref]);
   return res.affectedRows === 1;
 }
 
 // The Stripe checkout lines for an order already saved.
-export function checkoutLines(o: Pick<Order, "items" | "delivery_name" | "delivery_price">) {
+export function checkoutLines(o: Pick<Order, "items" | "delivery_name" | "delivery_price" | "subtotal">) {
   // Free plates stay on the order but aren't sent to Stripe as £0 lines.
-  const lines = o.items.filter((i) => unitPrice(i) > 0).map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));
+  let lines = o.items.filter((i) => unitPrice(i) > 0).map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));
+  // Charged at the prices saved with the order: if prices have changed since,
+  // the plates go as one line for exactly what the order says.
+  const now = lines.reduce((n, l) => n + l.amount * l.qty, 0);
+  if (now !== o.subtotal && o.subtotal > 0)
+    lines = [{ name: `Your plates: ${o.items.filter((i) => unitPrice(i) > 0).map((i) => i.reg).join(", ")}`.slice(0, 250), amount: o.subtotal, qty: 1 }];
   if (o.delivery_price) lines.push({ name: o.delivery_name, amount: o.delivery_price, qty: 1 });
   return lines;
 }
@@ -235,7 +243,9 @@ export async function sendCheckoutReminder(ref: string) {
     [order.email.toLowerCase(), order.created_at],
   );
   if (recent.length) return;
-  const token = randomBytes(16).toString("hex");
+  // The same link the customer already has (saved when they ordered) keeps working.
+  const saved = await query<{ t: string | null }>("SELECT resume_token AS t FROM orders WHERE id = ?", [order.id]);
+  const token = saved[0]?.t ?? randomBytes(16).toString("hex");
   // Finish within 24 hours: free delivery and a free show plate (the resume
   // link applies them, lib claimFreeDelivery).
   const freeDelivery = order.delivery_price > 0;
@@ -278,6 +288,17 @@ export async function claimFreeDelivery(order: Order) {
   }
   const now = (await getOrder(order.ref)) ?? order;
   return { order: now, offer: open.length ? ("claimed" as const) : ("ended" as const) };
+}
+
+// How long an unpaid order can still be finished from its link.
+export const RESUME_DAYS = 3;
+
+// The link back to an unpaid order, made when it's placed: Stripe's back
+// arrow and the browser use it so the order is never lost.
+export async function newResumeLink(ref: string, base: string) {
+  const token = randomBytes(16).toString("hex");
+  await execute("UPDATE orders SET resume_token = ? WHERE ref = ?", [token, ref]);
+  return `${base}/complete-order?ref=${encodeURIComponent(ref)}&t=${token}`;
 }
 
 // The resume link's secret, checked without leaking timing.
@@ -491,7 +512,17 @@ export async function markPaid(s: PaidSession) {
   if (!s.paid || !s.ref) return null;
   const order = await getOrder(s.ref);
   if (!order) return null;
-  if (order.stripe_session_id && order.stripe_session_id !== s.sessionId) return null;
+  // Any payment page for this order counts (the session is read from Stripe
+  // itself, so its order number can be trusted). A second payment for an
+  // order that's already paid is flagged so the shop can refund one.
+  if (order.amount_paid !== null && order.stripe_session_id && order.stripe_session_id !== s.sessionId) {
+    console.error(`Possible double payment on ${order.ref}: session ${s.sessionId} paid ${s.amount} after ${order.stripe_session_id}`);
+    await sendToShop({
+      subject: `⚠️ Order ${order.ref} may have been paid twice`,
+      text: `Stripe says order ${order.ref} was paid again (${(s.amount / 100).toFixed(2)} GBP) on a second payment page. Check Stripe and refund the extra payment.`,
+    }).catch((err) => console.error("Double payment alert failed", err));
+    return order;
+  }
   const res = await execute(
     `UPDATE orders SET status = 'paid', paid_at = NOW(), amount_paid = ?, card_brand = ?, card_last4 = ?, stripe_session_id = ?
      WHERE ref = ? AND (status IN ('pending', 'expired', 'unpaid')
@@ -501,6 +532,16 @@ export async function markPaid(s: PaidSession) {
   const updated = await getOrder(s.ref);
   if (res.affectedRows === 1 && updated) {
     if (updated.discount_code) await countDiscountUse(updated.discount_code);
+    // Safety net: the amount Stripe took should be the order total.
+    if (s.amount !== updated.total) {
+      console.error(`Order ${updated.ref}: paid ${s.amount} but total is ${updated.total}`);
+      after(() =>
+        sendToShop({
+          subject: `⚠️ Order ${updated.ref}: amount paid doesn't match`,
+          text: `Order ${updated.ref} total is ${(updated.total / 100).toFixed(2)} GBP but Stripe took ${(s.amount / 100).toFixed(2)} GBP. Check the order.`,
+        }).catch((err) => console.error("Amount mismatch alert failed", err)),
+      );
+    }
     after(() => sendOrderEmails(updated));
     after(() => sendTikTokPurchase(updated));
     after(() => sendToPacklink(updated));

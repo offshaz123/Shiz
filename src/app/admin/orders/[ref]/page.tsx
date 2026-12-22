@@ -145,6 +145,11 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
 
         <div className="space-y-5">
           <Card title="Payment">
+            {order.amount_paid !== null && order.amount_paid !== order.total && (
+              <p className="mb-3 rounded-lg bg-red-50 p-2 text-sm font-semibold text-red-700">
+                ⚠️ Stripe took {money(order.amount_paid)} but the order total is {money(order.total)}. Check this order in Stripe.
+              </p>
+            )}
             {order.paid_at ? (
               <dl className="space-y-1 text-sm">
                 <div className="flex justify-between">

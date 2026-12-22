@@ -146,7 +146,10 @@ export const LAUNCH_RISE: PriceChange[] = [
   { style: "4d-5mm", pair: 5999, single: 3499, startsAt: Date.parse("2026-11-21T00:00:00Z") },
 ];
 
-let priceChanges: PriceChange[] = LAUNCH_RISE;
+// Until the database has been read, today's base prices are used (the launch
+// rise above is only the one-off seed for Admin → Prices; it would have put
+// 4D 5MM above 5M Gel).
+let priceChanges: PriceChange[] = [];
 
 export function setPriceChanges(list: PriceChange[]) {
   priceChanges = list;

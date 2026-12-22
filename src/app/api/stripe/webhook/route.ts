@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     } else if ((event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") && session.metadata?.order_ref) {
       const ref = session.metadata.order_ref;
       // Left without paying: one "your plates are still waiting" email.
-      if ((await markExpired(ref)) && event.type === "checkout.session.expired") after(() => sendCheckoutReminder(ref));
+      if ((await markExpired(ref, session.id)) && event.type === "checkout.session.expired") after(() => sendCheckoutReminder(ref));
     }
   } catch (err) {
     console.error("Stripe webhook failed", err);
