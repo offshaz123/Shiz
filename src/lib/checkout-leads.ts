@@ -30,7 +30,7 @@ export async function sendCheckoutLeadReminders() {
      WHERE l.reminded_at IS NULL
        AND l.created_at < NOW() - INTERVAL 1 HOUR
        AND l.created_at > NOW() - INTERVAL 1 DAY
-       AND NOT EXISTS (SELECT 1 FROM orders o WHERE LOWER(o.email) = l.email AND o.created_at > l.created_at - INTERVAL 1 HOUR)
+       AND NOT EXISTS (SELECT 1 FROM orders o WHERE LOWER(o.email) = l.email COLLATE utf8mb4_unicode_ci AND o.created_at > l.created_at - INTERVAL 1 HOUR)
      LIMIT 10`,
   );
   for (const lead of due) {
