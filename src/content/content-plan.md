@@ -667,9 +667,12 @@ the home-services market.
       before-and-after imagery, nothing implying anything about the reader's appearance or
       health. Write it as what the rules permit, which is genuinely useful and almost nobody
       publishes.)
-- [ ] Google Ads for Trades: What's Different From Meta — target: "Google Ads for tradesmen UK",
-      "should a plumber use Google Ads" (the whole industry series is Meta-only, and our own
-      Google Ads clients are automotive trades. Clear hole.)
+- [x] Google Ads for Trades: What's Different From Meta — target: "Google Ads for tradesmen UK",
+      "should a plumber use Google Ads" (written 2026-12-22. Deliberately does NOT re-argue
+      meta-ads-vs-google-ads-which-is-right; it assumes the reader has chosen Google and covers
+      what changes: keywords as a price list split by job value, negatives, Presence vs
+      Interest, calls as the conversion, one page per job. Leaves out Local Services Ads
+      entirely, since UK eligibility is still unverified — see that item below.)
 
 **Other holes found, none of them touched anywhere in the 114:**
 

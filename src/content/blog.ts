@@ -16,6 +16,72 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "google-ads-for-trades-whats-different-from-meta",
+    title: "Google Ads for Trades: What's Different From Meta",
+    description:
+      "On Meta you choose who sees you. On Google you choose which jobs you bid on. What that changes for a plumber, electrician or roofer setting up their first campaign.",
+    publishedAt: "2026-12-22",
+    keywords: [
+      "Google Ads for tradesmen UK",
+      "should a plumber use Google Ads",
+      "Google Ads for trades",
+      "Google Ads for electricians and plumbers",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Most of what we have written for trades is about Meta and Instagram, because that is where most trades start. But the person whose boiler has stopped is not scrolling Instagram. They are typing into Google, and a trade that only advertises on Meta is missing the customer who has already decided to buy.",
+          "We have covered which platform suits which business elsewhere. This post assumes you have decided to try Google, and looks at what you have to think about differently once you are there.",
+        ],
+      },
+      {
+        heading: "Your keywords are a price list",
+        paragraphs: [
+          "On Meta you describe a person and Meta finds people like them. On Google you pick the words, and every word is effectively a type of job you are offering to pay for.",
+          "That makes the first decision a commercial one, not a marketing one. A search for a boiler installation and a search for a dripping tap both come from homeowners in your area, but one job is worth many times the other. If they sit in the same campaign with the same budget, Google will happily spend most of it on whichever gets more searches, and that is usually not the one you want.",
+          "So split them. Put the jobs you most want in their own campaign with their own budget, and decide deliberately how much, if anything, you will spend on the small ones. Many trades find the small jobs are worth having only because they lead to the big ones, and that is a fine reason, as long as it is a decision and not an accident.",
+        ],
+      },
+      {
+        heading: "The jobs you do not want cost the same per click",
+        paragraphs: [
+          "Every trade has searches that look right and are not: people looking for a course, a job, a part, a manual, or how to do it themselves. On Meta that kind of person mostly never sees you. On Google they type something close to your keywords and you pay when they click.",
+          "This is what negative keywords are for, and the list is worth writing before the campaign goes live, not after the first month's bill. Then read the search terms report regularly, because it shows the actual words people typed, and it is the only honest record of what you bought.",
+        ],
+      },
+      {
+        heading: "Your area matters more than your audience",
+        paragraphs: [
+          "Meta targeting is mostly about the person. Google targeting for a trade is mostly about the map, and the default settings are looser than most people assume.",
+          "Out of the box, Google can show your ad to people who are interested in your area as well as people who are in it. For a holiday cottage that makes sense. For an electrician it can mean paying for clicks from someone two counties away who will never book you. Check the location option, set the radius to the area you will actually drive to, and remember that a tighter area means fewer searches, so do not draw it so small that there is nothing left to bid on.",
+        ],
+      },
+      {
+        heading: "The conversion is a phone call",
+        paragraphs: [
+          "On Meta a trade usually collects a form. On Google, especially for anything urgent, the customer wants to ring, and a lot of them will do it straight from the ad without ever seeing your website.",
+          "That changes two things. First, the number on the ad has to be answered. If calls go to voicemail during working hours, the ad is paying to generate missed calls. Second, you need to count calls properly, or the account will look as if it is producing nothing while your phone is ringing. Google can track calls from the ad itself and from your website, but each one needs setting up, and deciding what counts as a real call is part of that job.",
+          "Then match the ad schedule to when someone can pick up. If nobody answers at night, either turn the bids down overnight or have a plan for the calls that come in.",
+        ],
+      },
+      {
+        heading: "Send each job to its own page",
+        paragraphs: [
+          "A Meta ad often sends people to a general page or a form. On Google, the person searched for one specific thing, and they want to land on a page about exactly that thing.",
+          "Someone searching for an emergency electrician should land on a page that says emergency electrician, your area, and a phone number they can tap, all without scrolling. Someone searching for an EV charger installation wants to see that you do them, roughly what is involved, and some photos of ones you have fitted. Sending both to your home page makes each of them hunt, and on a phone most will not bother.",
+        ],
+      },
+      {
+        heading: "Where to start",
+        paragraphs: [
+          "Keep the first campaign small and specific. One or two job types you genuinely want more of, a realistic area, a phone number that gets answered, calls tracked from day one, a negative keyword list, and a page for each job.",
+          "Then give it a few weeks before judging it, read the search terms every week, and judge it on booked jobs rather than clicks. A campaign that gets fewer clicks but more of the right phone calls is the one that is working.",
+          "If you would like a second pair of eyes on an account you already run, or help setting one up properly, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "how-to-answer-a-bad-review",
     title: "How to Answer a Bad Review",
     description:
