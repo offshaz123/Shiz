@@ -2,6 +2,8 @@ import { loadPriceChanges } from "@/lib/prices";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { bonusShowPlate, comebackDeliveryPrice, describe, delivery, deliveryPrice, money, sanitiseItem, unitPrice } from "@/lib/plates";
 import { claimComeback } from "@/lib/checkout-leads";
+import { REMOTE_SURCHARGE, countryName, internationalPrice, isCountry, isRemoteUk, isUkPostcode } from "@/lib/shipping";
+import { packlinkQuote } from "@/lib/packlink";
 import { field, orderRef, readUploads, sendToShop } from "@/lib/mail";
 import { isLiveSaleOn, site } from "@/lib/site";
 import { isDbConfigured } from "@/lib/db";
@@ -31,13 +33,21 @@ export async function POST(req: Request) {
     address2: field(form, "address2"),
     town: field(form, "town", 80),
     postcode: field(form, "postcode", 12).toUpperCase(),
+    country: isCountry(field(form, "country", 2)) ? field(form, "country", 2) : "GB",
   };
+  const abroad = customer.country !== "GB";
   if (!customer.name || !/^\S+@\S+\.\S+$/.test(customer.email) || !customer.phone)
     return Response.json({ error: "Please fill in your name, email and phone number." }, { status: 400 });
-  if (!isValidPhone(customer.phone))
-    return Response.json({ error: "Please enter a valid UK phone number, e.g. 07123 456789." }, { status: 400 });
+  // Abroad: an international number with its country code (e.g. +32 470 12 34 56).
+  if (abroad ? !/^(\+|00)[1-9][0-9]{6,14}$/.test(customer.phone.replace(/[\s()-]/g, "")) : !isValidPhone(customer.phone))
+    return Response.json(
+      { error: abroad ? "Please enter your phone number with its country code, e.g. +32 470 12 34 56." : "Please enter a valid UK phone number, e.g. 07123 456789." },
+      { status: 400 },
+    );
   if (!customer.address1 || !customer.town || !customer.postcode)
     return Response.json({ error: "Please fill in your delivery address." }, { status: 400 });
+  if (!abroad && !isUkPostcode(customer.postcode))
+    return Response.json({ error: "Please check your postcode: it doesn't look like a UK postcode (e.g. IG11 9XY)." }, { status: 400 });
   if (!form.get("entitled"))
     return Response.json({ error: "Please tick the box to confirm your order." }, { status: 400 });
 
@@ -58,6 +68,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "One free show plate per order, with a pair of plates. Please remove the extra free plate." }, { status: 400 });
 
   const option = delivery.find((d) => d.id === field(form, "delivery")) ?? delivery[0];
+  let deliveryName: string = option.name;
   // Show plates don't need documents; anything road legal does.
   const needsDocs = plates.some((i) => i.type !== "show");
   const docsLater = !needsDocs || Boolean(form.get("docsLater"));
@@ -91,6 +102,23 @@ export async function POST(req: Request) {
   // Free delivery is judged on what the plates cost after any discount.
   const afterDiscount = subtotal - discount;
   let shipping = deliveryPrice(option.id, afterDiscount);
+  // Abroad: Packlink's price for the address plus our markup, worked out
+  // here (never taken from the browser). Remote UK areas pay a little extra.
+  if (abroad) {
+    let quote: number | null = null;
+    try {
+      quote = await packlinkQuote(customer.country, customer.postcode, plates);
+    } catch (err) {
+      console.error(`Packlink quote for ${customer.country} failed`, err);
+    }
+    if (quote === null)
+      return Response.json({ error: "We couldn't get a delivery price to that address. Please check the postcode, or message us on WhatsApp and we'll help." }, { status: 400 });
+    shipping = internationalPrice(quote);
+    deliveryName = `International Tracked (${countryName(customer.country)})`;
+  } else if (isRemoteUk(customer.postcode)) {
+    shipping += REMOTE_SURCHARGE;
+    deliveryName = `${option.name} + remote area`;
+  }
   // The reminder email's offer: checked and used up here, on the server, for
   // the email it was sent to only. Free tracked delivery + a free show plate.
   const comebackToken = field(form, "comeback", 40);
@@ -106,14 +134,14 @@ export async function POST(req: Request) {
         { error: "Your welcome back offer has ended, was already used, or is for a different email. Press Pay again to order at the normal price.", comeback: "ended" },
         { status: 400 },
       );
-    shipping = comebackDeliveryPrice(option.id, afterDiscount);
+    if (!abroad) shipping = comebackDeliveryPrice(option.id, afterDiscount) + (isRemoteUk(customer.postcode) ? REMOTE_SURCHARGE : 0);
     const gift = bonusShowPlate(plates);
     if (gift) plates.push(gift);
   }
   const total = subtotal + shipping;
   // Free plates stay on the order but aren't sent to Stripe as £0 lines.
   const lines = plates.filter((i) => unitPrice(i) > 0).map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));
-  if (shipping) lines.push({ name: option.name, amount: shipping, qty: 1 });
+  if (shipping) lines.push({ name: deliveryName, amount: shipping, qty: 1 });
   const baseUrl = requestBaseUrl(req);
 
   if (!isDbConfigured()) return legacyOrder({ customer, plates, option, total, needsDocs, hasDocs, uploads: uploads.attachments, lines, baseUrl });
@@ -139,8 +167,9 @@ export async function POST(req: Request) {
       address2: customer.address2,
       town: customer.town,
       postcode: customer.postcode,
+      country: customer.country,
       items: plates,
-      delivery_name: option.name,
+      delivery_name: deliveryName,
       delivery_price: shipping,
       subtotal,
       discount_code: discountCode,

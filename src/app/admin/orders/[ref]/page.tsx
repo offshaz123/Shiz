@@ -6,6 +6,7 @@ import { requireAdmin, fmtDateTime } from "@/lib/admin";
 import { AdminShell } from "@/components/AdminShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AdminOrderActions } from "@/components/AdminOrderActions";
+import { countryName } from "@/lib/shipping";
 import { PacklinkSend } from "@/components/PacklinkSend";
 import { courierTracking, isPacklinkConfigured, packlinkCost, syncTrackingFromPacklink } from "@/lib/packlink";
 import { PlatePreview } from "@/components/PlatePreview";
@@ -215,6 +216,12 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
               {order.address2 && `, ${order.address2}`}
               <br />
               {order.town} {order.postcode}
+              {order.country !== "GB" && (
+                <>
+                  <br />
+                  <strong>🌍 {countryName(order.country)}</strong>
+                </>
+              )}
             </p>
             <p className="mt-2 text-xs text-muted">{order.user_id ? "Has an account" : "Guest checkout"}</p>
             <a

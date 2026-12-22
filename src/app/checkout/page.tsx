@@ -11,6 +11,7 @@ import { AddressFields } from "@/components/AddressFields";
 import { type DeliveryId, FREE_DELIVERY_FROM, bonusShowPlate, comebackDeliveryPrice, delivery, deliveryPrice as basePrice, describe, money, unitPrice } from "@/lib/plates";
 import { type Comeback, clearComeback, readComeback } from "@/lib/comeback";
 import { OpenOrderNote, rememberOpenOrder } from "@/components/OpenOrderNote";
+import { REMOTE_SURCHARGE, countries, isRemoteUk } from "@/lib/shipping";
 import { KlarnaNote } from "@/components/Klarna";
 import { suggestEmail } from "@/lib/email-typo";
 
@@ -94,6 +95,41 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, ready, subtotal } = useCart();
   const [deliveryId, setDeliveryId] = useState<DeliveryId>("standard");
+  // Where it's going: the UK (fixed prices, a little extra for remote areas)
+  // or Europe (Packlink's price for the address, asked for as they type).
+  const [country, setCountry] = useState("GB");
+  const [postcode, setPostcode] = useState("");
+  const [quote, setQuote] = useState<{ state: "idle" | "loading" | "ok" | "error"; price?: number; name?: string; error?: string }>({ state: "idle" });
+  const abroad = country !== "GB";
+  useEffect(() => {
+    if (!abroad) return;
+    const pc = postcode.trim();
+    if (pc.length < 3) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- no postcode yet, nothing to price
+      setQuote({ state: "idle" });
+      return;
+    }
+    const ctrl = new AbortController();
+    const t = setTimeout(async () => {
+      setQuote({ state: "loading" });
+      try {
+        const res = await fetch("/api/delivery-quote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ country, postcode: pc, items }),
+          signal: ctrl.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        setQuote(res.ok ? { state: "ok", price: data.price, name: data.name } : { state: "error", error: data.error ?? "We couldn't price delivery to that address." });
+      } catch {
+        if (!ctrl.signal.aborted) setQuote({ state: "error", error: "We couldn't price delivery right now." });
+      }
+    }, 700);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [abroad, country, postcode, items]);
   // Documents are uploaded after paying unless the customer chooses to add them now.
   const [later, setLater] = useState(true);
   const [sending, setSending] = useState(false);
@@ -159,8 +195,11 @@ export default function CheckoutPage() {
 
   const discount = applied?.discount ?? 0;
   // Free delivery is judged on the plates after any discount (as the server does).
-  const deliveryPrice = priceFor(deliveryId, subtotal - discount);
+  const remote = !abroad && isRemoteUk(postcode);
+  const surcharge = remote ? REMOTE_SURCHARGE : 0;
+  const deliveryPrice = abroad ? (quote.price ?? 0) : priceFor(deliveryId, subtotal - discount) + surcharge;
   const total = subtotal - discount + deliveryPrice;
+  const canPay = !abroad || quote.state === "ok";
 
   async function applyCode() {
     if (!codeInput.trim()) return;
@@ -194,6 +233,7 @@ export default function CheckoutPage() {
     const form = new FormData(e.currentTarget);
     form.set("items", JSON.stringify(items));
     form.set("delivery", deliveryId);
+    form.set("country", country);
     form.set("discount", applied?.code ?? "");
     form.set("src", orderSource() ?? "");
     if (comeback) form.set("comeback", comeback.t);
@@ -273,9 +313,35 @@ export default function CheckoutPage() {
           </Section>
 
           <Section n={2} title="Delivery address">
-            <AddressFields initial={savedAddress} />
+            <label className="mb-4 block">
+              <span className="mb-1.5 block text-sm font-semibold">Country</span>
+              <select className="field" name="country-select" value={country} onChange={(e) => setCountry(e.target.value)} autoComplete="country">
+                {countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {abroad && (
+              <p className="mb-4 rounded-xl bg-[#f5f8ff] p-3 text-sm">
+                🌍 We post to Europe with tracking. The delivery price comes from the courier for your address, shown below once you add your postcode. Use your phone number with its country code (e.g. +32…).
+              </p>
+            )}
+            <AddressFields initial={savedAddress} country={country} onPostcode={setPostcode} />
             <fieldset className="mt-6">
               <legend className="mb-2 text-sm font-semibold">Delivery option</legend>
+              {abroad ? (
+                <div className="option" aria-pressed="true">
+                  <span className="flex justify-between font-semibold">
+                    {quote.name ?? "International Tracked"}
+                    <span>{quote.state === "ok" && quote.price ? money(quote.price) : quote.state === "loading" ? "Checking…" : "-"}</span>
+                  </span>
+                  <span className="block text-sm text-muted">
+                    {quote.state === "error" ? quote.error : quote.state === "idle" ? "Add your postcode to see the price." : "Tracked, usually 3–7 working days."}
+                  </span>
+                </div>
+              ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {delivery.map((d) => (
                   <button
@@ -287,17 +353,23 @@ export default function CheckoutPage() {
                   >
                     <span className="flex justify-between font-semibold">
                       {d.name}
-                      <span>{priceFor(d.id, subtotal - discount) ? money(priceFor(d.id, subtotal - discount)) : "FREE"}</span>
+                      <span>{priceFor(d.id, subtotal - discount) + surcharge ? money(priceFor(d.id, subtotal - discount) + surcharge) : "FREE"}</span>
                     </span>
                     <span className="block text-sm text-muted">{d.note}</span>
                   </button>
                 ))}
               </div>
-              <p className="mt-2 text-sm text-muted">
+              )}
+              {remote && (
+                <p className="mt-2 text-sm font-semibold text-[#8a4a12]">
+                  +{money(REMOTE_SURCHARGE)} for your area (Northern Ireland, Highlands &amp; islands): couriers charge more to reach it.
+                </p>
+              )}
+              {!abroad && <p className="mt-2 text-sm text-muted">
                 {subtotal - discount >= FREE_DELIVERY_FROM
                   ? "Your order qualifies for FREE tracked delivery."
                   : `Free tracked delivery on orders of ${money(FREE_DELIVERY_FROM)} or more (after any discount). Spend ${money(FREE_DELIVERY_FROM - (subtotal - discount))} more to qualify.`}
-              </p>
+              </p>}
             </fieldset>
           </Section>
 
@@ -454,7 +526,7 @@ export default function CheckoutPage() {
             </p>
           )}
           <KlarnaNote amount={total} className="mt-4" />
-          <button type="submit" className="btn btn-gold mt-5 w-full" disabled={sending}>
+          <button type="submit" className="btn btn-gold mt-5 w-full" disabled={sending || !canPay}>
             {sending ? "Placing order…" : `Pay ${money(total)}`}
           </button>
           <p className="mt-3 text-center text-xs text-muted">Secure checkout. Choose card, Apple Pay, Google Pay or Klarna on the next page. Your documents are only used to verify your order.</p>

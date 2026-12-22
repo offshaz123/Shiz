@@ -69,6 +69,8 @@ export type Order = {
   packlink_cost: number | null;
   // What the shop paid to post it another way (e.g. its own label), in pence.
   postage_cost: number | null;
+  // Two-letter country code (GB = United Kingdom).
+  country: string;
   delivered_at: Date | null;
   // Where the customer came from (lib/sources.ts), if they accepted cookies.
   source: string | null;
@@ -89,17 +91,17 @@ function parse(row: Row): Order {
 
 const COLUMNS = `id, ref, user_id, status, customer_name, email, phone, address1, address2, town, postcode, items,
   delivery_name, delivery_price, subtotal, discount_code, discount, total, amount_paid, card_brand, card_last4, stripe_session_id,
-  docs_status, tracking_number, tracking_carrier, packlink_ref, packlink_error, packlink_cost, postage_cost, delivered_at, source, created_at, paid_at`;
+  docs_status, tracking_number, tracking_carrier, packlink_ref, packlink_error, packlink_cost, postage_cost, country, delivered_at, source, created_at, paid_at`;
 
 export async function createOrder(
   o: Omit<Order, "id" | "created_at" | "paid_at" | "amount_paid" | "card_brand" | "card_last4" | "stripe_session_id" | "tracking_number" | "tracking_carrier" | "packlink_ref" | "packlink_error" | "packlink_cost" | "postage_cost" | "delivered_at" | "source">,
 ) {
   const res = await execute(
-    `INSERT INTO orders (ref, user_id, status, customer_name, email, phone, address1, address2, town, postcode,
+    `INSERT INTO orders (ref, user_id, status, customer_name, email, phone, address1, address2, town, postcode, country,
       items, delivery_name, delivery_price, subtotal, discount_code, discount, total, docs_status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      o.ref, o.user_id, o.status, o.customer_name, o.email, o.phone, o.address1, o.address2, o.town, o.postcode,
+      o.ref, o.user_id, o.status, o.customer_name, o.email, o.phone, o.address1, o.address2, o.town, o.postcode, o.country,
       JSON.stringify(o.items), o.delivery_name, o.delivery_price, o.subtotal, o.discount_code, o.discount, o.total, o.docs_status,
     ],
   );

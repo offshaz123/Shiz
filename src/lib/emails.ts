@@ -1,8 +1,12 @@
+import { countryName } from "./shipping";
 import { describe, money, sizeOf, unitPrice, type CartItem } from "./plates";
 import { currentSeason } from "./seasonal";
 import { site, whatsappHref } from "./site";
 import { trackingLink } from "./tracking";
 import type { Order } from "./orders";
+
+// The country after the address, for orders posted abroad.
+const abroadLine = (o: { country?: string }) => (o.country && o.country !== "GB" ? `, ${countryName(o.country)}` : "");
 
 // Email templates. Email apps only understand simple, old-style HTML
 // (tables and inline styles), so that's what this uses.
@@ -168,7 +172,7 @@ export function customerOrderEmail(o: Order, images: ImageMode = "web") {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;background:${CREAM};border:1px solid ${LINE};border-radius:12px;">
       <tr><td style="padding:16px 18px;">
         <p style="font:700 14px Arial,sans-serif;color:${GOLD};letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Delivering to</p>
-        <p style="font:15px/1.5 Arial,sans-serif;color:${INK};margin:0;">${esc(o.customer_name)}<br />${esc(o.address1)}${o.address2 ? `<br />${esc(o.address2)}` : ""}<br />${esc(o.town)} ${esc(o.postcode)}</p>
+        <p style="font:15px/1.5 Arial,sans-serif;color:${INK};margin:0;">${esc(o.customer_name)}<br />${esc(o.address1)}${o.address2 ? `<br />${esc(o.address2)}` : ""}<br />${esc(o.town)} ${esc(o.postcode)}${abroadLine(o)}</p>
       </td></tr>
     </table>
 
@@ -273,7 +277,7 @@ export function customerDispatchEmail(o: Order, images: ImageMode = "web") {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;background:${CREAM};border:1px solid ${LINE};border-radius:12px;">
       <tr><td style="padding:16px 18px;">
         <p style="font:700 14px Arial,sans-serif;color:${GOLD};letter-spacing:1px;text-transform:uppercase;margin:0 0 6px;">Sent to</p>
-        <p style="font:15px/1.5 Arial,sans-serif;color:${INK};margin:0;">${esc(o.customer_name)}<br />${esc(o.address1)}${o.address2 ? `<br />${esc(o.address2)}` : ""}<br />${esc(o.town)} ${esc(o.postcode)}</p>
+        <p style="font:15px/1.5 Arial,sans-serif;color:${INK};margin:0;">${esc(o.customer_name)}<br />${esc(o.address1)}${o.address2 ? `<br />${esc(o.address2)}` : ""}<br />${esc(o.town)} ${esc(o.postcode)}${abroadLine(o)}</p>
         <p style="font:14px Arial,sans-serif;color:${MUTED};margin:8px 0 0;">${esc(o.delivery_name)}</p>
       </td></tr>
     </table>
@@ -311,7 +315,7 @@ export function customerDispatchEmail(o: Order, images: ImageMode = "web") {
     "",
     ...o.items.map((i) => `- "${i.reg}" × ${i.qty}: ${describe(i)}`),
     "",
-    `Sent to: ${o.customer_name}, ${o.address1}${o.address2 ? `, ${o.address2}` : ""}, ${o.town} ${o.postcode}`,
+    `Sent to: ${o.customer_name}, ${o.address1}${o.address2 ? `, ${o.address2}` : ""}, ${o.town} ${o.postcode}${abroadLine(o)}`,
     `Delivery: ${o.delivery_name}`,
     ...(tracking ? ["", `${tracking.carrier} tracking number: ${tracking.number}`, `Track your parcel: ${tracking.url}`] : []),
     "",
@@ -417,7 +421,7 @@ export function shopOrderEmail(o: Order, docCount: number, images: ImageMode = "
     o.phone,
     o.address1,
     o.address2,
-    `${o.town} ${o.postcode}`,
+    `${o.town} ${o.postcode}${abroadLine(o)}`,
     "",
     `Open in admin: ${site.url}/admin/orders/${o.ref}`,
   ]
@@ -440,7 +444,7 @@ export function shopOrderEmail(o: Order, docCount: number, images: ImageMode = "
       ${row("Total", money(o.total), true)}
     </table>
     <p style="font:700 16px Arial,sans-serif;color:${INK};margin:20px 0 6px;">Customer</p>
-    <p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0;">${esc(o.customer_name)}<br /><a href="mailto:${esc(o.email)}" style="color:${GOLD};">${esc(o.email)}</a> · ${esc(o.phone)}<br />${esc(o.address1)}${o.address2 ? `, ${esc(o.address2)}` : ""}, ${esc(o.town)} ${esc(o.postcode)}</p>
+    <p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0;">${esc(o.customer_name)}<br /><a href="mailto:${esc(o.email)}" style="color:${GOLD};">${esc(o.email)}</a> · ${esc(o.phone)}<br />${esc(o.address1)}${o.address2 ? `, ${esc(o.address2)}` : ""}, ${esc(o.town)} ${esc(o.postcode)}${abroadLine(o)}</p>
     <p style="margin:20px 0 8px;">${button(`${site.url}/admin/orders/${o.ref}`, "Open in admin portal", INK)}</p>
     `,
     images,

@@ -60,9 +60,17 @@ type Parcel = { weight?: number; width?: number; length?: number; height?: numbe
 const pickDefault = <T extends { default_selection?: boolean }>(list: unknown) =>
   Array.isArray(list) ? ((list as T[]).find((x) => x.default_selection) ?? (list as T[])[0]) : undefined;
 
-// The order as a Packlink draft: the customer's address, the shop's default
-// address and parcel from the Packlink account, and our order number.
-async function draftFor(order: Order) {
+// The shop's default sender address and parcel from the Packlink account,
+// remembered for 10 minutes (quotes at checkout ask often).
+let senderCache: { at: number; value: Awaited<ReturnType<typeof readSender>> } | null = null;
+async function sender() {
+  if (senderCache && Date.now() - senderCache.at < 10 * 60_000) return senderCache.value;
+  const value = await readSender();
+  senderCache = { at: Date.now(), value };
+  return value;
+}
+
+async function readSender() {
   const [warehouses, parcels] = await Promise.all([
     call<unknown>("GET", "clients/warehouses"),
     call<Parcel[]>("GET", "users/parcels").catch(() => []),
@@ -83,10 +91,28 @@ async function draftFor(order: Order) {
     );
   const parcel = pickDefault<Parcel>(parcels);
   const box = parcel?.length && parcel.width && parcel.height && parcel.weight ? parcel : FALLBACK_BOX;
-  // Each pair after the first adds height and weight to the same envelope.
-  const pairs = order.items.reduce((n, i) => n + i.qty * (i.which === "pair" ? 1 : 0.5), 0);
+  return { from, fromZip, box };
+}
+
+// The parcel for these plates: each pair after the first adds height and
+// weight to the same envelope.
+function packageFor(items: Order["items"], box: Parcel) {
+  const pairs = items.reduce((n, i) => n + i.qty * (i.which === "pair" ? 1 : 0.5), 0);
   const extra = Math.max(0, Math.ceil(pairs) - 1);
+  return {
+    width: Math.ceil(box.width!),
+    height: Math.ceil(box.height! + extra * EXTRA_PAIR.height),
+    length: Math.ceil(box.length!),
+    weight: Math.round((box.weight! + extra * EXTRA_PAIR.weight) * 100) / 100,
+  };
+}
+
+// The order as a Packlink draft: the customer's address, the shop's default
+// address and parcel from the Packlink account, and our order number.
+async function draftFor(order: Order) {
+  const { from, fromZip, box } = await sender();
   const [first, ...rest] = order.customer_name.trim().split(/\s+/);
+  const abroad = (order.country ?? "GB") !== "GB";
 
   return {
     platform: "PRO",
@@ -98,7 +124,8 @@ async function draftFor(order: Order) {
     contentValue_currency: "GBP",
     content_second_hand: false,
     priority: false,
-    has_customs: false,
+    // Outside the UK a customs form is needed (filled in on Packlink).
+    has_customs: abroad,
     from: {
       name: text(from, "name", "first_name"),
       surname: text(from, "surname", "last_name"),
@@ -119,18 +146,11 @@ async function draftFor(order: Order) {
       street2: order.address2,
       zip_code: order.postcode,
       city: order.town,
-      country: "GB",
+      country: order.country ?? "GB",
       phone: order.phone,
       email: order.email,
     },
-    packages: [
-      {
-        width: Math.ceil(box.width!),
-        height: Math.ceil(box.height! + extra * EXTRA_PAIR.height),
-        length: Math.ceil(box.length!),
-        weight: Math.round((box.weight! + extra * EXTRA_PAIR.weight) * 100) / 100,
-      },
-    ],
+    packages: [packageFor(order.items, box)],
   };
 }
 
@@ -236,4 +256,41 @@ export async function packlinkCost(order: Order): Promise<number | null> {
     console.error(`Getting the Packlink price for ${order.ref} failed`, err instanceof Error ? err.message : err);
     return null;
   }
+}
+
+// Packlink's cheapest price (pence, including VAT) to post these plates to an
+// address abroad, for the checkout. Remembered for an hour per country,
+// postcode and parcel. Null if Packlink can't price it.
+const quotes = new Map<string, { at: number; pence: number | null }>();
+export async function packlinkQuote(country: string, zip: string, items: Order["items"]): Promise<number | null> {
+  if (!isPacklinkConfigured()) return null;
+  const { fromZip, box } = await sender();
+  const pkg = packageFor(items, box);
+  const key = `${country}|${zip.toUpperCase().replace(/\s+/g, "")}|${pkg.weight}|${pkg.height}`;
+  const hit = quotes.get(key);
+  if (hit && Date.now() - hit.at < 60 * 60_000) return hit.pence;
+  const q = new URLSearchParams({
+    "from[country]": "GB",
+    "from[zip]": fromZip,
+    "to[country]": country,
+    "to[zip]": zip.trim(),
+    "packages[0][width]": String(pkg.width),
+    "packages[0][height]": String(pkg.height),
+    "packages[0][length]": String(pkg.length),
+    "packages[0][weight]": String(pkg.weight),
+  });
+  const list = await call<unknown>("GET", `services?${q}`);
+  const services = Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
+  const n = (v: unknown) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+  const prices = services
+    .map((sv) => {
+      const p = sv.price && typeof sv.price === "object" ? (sv.price as Record<string, unknown>) : sv;
+      return n(p.total_price) || n(p.base_price) + (n(p.tax_price) || 0);
+    })
+    .filter((v) => Number.isFinite(v) && v > 0);
+  const pence = prices.length ? Math.round(Math.min(...prices) * 100) : null;
+  if (pence === null) console.warn(`No Packlink quote for ${country} ${zip.slice(0, 4)}…: ${services.length} services, first keys ${Object.keys(services[0] ?? {}).join(",").slice(0, 200)}`);
+  if (quotes.size > 500) quotes.clear();
+  quotes.set(key, { at: Date.now(), pence });
+  return pence;
 }

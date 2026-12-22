@@ -14,10 +14,17 @@ function newSession() {
 export function AddressFields({
   initial,
   required = true,
+  country = "GB",
+  onPostcode,
 }: {
   initial?: Partial<Address>;
   required?: boolean;
+  // Outside the UK the UK address and postcode look-ups are switched off.
+  country?: string;
+  // Told the postcode as it changes (the checkout prices delivery from it).
+  onPostcode?: (postcode: string) => void;
 }) {
+  const uk = country === "GB";
   const uid = useId();
   const listId = `${uid}-list`;
   const [addr, setAddr] = useState<Address>({
@@ -46,9 +53,13 @@ export function AddressFields({
     }));
   }, [initial]);
 
+  useEffect(() => {
+    onPostcode?.(addr.postcode);
+  }, [addr.postcode, onPostcode]);
+
   // Ask for suggestions a moment after the customer stops typing.
   useEffect(() => {
-    if (!enabled || !typed.current) return;
+    if (!enabled || !uk || !typed.current) return;
     const q = addr.address1.trim();
     if (q.length < 3) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- clear the list for short input
@@ -73,7 +84,7 @@ export function AddressFields({
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [addr.address1, enabled]);
+  }, [addr.address1, enabled, uk]);
 
   // Close the list when clicking elsewhere.
   useEffect(() => {
@@ -106,7 +117,7 @@ export function AddressFields({
 
   async function lookupPostcode() {
     const pc = addr.postcode.trim();
-    if (pc.length < 5) return;
+    if (!uk || pc.length < 5) return;
     try {
       const res = await fetch(`/api/address/postcode?pc=${encodeURIComponent(pc)}`);
       const { result } = await res.json();
@@ -211,7 +222,7 @@ export function AddressFields({
         />
       </label>
       <label className="block">
-        {label("Postcode", !required)}
+        {label(uk ? "Postcode" : "Postcode / ZIP", !required)}
         <input
           className="field uppercase"
           name="postcode"

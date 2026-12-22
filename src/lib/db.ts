@@ -276,6 +276,8 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["plate_listings", "user_id", "INT NULL"],
   // What the shop paid to post an order itself (not through Packlink), in pence.
   ["orders", "postage_cost", "INT NULL"],
+  // Where the order is posted (two-letter country code; GB for the UK).
+  ["orders", "country", "VARCHAR(2) NOT NULL DEFAULT 'GB'"],
   // The checkout-leaver email's offer (free delivery + free show plate), 24 hours.
   ["checkout_leads", "offer_token", "CHAR(32) NULL"],
   ["checkout_leads", "offer_until", "DATETIME NULL"],
