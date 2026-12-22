@@ -1,0 +1,56 @@
+import { isLiveSaleOn, liveSale, site } from "@/lib/site";
+
+// The banner for TikTok LIVE Studio (Add source → window/screen capture, or a
+// browser source): the offer, the code and a countdown, moving on its own.
+// A plain page with no site header, so it can sit over the camera.
+// TikTok covers the bottom of the screen with comments, so it sits near the
+// top by default (?pos=bottom to move it). ?bg=green gives a green background for "chroma key" if the app has it.
+export function GET(req: Request) {
+  const url = new URL(req.url);
+  const top = url.searchParams.get("pos") !== "bottom";
+  const bg = url.searchParams.get("bg") === "green" ? "#00ff00" : "transparent";
+  const sale = Boolean(liveSale && isLiveSaleOn());
+  const code = liveSale?.code ?? "";
+  const ends = sale ? Date.parse(liveSale!.ends) : 0;
+  const lines = [
+    sale ? "🎁 FREE show plate with any 3D or 4D pair" : "🎁 FREE surprise gift in every order",
+    code ? `💷 10% OFF with code <b>${code}</b>` : "",
+    `👉 Order at <b>${site.url.replace(/^https?:\/\//, "")}</b> · link in bio`,
+    "⚡ Ordered before 2pm? Dispatched same day",
+    "✅ DVLA registered number plate supplier",
+  ].filter(Boolean);
+  const html = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>PlatedUp LIVE banner</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:${bg};height:100%;font-family:"Arial Black",Arial,Helvetica,sans-serif;font-weight:900;overflow:hidden}
+.wrap{position:fixed;left:3vw;right:3vw;${top ? "top:13vh" : "bottom:3vh"};display:grid;gap:1.4vh}
+.top{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:2vw}
+.logo{background:linear-gradient(135deg,#f7e08a,#c9a227 45%,#fff2b0 60%,#b8901f);border:.5vh solid #111;border-radius:1.2vh;padding:.6vh 2.4vw;font-size:3.8vh;color:#111;letter-spacing:.08em;box-shadow:0 1vh 3vh rgba(0,0,0,.4)}
+.live{white-space:nowrap;background:#fe2c55;color:#fff;border-radius:99px;padding:.8vh 3vw;font-size:2.4vh;animation:pulse 1.4s infinite}
+.bar{position:relative;overflow:hidden;background:linear-gradient(90deg,#141008,#2a2112);border:.4vh solid #c9a227;border-radius:2vh;height:11vh;box-shadow:0 1vh 4vh rgba(0,0,0,.5)}
+.bar::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,240,180,.35) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.5s infinite}
+.msg{position:absolute;inset:0;font-size:3.4vh !important;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3vw;color:#fff;font-size:4vh;opacity:0;transform:translateY(60%);transition:all .6s}
+.msg.on{opacity:1;transform:none}
+.msg b{color:#f7d65a}
+.count{justify-self:center;background:rgba(0,0,0,.75);color:#fff;border-radius:99px;padding:.6vh 2.4vw;font-family:Arial,sans-serif;font-weight:700;font-size:2.4vh}
+.count b{color:#f7d65a;font-variant-numeric:tabular-nums}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+</style></head><body>
+<div class="wrap">
+  <div class="top"><div class="logo">PLATEDUP</div><div class="live">● LIVE NOW</div></div>
+  <div class="bar">${lines.map((l, i) => `<div class="msg${i === 0 ? " on" : ""}"><span>${l}</span></div>`).join("")}</div>
+  ${ends ? `<div class="count">Offer ends in <b id="c"></b></div>` : ""}
+</div>
+<script>
+var m=document.querySelectorAll(".msg"),i=0;
+setInterval(function(){m[i].classList.remove("on");i=(i+1)%m.length;m[i].classList.add("on")},4000);
+var e=${ends},c=document.getElementById("c");
+function t(){if(!c)return;var s=Math.max(0,Math.floor((e-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60),se=s%60;
+c.textContent=(d?d+"d ":"")+h+"h "+("0"+mi).slice(-2)+"m "+("0"+se).slice(-2)+"s"}
+t();setInterval(t,1000);
+setTimeout(function(){location.reload()},1800000);
+</script></body></html>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
