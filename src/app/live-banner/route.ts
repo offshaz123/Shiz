@@ -11,7 +11,9 @@ export function GET(req: Request) {
   const bg = url.searchParams.get("bg") === "green" ? "#00ff00" : "transparent";
   const sale = Boolean(liveSale && isLiveSaleOn());
   const code = liveSale?.code ?? "";
-  const ends = sale ? Date.parse(liveSale!.ends) : 0;
+  // The countdown is how long the live has left: 2 hours from when the banner
+  // loads (?mins=90 for another length). Refreshing the banner starts it again.
+  const mins = Math.min(600, Math.max(5, Number(url.searchParams.get("mins")) || 120));
   const lines = [
     sale ? "🎁 FREE show plate with any 3D or 4D pair" : "🎁 FREE surprise gift in every order",
     code ? `💷 10% OFF with code <b>${code}</b>` : "",
@@ -41,16 +43,15 @@ html,body{background:${bg};height:100%;font-family:"Arial Black",Arial,Helvetica
 <div class="wrap">
   <div class="top"><div class="logo">PLATEDUP</div><div class="live">● LIVE NOW</div></div>
   <div class="bar">${lines.map((l, i) => `<div class="msg${i === 0 ? " on" : ""}"><span>${l}</span></div>`).join("")}</div>
-  ${ends ? `<div class="count">Offer ends in <b id="c"></b></div>` : ""}
+  <div class="count" id="cw">This LIVE ends in <b id="c"></b></div>
 </div>
 <script>
 var m=document.querySelectorAll(".msg"),i=0;
 setInterval(function(){m[i].classList.remove("on");i=(i+1)%m.length;m[i].classList.add("on")},4000);
-var e=${ends},c=document.getElementById("c");
-function t(){if(!c)return;var s=Math.max(0,Math.floor((e-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60),se=s%60;
+var e=Date.now()+${mins}*60000,c=document.getElementById("c"),cw=document.getElementById("cw");
+function t(){var s=Math.max(0,Math.floor((e-Date.now())/1000));if(!s){cw.textContent="Last chance: LIVE ending soon";return}var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60),se=s%60;
 c.textContent=(d?d+"d ":"")+h+"h "+("0"+mi).slice(-2)+"m "+("0"+se).slice(-2)+"s"}
 t();setInterval(t,1000);
-setTimeout(function(){location.reload()},1800000);
 </script></body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
