@@ -13,6 +13,8 @@ type Cart = {
   remove: (id: string) => void;
   setFixing: (id: string, fixing: FixingId) => void;
   clear: () => void;
+  // Puts back a saved basket (the reminder email's link).
+  replaceAll: (items: CartItem[]) => void;
 };
 
 const CartContext = createContext<Cart | null>(null);
@@ -59,6 +61,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, fixing } : i)));
   }, []);
   const clear = useCallback(() => setItems([]), []);
+  const replaceAll = useCallback((next: CartItem[]) => {
+    setItems(next.map((i) => ({ ...i, id: crypto.randomUUID() })));
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -71,8 +76,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove,
       setFixing,
       clear,
+      replaceAll,
     }),
-    [items, ready, add, setQty, remove, setFixing, clear],
+    [items, ready, add, setQty, remove, setFixing, clear, replaceAll],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

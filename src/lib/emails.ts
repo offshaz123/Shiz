@@ -456,7 +456,7 @@ export function shopOrderEmail(o: Order, docCount: number, images: ImageMode = "
 // Sent once when someone reached payment but didn't finish (their Stripe
 // checkout expired after an hour). The button starts a fresh payment for the
 // same order; with freeDelivery, delivery is free if they finish within 24 hours.
-export function customerReminderEmail(o: Order, resumeUrl: string, images: ImageMode = "web", freeDelivery = false) {
+export function customerReminderEmail(o: Order, resumeUrl: string, images: ImageMode = "web", freeDelivery = false, giftReg: string | null = null) {
   const offerTotal = freeDelivery ? o.total - o.delivery_price : o.total;
   const first = o.customer_name.split(" ")[0] || "there";
   const plates = o.items.reduce((n, i) => n + i.qty, 0);
@@ -467,19 +467,20 @@ export function customerReminderEmail(o: Order, resumeUrl: string, images: Image
 
   const html = layout(
     "Your plates are still waiting",
-    freeDelivery
-      ? `${first}, finish your order in the next 24 hours and delivery is on us.`
+    freeDelivery || giftReg
+      ? `${first}, finish your order in the next 24 hours: ${[freeDelivery && "FREE delivery", giftReg && "a FREE show plate"].filter(Boolean).join(" + ")}.`
       : `${first}, your ${plates === 1 ? "plate is" : "plates are"} saved and ready to order.`,
     `
     <p style="font:700 26px Arial,sans-serif;color:${INK};margin:0 0 6px;">Your plates are still waiting, ${esc(first)}</p>
     <p style="font:15px/1.6 Arial,sans-serif;color:${MUTED};margin:0 0 20px;">You started an order on ${site.name} but didn't get as far as paying. We've saved your ${plates === 1 ? "plate" : "plates"} exactly as you designed ${plates === 1 ? "it" : "them"}, so you can finish in one click.</p>
 
     ${
-      freeDelivery
+      freeDelivery || giftReg
         ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:${GOLD};border-radius:12px;">
       <tr><td style="padding:16px 18px;text-align:center;">
-        <p style="font:700 20px Arial,sans-serif;color:${INK};margin:0 0 4px;">🚚 FREE delivery if you check out now</p>
-        <p style="font:14px/1.5 Arial,sans-serif;color:${INK};margin:0;">Complete your order in the next 24 hours and we'll take the ${money(o.delivery_price)} delivery off. Just use the button below.</p>
+        <p style="font:700 20px Arial,sans-serif;color:${INK};margin:0 0 6px;">🎁 Finish your order in the next 24 hours</p>
+        <p style="font:700 16px/1.5 Arial,sans-serif;color:${INK};margin:0;">${freeDelivery ? `🚚 FREE delivery (we take the ${money(o.delivery_price)} off)` : ""}${freeDelivery && giftReg ? "<br>+ " : ""}${giftReg ? `a FREE show plate of <strong>${esc(giftReg)}</strong> to put up at home` : ""}</p>
+        <p style="font:13px/1.5 Arial,sans-serif;color:${INK};margin:8px 0 0;">Just use the button below. It's all added for you.</p>
       </td></tr>
     </table>`
         : ""
@@ -492,8 +493,8 @@ export function customerReminderEmail(o: Order, resumeUrl: string, images: Image
       ${row("Total", money(offerTotal), true)}
     </table>
 
-    <p style="margin:24px 0 8px;text-align:center;">${button(resumeUrl, freeDelivery ? "Claim my free delivery" : "Complete my order", GOLD)}</p>
-    <p style="font:13px/1.5 Arial,sans-serif;color:${MUTED};margin:0 0 20px;text-align:center;">Secure payment by Stripe${freeDelivery ? ". Free delivery applies for 24 hours from this email" : ""}${o.discount_code ? `. Your ${esc(o.discount_code)} discount is still applied` : ""}. Orders before ${site.dispatchCutoff} on a working day are dispatched the same day.</p>
+    <p style="margin:24px 0 8px;text-align:center;">${button(resumeUrl, freeDelivery || giftReg ? "Claim my offer" : "Complete my order", GOLD)}</p>
+    <p style="font:13px/1.5 Arial,sans-serif;color:${MUTED};margin:0 0 20px;text-align:center;">Secure payment by Stripe${freeDelivery || giftReg ? ". The offer is for 24 hours from this email" : ""}${o.discount_code ? `. Your ${esc(o.discount_code)} discount is still applied` : ""}. Orders before ${site.dispatchCutoff} on a working day are dispatched the same day.</p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0;background:#f1faf3;border:1px solid #cfe6d4;border-radius:12px;">
       <tr><td style="padding:16px 18px;">
@@ -517,7 +518,7 @@ export function customerReminderEmail(o: Order, resumeUrl: string, images: Image
     `${o.delivery_name}: ${freeDelivery ? `FREE (was ${money(o.delivery_price)})` : o.delivery_price ? money(o.delivery_price) : "Free"}`,
     `Total: ${money(offerTotal)}`,
     "",
-    freeDelivery ? "Claim FREE delivery (for the next 24 hours):" : "",
+    freeDelivery || giftReg ? `Finish in the next 24 hours: ${[freeDelivery && "FREE delivery", giftReg && `a FREE show plate of ${giftReg}`].filter(Boolean).join(" + ")}:` : "",
     `Complete your order: ${resumeUrl}`,
     "",
     `Questions? WhatsApp us: ${helpHref}`,
@@ -527,7 +528,7 @@ export function customerReminderEmail(o: Order, resumeUrl: string, images: Image
     .join("\n");
 
   return {
-    subject: freeDelivery ? `${first}, free delivery on your plates for 24 hours` : `${first}, your plates are still waiting`,
+    subject: giftReg ? `${first}, a FREE show plate${freeDelivery ? " + free delivery" : ""} if you finish today` : freeDelivery ? `${first}, free delivery on your plates for 24 hours` : `${first}, your plates are still waiting`,
     html,
     text,
   };
@@ -625,19 +626,27 @@ export function customerCollectedEmail(o: Order) {
 // pressing Pay (lib/checkout-leads). The button reopens their plate in the builder.
 export function checkoutLeadEmail(name: string | null, items: CartItem[], link: string) {
   const first = (name ?? "").trim().split(" ")[0] || "there";
-  const plates = items.reduce((n, i) => n + i.qty, 0);
+  const base = items.find((i) => i.type === "legal" && !i.keepsake) ?? items[0];
+  const giftReg = base?.reg ?? "";
   const list = items
     .map((i) => `<tr><td style="padding:6px 0;font:15px Arial,sans-serif;color:${INK};"><strong>${esc(i.reg)}</strong> · ${esc(describe(i))}</td><td style="padding:6px 0;font:700 15px Arial,sans-serif;color:${INK};text-align:right;">${money(unitPrice(i) * i.qty)}</td></tr>`)
     .join("");
   const html = layout(
     "Your plates are still waiting",
-    `${first}, your ${plates === 1 ? "plate is" : "plates are"} saved and ready to order.`,
+    `${first}, finish today: FREE delivery + a FREE show plate.`,
     `
     <p style="font:700 26px Arial,sans-serif;color:${INK};margin:0 0 6px;">Your plates are still waiting, ${esc(first)}</p>
     <p style="font:15px/1.6 Arial,sans-serif;color:${MUTED};margin:0 0 18px;">You were nearly done at the checkout on ${site.name}. Here's what you designed:</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:${GOLD};border-radius:12px;">
+      <tr><td style="padding:16px 18px;text-align:center;">
+        <p style="font:700 20px Arial,sans-serif;color:${INK};margin:0 0 6px;">🎁 Finish your order in the next 24 hours</p>
+        <p style="font:700 16px/1.5 Arial,sans-serif;color:${INK};margin:0;">🚚 FREE tracked delivery<br>+ a FREE show plate of <strong>${esc(giftReg)}</strong> to put up at home</p>
+        <p style="font:13px/1.5 Arial,sans-serif;color:${INK};margin:8px 0 0;">Press the button: your plates are back in your basket and the offer is added at checkout when you use this email address.</p>
+      </td></tr>
+    </table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>
-    <p style="margin:22px 0 8px;text-align:center;">${button(link, "Finish my order", GOLD)}</p>
-    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">Use <strong>${currentSeason().code}</strong> for 10% off. Pay now and send your V5C afterwards; it takes a minute.</p>
+    <p style="margin:22px 0 8px;text-align:center;">${button(link, "Claim my offer", GOLD)}</p>
+    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">Use <strong>${currentSeason().code}</strong> for 10% off too. Pay now and send your V5C afterwards; it takes a minute.</p>
     <p style="font:12px/1.5 Arial,sans-serif;color:${MUTED};margin:20px 0 0;">We've sent this one reminder because you started an order on our website. We won't email you about it again.</p>
     `,
     "web",
@@ -647,12 +656,13 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
     `You were nearly done at the checkout on ${site.name}:`,
     ...items.map((i) => `- "${i.reg}": ${describe(i)} (${money(unitPrice(i) * i.qty)})`),
     "",
-    `Finish your order: ${link}`,
+    `Finish in the next 24 hours: FREE tracked delivery + a FREE show plate of ${giftReg}`,
+    `Claim it: ${link}`,
     `Use ${currentSeason().code} for 10% off. Pay now and send your V5C afterwards.`,
     "",
     "We've sent this one reminder because you started an order on our website. We won't email you about it again.",
   ].join("\n");
-  return { subject: `${first}, your plates are still waiting`, html, text };
+  return { subject: `${first}, FREE delivery + a FREE show plate if you finish today`, html, text };
 }
 
 // Admin → Reviews → "Ask for reviews": a short, friendly request.

@@ -330,6 +330,25 @@ export function deliveryPrice(id: DeliveryId, subtotal: number) {
   return option.price;
 }
 
+// "Come back and finish" offer (reminder emails): tracked delivery is free;
+// next day costs only the difference.
+export function comebackDeliveryPrice(id: DeliveryId, subtotal: number) {
+  return Math.max(0, deliveryPrice(id, subtotal) - deliveryPrice("standard", subtotal));
+}
+
+// The reminder emails' gift: one FREE yellow show plate of their reg, added
+// by the server only (never from the basket). None if the order already has
+// a free plate, so offers don't stack.
+export const BONUS_ID = "bonus-show-plate";
+export function bonusShowPlate(items: CartItem[]): CartItem | null {
+  if (items.some((i) => i.freePlate)) return null;
+  const base = items.find((i) => i.type === "legal" && !i.keepsake) ?? items[0];
+  if (!base) return null;
+  const reg = plateText({ type: "show", reg: base.reg }).slice(0, 12);
+  if (!reg) return null;
+  return { type: "show", id: BONUS_ID, reg, size: "standard", material: "standard", style: "standard", which: "rear", badge: "none", border: "none", fixing: "none", qty: 1, freePlate: true };
+}
+
 
 export type PlateConfig = {
   type: PlateType;
@@ -452,7 +471,7 @@ export function describe(c: PlateConfig) {
   if (sizeOf(c).id !== "standard") parts.push(sizeOf(c).short);
   parts.push(style.name);
   if (c.material === "premium") parts.push("Premium Acrylic");
-  if (c.freePlate) parts.push(`FREE ${c.which === "front" ? "white" : "yellow"} show plate (TikTok Live Sale)`);
+  if (c.freePlate) parts.push(`FREE ${c.which === "front" ? "white" : "yellow"} show plate${"id" in c && c.id === BONUS_ID ? " (gift for finishing your order)" : " (TikTok Live Sale)"}`);
   else if (c.keepsake) parts.push(`1 ${c.which === "front" ? "white" : "yellow"} plate to display`);
   else parts.push(which.name);
   const badge = badges.find((b) => b.id === c.badge)!;

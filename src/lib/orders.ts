@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { execute, query } from "./db";
-import { type CartItem, describe, sanitiseSavedItem, unitPrice } from "./plates";
+import { type CartItem, bonusShowPlate, describe, sanitiseSavedItem, unitPrice } from "./plates";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { site } from "./site";
 import { readFile } from "node:fs/promises";
@@ -215,7 +215,8 @@ export async function markExpired(ref: string) {
 
 // The Stripe checkout lines for an order already saved.
 export function checkoutLines(o: Pick<Order, "items" | "delivery_name" | "delivery_price">) {
-  const lines = o.items.map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));
+  // Free plates stay on the order but aren't sent to Stripe as £0 lines.
+  const lines = o.items.filter((i) => unitPrice(i) > 0).map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));
   if (o.delivery_price) lines.push({ name: o.delivery_name, amount: o.delivery_price, qty: 1 });
   return lines;
 }
@@ -235,15 +236,13 @@ export async function sendCheckoutReminder(ref: string) {
   );
   if (recent.length) return;
   const token = randomBytes(16).toString("hex");
-  // Free delivery if they finish within 24 hours (the resume link applies it).
+  // Finish within 24 hours: free delivery and a free show plate (the resume
+  // link applies them, lib claimFreeDelivery).
   const freeDelivery = order.delivery_price > 0;
-  await execute(
-    `UPDATE orders SET resume_token = ?, free_delivery_until = ${freeDelivery ? "NOW() + INTERVAL 24 HOUR" : "NULL"} WHERE id = ?`,
-    [token, order.id],
-  );
+  await execute("UPDATE orders SET resume_token = ?, free_delivery_until = NOW() + INTERVAL 24 HOUR WHERE id = ?", [token, order.id]);
   const resumeUrl = `${site.url}/complete-order?ref=${encodeURIComponent(order.ref)}&t=${token}`;
   const images = await emailImages(order);
-  const email = customerReminderEmail(order, resumeUrl, images ? "inline" : "web", freeDelivery);
+  const email = customerReminderEmail(order, resumeUrl, images ? "inline" : "web", freeDelivery, bonusShowPlate(order.items)?.reg ?? null);
   const openToken = newToken();
   try {
     await sendMail({ to: order.email, subject: email.subject, text: email.text, html: withOpenTracker(email.html, openToken), attachments: images ?? [] });
@@ -266,8 +265,19 @@ export async function claimFreeDelivery(order: Order) {
     [order.id],
   );
   if (res.affectedRows === 1) await logOrderEvent(order.ref, "free_delivery");
-  const now = res.affectedRows === 1 ? ((await getOrder(order.ref)) ?? order) : order;
-  return { order: now, offer: now.delivery_price === 0 ? ("claimed" as const) : ("ended" as const) };
+  // The free show plate, added once (none if the order already has a free plate).
+  const open = await query<{ ok: number }>(
+    "SELECT 1 AS ok FROM orders WHERE id = ? AND status IN ('pending', 'expired') AND free_delivery_until > NOW()",
+    [order.id],
+  );
+  if (open.length) {
+    const current = (await getOrder(order.ref)) ?? order;
+    const gift = bonusShowPlate(current.items);
+    if (gift)
+      await execute("UPDATE orders SET items = ? WHERE id = ? AND status IN ('pending', 'expired')", [JSON.stringify([...current.items, gift]), order.id]);
+  }
+  const now = (await getOrder(order.ref)) ?? order;
+  return { order: now, offer: open.length ? ("claimed" as const) : ("ended" as const) };
 }
 
 // The resume link's secret, checked without leaking timing.

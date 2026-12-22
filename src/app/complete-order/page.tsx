@@ -8,7 +8,7 @@ import { KlarnaNote } from "@/components/Klarna";
 import { PlatePreview } from "@/components/PlatePreview";
 import { isDbConfigured } from "@/lib/db";
 import { type Order, claimFreeDelivery, getOrder, resumeTokenMatches } from "@/lib/orders";
-import { delivery, describe, money, unitPrice } from "@/lib/plates";
+import { BONUS_ID, delivery, describe, money, unitPrice } from "@/lib/plates";
 import { site, whatsappHref } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Complete your order", robots: { index: false } };
@@ -77,14 +77,15 @@ export default async function CompleteOrder(props: PageProps<"/complete-order">)
       <CameBack orderRef={order.ref} token={token} />
       {offer === "claimed" ? (
         <div className="gold-bg rounded-3xl p-6 text-center">
-          <p className="font-display text-3xl font-bold uppercase sm:text-4xl">🎉 Free delivery claimed!</p>
+          <p className="font-display text-3xl font-bold uppercase sm:text-4xl">🎉 Offer claimed!</p>
           <p className="mt-2 font-semibold">
-            {first ? `${first}, your` : "Your"} {usual ? `${money(usual)} ` : ""}delivery is on us. Your plates are saved below, ready to pay.
+            {first ? `${first}, your` : "Your"} {usual ? `${money(usual)} ` : ""}delivery is on us
+            {order.items.some((i) => i.id === BONUS_ID) ? ", and we've added a FREE show plate of your reg" : ""}. Your plates are saved below, ready to pay.
           </p>
         </div>
       ) : offer === "ended" ? (
         <div className="rounded-3xl border border-[#e8d89a] bg-[#fdf8e7] p-6 text-center">
-          <p className="font-display text-2xl font-bold uppercase">The free delivery offer has ended</p>
+          <p className="font-display text-2xl font-bold uppercase">The offer has ended</p>
           <p className="mt-1 text-muted">It was for 24 hours from our email, but your plates are still saved below.</p>
         </div>
       ) : (

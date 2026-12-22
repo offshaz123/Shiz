@@ -1,6 +1,7 @@
 import { loadPriceChanges } from "@/lib/prices";
 import type { Attachment } from "nodemailer/lib/mailer";
-import { describe, delivery, deliveryPrice, money, sanitiseItem, unitPrice } from "@/lib/plates";
+import { bonusShowPlate, comebackDeliveryPrice, describe, delivery, deliveryPrice, money, sanitiseItem, unitPrice } from "@/lib/plates";
+import { claimComeback } from "@/lib/checkout-leads";
 import { field, orderRef, readUploads, sendToShop } from "@/lib/mail";
 import { isLiveSaleOn, site } from "@/lib/site";
 import { isDbConfigured } from "@/lib/db";
@@ -68,7 +69,26 @@ export async function POST(req: Request) {
   const hasDocs = uploads.attachments.length >= 2;
 
   const subtotal = plates.reduce((n, i) => n + unitPrice(i) * i.qty, 0);
-  const shipping = deliveryPrice(option.id, subtotal);
+  let shipping = deliveryPrice(option.id, subtotal);
+  // The reminder email's offer: checked and used up here, on the server, for
+  // the email it was sent to only. Free tracked delivery + a free show plate.
+  const comebackToken = field(form, "comeback", 40);
+  if (comebackToken && isDbConfigured()) {
+    let ok = false;
+    try {
+      ok = await claimComeback(comebackToken, customer.email);
+    } catch (err) {
+      console.error("Checking the comeback offer failed", err);
+    }
+    if (!ok)
+      return Response.json(
+        { error: "Your welcome back offer has ended, was already used, or is for a different email. Press Pay again to order at the normal price.", comeback: "ended" },
+        { status: 400 },
+      );
+    shipping = comebackDeliveryPrice(option.id, subtotal);
+    const gift = bonusShowPlate(plates);
+    if (gift) plates.push(gift);
+  }
   const total = subtotal + shipping;
   // Free plates stay on the order but aren't sent to Stripe as £0 lines.
   const lines = plates.filter((i) => unitPrice(i) > 0).map((i) => ({ name: `${i.reg}: ${describe(i)}`, amount: unitPrice(i), qty: i.qty }));

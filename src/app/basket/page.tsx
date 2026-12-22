@@ -9,6 +9,7 @@ import { FREE_DELIVERY_FROM, describe, fixings, money, unitPrice } from "@/lib/p
 import { KlarnaNote } from "@/components/Klarna";
 import { ShowPlateOffer } from "@/components/ShowPlateOffer";
 import { FreePlateOffer } from "@/components/FreePlateOffer";
+import { ComebackLoader } from "@/components/ComebackLoader";
 
 export default function BasketPage() {
   const { items, ready, subtotal, setQty, remove, setFixing } = useCart();
@@ -21,6 +22,7 @@ export default function BasketPage() {
   if (items.length === 0)
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
+        <ComebackLoader />
         <h1 className="font-display text-4xl font-bold uppercase">Your basket is empty</h1>
         <p className="mt-3 text-muted">Design your plates in under a minute.</p>
         <Link href="/design" className="btn btn-gold mt-8">
@@ -35,6 +37,7 @@ export default function BasketPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <ComebackLoader />
       <h1 className="font-display text-3xl font-bold uppercase sm:text-4xl">Your basket</h1>
       <p className="mt-2 text-sm font-semibold">🎁 A FREE surprise gift is packed with every order.</p>
 

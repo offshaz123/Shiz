@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { orderSource, trackBeginCheckout } from "@/lib/track";
 import { AddressFields } from "@/components/AddressFields";
-import { type DeliveryId, FREE_DELIVERY_FROM, delivery, deliveryPrice as priceFor, describe, money, unitPrice } from "@/lib/plates";
+import { type DeliveryId, FREE_DELIVERY_FROM, bonusShowPlate, comebackDeliveryPrice, delivery, deliveryPrice as basePrice, describe, money, unitPrice } from "@/lib/plates";
+import { type Comeback, clearComeback, readComeback } from "@/lib/comeback";
 import { KlarnaNote } from "@/components/Klarna";
 import { suggestEmail } from "@/lib/email-typo";
 
@@ -103,6 +104,13 @@ export default function CheckoutPage() {
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
   // Discount code: what's typed, and the code once it's been accepted.
   const [codeInput, setCodeInput] = useState("");
+  // The reminder email's offer (free tracked delivery + free show plate), if still open.
+  const [comeback, setComeback] = useState<Comeback | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the saved offer after hydration
+    setComeback(readComeback());
+  }, []);
+  const priceFor = (id: DeliveryId, sub: number) => (comeback ? comebackDeliveryPrice(id, sub) : basePrice(id, sub));
   const [applied, setApplied] = useState<{ code: string; label: string; discount: number } | null>(null);
   const [codeError, setCodeError] = useState("");
   const [checkingCode, setCheckingCode] = useState(false);
@@ -186,9 +194,15 @@ export default function CheckoutPage() {
     form.set("delivery", deliveryId);
     form.set("discount", applied?.code ?? "");
     form.set("src", orderSource() ?? "");
+    if (comeback) form.set("comeback", comeback.t);
     try {
       const res = await fetch("/api/order", { method: "POST", body: form });
       const data = await res.json();
+      if (data.comeback === "ended") {
+        // The offer ran out or was used: carry on at the normal price.
+        clearComeback();
+        setComeback(null);
+      }
       if (!res.ok) throw new Error(data.error ?? "Something went wrong");
       if (data.paymentUrl) {
         window.location.href = data.paymentUrl;
@@ -407,6 +421,13 @@ export default function CheckoutPage() {
               </>
             )}
           </div>
+          {comeback && (
+            <p className="mt-3 rounded-xl bg-[#f1faf3] p-3 text-sm font-semibold text-[#1f5f33]">
+              🎁 Welcome back offer: FREE tracked delivery
+              {bonusShowPlate(items) ? ` + a FREE show plate of ${bonusShowPlate(items)?.reg}, added to your order when you pay` : ""}. Use{" "}
+              {comeback.emailHint || "the email we sent it to"}.
+            </p>
+          )}
           <dl className="mt-3 space-y-1 border-t border-line pt-3">
             {applied && (
               <div className="flex justify-between text-[#1f7a3d]">
