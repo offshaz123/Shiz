@@ -85,3 +85,12 @@ export async function setSearchHeld(formData: FormData): Promise<void> {
   await logAction(await actor(), hold ? "hold-search" : "resume-search", "");
   revalidatePath("/admin/settings");
 }
+
+export async function setOutreachHeld(formData: FormData): Promise<void> {
+  await requireOwner();
+  const hold = String(formData.get("hold") ?? "") === "1";
+  await setSetting("outreach_held", hold ? "Held from Settings" : "");
+  await logAction(await actor(), hold ? "hold-outreach" : "resume-outreach", "");
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/emails");
+}

@@ -2,7 +2,8 @@ import nodemailer from "nodemailer";
 import type Mail from "nodemailer/lib/mailer";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
 import { claimSend, pauseSending, refundSend, sendingPaused } from "./send-budget";
-import { looksLikeQuota, type MailKind } from "./mail-limits";
+import { looksLikeQuota, looksLikeSendingDisabled, type MailKind } from "./mail-limits";
+import { getSetting, setSetting } from "./settings";
 
 /**
  * The one place a message leaves this site.
@@ -78,6 +79,12 @@ export async function sendMail(kind: MailKind, options: MailOptions): Promise<Ma
     return { ok: false, reason: "paused" };
   }
 
+  // Held by the owner, or automatically when the provider switched the
+  // mailbox off. Cold mail only: invoices and replies still get their try.
+  if (kind === "outreach" && (await getSetting("outreach_held"))) {
+    return { ok: false, reason: "paused" };
+  }
+
   if (!(await claimSend(kind))) return { ok: false, reason: "over_budget" };
 
   try {
@@ -89,6 +96,22 @@ export async function sendMail(kind: MailKind, options: MailOptions): Promise<Ma
       // counter being wrong in the direction of caution is the right way
       // for it to be wrong.
       await pauseSending(String(err).slice(0, 300));
+      return { ok: false, reason: "paused", error: String(err) };
+    }
+    if (looksLikeSendingDisabled(err)) {
+      // The whole mailbox is switched off, so every other send this run
+      // would get the same answer. Stop everything for the rest of the day
+      // (one try a day finds out when it is back), and hold cold outreach
+      // until the owner says otherwise: going straight back to full volume
+      // the moment it is restored is how it gets switched off again.
+      await refundSend();
+      await pauseSending("The mail provider has switched off sending for this mailbox.");
+      if (!(await getSetting("outreach_held"))) {
+        await setSetting(
+          "outreach_held",
+          `Mail provider switched sending off (${new Date().toISOString().slice(0, 10)})`,
+        );
+      }
       return { ok: false, reason: "paused", error: String(err) };
     }
     // A bad address cost us nothing, so it should not cost the day a send.

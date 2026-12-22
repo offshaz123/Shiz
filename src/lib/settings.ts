@@ -15,7 +15,8 @@ export type SettingName =
   | "zadarma_pbx_id"
   | "uk_number"
   | "us_number"
-  | "search_held";
+  | "search_held"
+  | "outreach_held";
 
 export async function getSetting(name: SettingName): Promise<string> {
   const found = await withDb(async (db) => {
@@ -97,4 +98,16 @@ export async function ownerExtension(): Promise<string> {
  */
 export async function searchHeld(): Promise<boolean> {
   return (await getSetting("search_held")) !== "0";
+}
+
+/**
+ * Cold outreach held until the owner resumes it.
+ *
+ * Set automatically when the mail provider switches sending off for the
+ * mailbox, because the moment they switch it back on the sequence would
+ * otherwise go straight back to the volume that got it switched off.
+ * Empty means not held; anything else is the reason, shown on screen.
+ */
+export async function outreachHeldReason(): Promise<string> {
+  return getSetting("outreach_held");
 }

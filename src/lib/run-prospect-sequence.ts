@@ -15,6 +15,7 @@ import {
   markEmailDead,
   markReplied,
   releaseForFirstEmail,
+  undoMailboxSwitchedOff,
 } from "./prospects";
 import { bouncesSince, sendersSince } from "./mail-store";
 import { newPerRun } from "./outreach-warm-up";
@@ -486,6 +487,15 @@ export async function runProspectSequence(): Promise<SequenceSummary> {
   // Bounces first. A business whose address has just been proved dead
   // should not be in the follow-up queue this run, let alone be chased
   // twice more and then land on the call list marked "no reply".
+  // Before anything reads the queue, so a business wrongly retired while
+  // the mailbox was switched off is back in it for this run.
+  const repaired = await undoMailboxSwitchedOff();
+  if (repaired.rows || repaired.businesses) {
+    console.log(
+      `[sequence] mailbox-off repair: ${repaired.rows} attempts reclassified, ${repaired.businesses} businesses restored`,
+    );
+  }
+
   summary.bounced = await stopAnyoneWhoBounced();
 
   const replies = await stopAnyoneWhoReplied();

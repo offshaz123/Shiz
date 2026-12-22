@@ -3,6 +3,7 @@ import { capFor, dailyCap, openersPerSlot, type MailKind } from "./mail-limits";
 import { REGIONS } from "./regions";
 import { SLOTS } from "./sending-hours";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
+import { getSetting } from "./settings";
 
 // The arithmetic lives next door in mail-limits.ts, which imports
 // nothing, so that the admin page can work out a batch size without
@@ -123,6 +124,10 @@ export type BudgetToday = {
   perSlot: number;
   /** Set while the mail server is refusing us for being over the limit. */
   pausedUntil: string | null;
+  /** Why, in the words the pause was written with. */
+  pauseReason: string | null;
+  /** Non-empty while cold outreach is held, and why. */
+  outreachHeld: string;
 };
 
 export async function budgetToday(): Promise<BudgetToday | null> {
@@ -131,11 +136,16 @@ export async function budgetToday(): Promise<BudgetToday | null> {
     const [[used]] = await db.query<(RowDataPacket & { used: number })[]>(
       `SELECT used FROM mail_budget WHERE day = CURDATE()`,
     );
-    const [[paused]] = await db.query<(RowDataPacket & { until_at: string })[]>(
-      `SELECT until_at FROM mail_pauses WHERE until_at > NOW() ORDER BY until_at DESC LIMIT 1`,
+    const [[paused]] = await db.query<(RowDataPacket & { until_at: string; reason: string })[]>(
+      `SELECT until_at, reason FROM mail_pauses WHERE until_at > NOW() ORDER BY until_at DESC LIMIT 1`,
     );
-    return { used: Number(used?.used ?? 0), pausedUntil: paused?.until_at ?? null };
+    return {
+      used: Number(used?.used ?? 0),
+      pausedUntil: paused?.until_at ?? null,
+      pauseReason: paused?.reason ?? null,
+    };
   });
+  const outreachHeld = await getSetting("outreach_held");
   if (!row) return null;
   return {
     used: row.used,
@@ -144,6 +154,8 @@ export async function budgetToday(): Promise<BudgetToday | null> {
     reserve: cap - capFor("outreach"),
     perSlot: openersPerSlot(cap, SLOTS.length, REGIONS.length),
     pausedUntil: row.pausedUntil,
+    pauseReason: row.pauseReason,
+    outreachHeld,
   };
 }
 

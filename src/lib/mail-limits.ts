@@ -185,7 +185,27 @@ export type DeliveryVerdict = "dead" | "ours" | "retry";
  * same definition as the code — see listNeverContacted. Plain alternation
  * only, so it means the same thing to MariaDB's REGEXP as it does here.
  */
+/**
+ * The mail provider has switched off sending for the whole mailbox.
+ *
+ * Hostinger did this to info@ on 2026-12-16 (status "sending_spam"), and
+ * every send since came back "554 5.7.1 Outbound sending is disabled for
+ * this account". That is about us, not the recipient: it must never count
+ * as a strike against a business, and it is a reason to stop trying
+ * altogether rather than to work through the queue collecting refusals.
+ * Plain alternation only, like OUR_SIDE_FAILURE, because it is part of it.
+ */
+export const SENDING_DISABLED =
+  "outbound sending is disabled|sending is disabled for this account";
+
+const DISABLED = new RegExp(SENDING_DISABLED, "i");
+
+export function looksLikeSendingDisabled(error: unknown): boolean {
+  return DISABLED.test(String(error ?? ""));
+}
+
 export const OUR_SIDE_FAILURE =
+  SENDING_DISABLED + "|" +
   "EAUTH|authentication|invalid login|username and password|" +
   "535 |534 |530 |ECONNREFUSED|ETIMEDOUT|ENOTFOUND|ECONNRESET|EHOSTUNREACH|" +
   "ESOCKET|ETLS|greeting never received|connection timeout|certificate|" +

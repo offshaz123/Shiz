@@ -13,7 +13,7 @@ import {
   type CallOutcome,
   type ProspectCall,
 } from "./prospect-types";
-import { MAX_DELIVERY_FAILURES, OUR_SIDE_FAILURE } from "./mail-limits";
+import { MAX_DELIVERY_FAILURES, OUR_SIDE_FAILURE, SENDING_DISABLED } from "./mail-limits";
 
 /**
  * The call list.
@@ -980,6 +980,40 @@ export async function markReplied(id: number): Promise<void> {
  * The sequence is stopped at the same time, with its own reason, so the
  * follow-ups cannot keep going to a mailbox that has already refused one.
  */
+/**
+ * Puts right what the mailbox being switched off did to the records.
+ *
+ * From 2026-12-16 every send was refused because the mail provider had
+ * switched the mailbox off, and before that refusal was recognised as ours
+ * each one was written down as the business failing — so after three of
+ * them a perfectly good business was marked as having a dead address and
+ * taken out of the queue. This turns those rows into 'deferred', which
+ * never counts against anyone, and brings back any business retired on
+ * the strength of them, restarting its sequence only if that is what
+ * stopped it. Idempotent: once nothing matches it changes nothing.
+ */
+export async function undoMailboxSwitchedOff(): Promise<{ rows: number; businesses: number }> {
+  const done = await withDb(async (db) => {
+    const [rows] = await db.execute<ResultSetHeader>(
+      `UPDATE prospect_emails SET status = 'deferred'
+        WHERE status = 'failed' AND error REGEXP ?`,
+      [SENDING_DISABLED],
+    );
+    const [businesses] = await db.execute<ResultSetHeader>(
+      `UPDATE prospects
+          SET sequence_stopped_at = IF(sequence_stop_reason = 'email-dead', NULL, sequence_stopped_at),
+              sequence_stop_reason = IF(sequence_stop_reason = 'email-dead', NULL, sequence_stop_reason),
+              email_dead_at = NULL,
+              email_dead_reason = NULL
+        WHERE email_dead_at IS NOT NULL
+          AND email_dead_reason REGEXP ?`,
+      [SENDING_DISABLED],
+    );
+    return { rows: rows.affectedRows, businesses: businesses.affectedRows };
+  });
+  return done ?? { rows: 0, businesses: 0 };
+}
+
 export async function markEmailDead(
   email: string,
   reason: string,

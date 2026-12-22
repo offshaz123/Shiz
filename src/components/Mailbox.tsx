@@ -72,6 +72,8 @@ type Payload = {
     reserve: number;
     perSlot: number;
     pausedUntil: string | null;
+    pauseReason: string | null;
+    outreachHeld: string;
   } | null;
 };
 
@@ -627,6 +629,8 @@ function MailboxDay({
     reserve: number;
     perSlot: number;
     pausedUntil: string | null;
+    pauseReason: string | null;
+    outreachHeld: string;
   } | null;
 }) {
   if (!budget) return null;
@@ -654,7 +658,17 @@ function MailboxDay({
         />
       </div>
 
-      {budget.pausedUntil ? (
+      {budget.pauseReason?.includes("switched off sending") || budget.outreachHeld.startsWith("Mail provider") ? (
+        <p className="mt-2 text-[11px] font-medium leading-relaxed text-red-500">
+          Hostinger has switched off sending for this mailbox, so no email can leave it, cold or
+          otherwise. It has to be switched back on by Hostinger support. Cold emails are held until
+          you start them again in Settings, so they do not go straight back to full volume.
+        </p>
+      ) : budget.outreachHeld ? (
+        <p className="mt-2 text-[11px] font-medium text-amber-500">
+          Cold emails are held ({budget.outreachHeld}). Start them again in Settings.
+        </p>
+      ) : budget.pausedUntil ? (
         <p className="mt-2 text-[11px] font-medium text-red-500">
           The mail server has refused us for going over the limit, so nothing new is being
           tried until tomorrow. Replies to customers are still attempted.
