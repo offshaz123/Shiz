@@ -85,7 +85,7 @@ function FreeGift() {
       <span>
         {isLiveSaleOn() ? (
           <>
-            <strong>{liveSale?.name}:</strong> buy a pair and claim a <strong>FREE show plate</strong> with any name in your basket, plus 10% off with{" "}
+            <strong>{liveSale?.name}:</strong> buy a <strong>3D or 4D pair</strong> and claim a <strong>FREE show plate</strong> with any name in your basket, plus 10% off with{" "}
             <strong>{liveSale?.code}</strong> and a free surprise gift.
           </>
         ) : (
@@ -292,7 +292,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
         <p className="gold-bg mx-auto mt-3 max-w-2xl rounded-xl px-4 py-3 text-center font-display text-lg font-bold leading-snug shadow-sm sm:text-2xl">
           {isLiveSaleOn() ? (
             <>
-              🎁 Buy a pair, get a show plate <span className="underline decoration-2 underline-offset-4">FREE</span>
+              🎁 Buy a 3D/4D pair, get a show plate <span className="underline decoration-2 underline-offset-4">FREE</span>
               <span className="mt-0.5 block font-sans text-sm font-semibold">Plus a surprise gift and 10% off with {liveSale?.code}</span>
             </>
           ) : (

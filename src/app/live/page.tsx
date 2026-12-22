@@ -9,7 +9,7 @@ import { isLiveSaleOn, liveSale } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "TikTok Live Sale: Free Show Plate With Any Pair",
-  description: "Buy any pair of plates and claim a FREE show plate with any name on it, plus 10% off and a free surprise gift.",
+  description: "Buy a 3D gel or 4D pair of plates and claim a FREE show plate with any name on it, plus 10% off and a free surprise gift.",
   alternates: { canonical: "/live" },
 };
 
@@ -27,13 +27,13 @@ export default function LivePage() {
   const ends = new Date(liveSale.ends).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
   return (
     <>
-      <PageHero eyebrow={`📺 ${liveSale.name}`} title="Buy a pair, get a FREE show plate">
+      <PageHero eyebrow={`📺 ${liveSale.name}`} title="Buy a 3D or 4D pair, get a FREE show plate">
         Any name, any text, for your room, garage or as a gift. Plus 10% off and a free surprise gift.
       </PageHero>
       <div className="mx-auto max-w-4xl px-4 pb-20 sm:px-6">
         <ul className="grid gap-3 sm:grid-cols-3">
           {[
-            ["🎁", "FREE show plate", "with any pair"],
+            ["🎁", "FREE show plate", "with any 3D or 4D pair"],
             ["💷", "10% OFF", `with code ${liveSale.code}`],
             ["✨", "FREE surprise gift", "in every parcel"],
           ].map(([icon, title, sub]) => (
@@ -68,7 +68,7 @@ export default function LivePage() {
         </ol>
         <p className="mt-6 text-xs text-muted">
           The free show plate is one standard printed plate (white or yellow) with up to 12 characters. Show plates are for display and are not road
-          legal. The 10% code works on any order. One free show plate per order, with any pair, while the offer runs.
+          legal. The 10% code works on any order. One free show plate per order, with any 3D gel or 4D pair (not standard printed plates), while the offer runs.
         </p>
       </div>
     </>

@@ -382,6 +382,11 @@ export type PlateConfig = {
 
 export const KEEPSAKE_PRICE = 1599;
 
+// The TikTok Live sale's free show plate comes with a pair in 3D gel or
+// above (4D, 5M and 7M gel), not with standard printed plates.
+export const qualifiesForFreePlate = (i: Pick<PlateConfig, "which" | "style" | "freePlate" | "keepsake">) =>
+  i.which === "pair" && !i.freePlate && !i.keepsake && i.style !== "standard";
+
 export type CartItem = PlateConfig & { id: string; qty: number };
 
 export const defaultConfig: PlateConfig = {

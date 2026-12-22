@@ -10,7 +10,7 @@ function offers() {
   const ends = liveSale ? new Date(liveSale.ends).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }) : "";
   const messages = [
     sale && `📺 ${liveSale!.name} is ON`,
-    sale && "🎁 FREE show plate with any pair",
+    sale && "🎁 FREE show plate with any 3D/4D pair",
     `💷 10% OFF with ${code}`,
     "🎉 Free surprise gift in every order",
     "🚚 Free delivery from £39.99",

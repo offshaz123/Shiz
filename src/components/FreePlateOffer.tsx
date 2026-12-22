@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { PlatePreview } from "@/components/PlatePreview";
 import { useCart } from "@/lib/cart";
-import { type CartItem, SHOW_MAX, cleanShowText, isValidShowText } from "@/lib/plates";
+import Link from "next/link";
+import { type CartItem, SHOW_MAX, cleanShowText, isValidShowText, qualifiesForFreePlate } from "@/lib/plates";
 import { isLiveSaleOn, liveSale } from "@/lib/site";
 
 // The TikTok Live sale in the basket and at checkout: any order with at least
-// one pair can claim ONE free show plate with any name or text. The order
+// one 3D gel (or above) pair can claim ONE free show plate with any name or text. The order
 // route checks the same rule, so it can't be claimed without a pair.
 const DISMISS_KEY = "pu-free-plate-not-now";
 
@@ -27,8 +28,9 @@ export function FreePlateOffer() {
     }
   });
 
-  // One free plate per order, for any order with at least one pair.
-  const hasPair = items.some((i) => i.which === "pair" && !i.freePlate && !i.keepsake);
+  // One free plate per order, for an order with a 3D gel (or above) pair.
+  const hasPair = items.some(qualifiesForFreePlate);
+  const standardPair = items.some((i) => i.which === "pair" && !i.freePlate && !i.keepsake && i.style === "standard");
   const allowed = hasPair ? 1 : 0;
   const claimed = items.filter((i) => i.freePlate).length;
   // A free plate whose pair has gone (removed, or the sale ended) goes too.
@@ -38,7 +40,17 @@ export function FreePlateOffer() {
       .slice(isLiveSaleOn() ? allowed : 0)
       .forEach((i) => remove(i.id));
   }, [items, allowed, remove]);
-  if (!liveSale || !isLiveSaleOn() || !allowed) return null;
+  if (!liveSale || !isLiveSaleOn()) return null;
+  // Standard plates only: tell them how to get the free plate.
+  if (!allowed)
+    return standardPair ? (
+      <div className="mt-6 rounded-3xl border border-[#e8d89a] bg-[#fdf8e7] p-4 text-sm">
+        🎁 <strong>Want a FREE show plate?</strong> It comes with any <strong>3D gel or 4D pair</strong> (not standard printed plates).{" "}
+        <Link href="/design?style=3d-gel" className="font-semibold text-gold underline">
+          Upgrade to 3D gel
+        </Link>
+      </div>
+    ) : null;
 
   if (dismissed && claimed < allowed) return null;
   if (claimed >= allowed)

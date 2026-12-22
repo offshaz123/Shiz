@@ -1,6 +1,6 @@
 import { loadPriceChanges } from "@/lib/prices";
 import type { Attachment } from "nodemailer/lib/mailer";
-import { bonusShowPlate, comebackDeliveryPrice, describe, delivery, deliveryPrice, money, sanitiseItem, unitPrice } from "@/lib/plates";
+import { bonusShowPlate, comebackDeliveryPrice, describe, delivery, deliveryPrice, money, sanitiseItem, unitPrice, qualifiesForFreePlate } from "@/lib/plates";
 import { claimComeback } from "@/lib/checkout-leads";
 import { REMOTE_SURCHARGE, countryName, internationalPrice, isCountry, isRemoteUk, isUkPostcode } from "@/lib/shipping";
 import { packlinkQuote } from "@/lib/packlink";
@@ -61,11 +61,11 @@ export async function POST(req: Request) {
   if (items.length === 0 || items.some((i) => i === null))
     return Response.json({ error: "Something in your basket isn't valid. Please check your plates." }, { status: 400 });
   const plates = items.filter((i) => i !== null);
-  // Free sale plate: only while the sale is on, one per order, and only with a pair.
-  const hasPair = plates.some((i) => i.which === "pair" && !i.freePlate && !i.keepsake);
+  // Free sale plate: only while the sale is on, one per order, and only with a 3D gel (or above) pair.
+  const hasPair = plates.some(qualifiesForFreePlate);
   const freePlates = plates.filter((i) => i.freePlate).length;
   if (freePlates && (!isLiveSaleOn() || freePlates > 1 || !hasPair))
-    return Response.json({ error: "One free show plate per order, with a pair of plates. Please remove the extra free plate." }, { status: 400 });
+    return Response.json({ error: "The free show plate comes with a 3D gel or 4D pair (one per order). Please remove the free plate or upgrade your pair." }, { status: 400 });
 
   const option = delivery.find((d) => d.id === field(form, "delivery")) ?? delivery[0];
   let deliveryName: string = option.name;

@@ -135,7 +135,7 @@ export const tracking = {
   clarityId: "z3sc0lemd7",
 };
 
-// The TikTok Live sale: buy any pair and claim ONE FREE show plate per order
+// The TikTok Live sale: buy a 3D gel (or above) pair and claim ONE FREE show plate per order
 // (standard style, any name or text), plus 10% off with the code and the
 // free surprise gift in every order. Set `ends` to switch it off by itself,
 // or set liveSale to null to end it now.
