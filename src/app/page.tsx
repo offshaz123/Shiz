@@ -42,6 +42,14 @@ const showcase: (Partial<PlateConfig> & { caption: string })[] = [
 ];
 
 // The cheapest plate in a size: the first style, as a pair (one plate for bikes).
+// Show plates in other fonts (homepage "Your Name, Any Font").
+const fontShowcase: (Partial<PlateConfig> & { reg: string; caption: string })[] = [
+  { type: "show", reg: "SOPHIE", font: "times", which: "front", caption: "Times New Roman, white" },
+  { type: "show", reg: "BOSS", font: "arial-black", style: "3d-gel", caption: "Arial Black, 3D gel" },
+  { type: "show", reg: "NO 7", font: "cambria", which: "front", style: "4d-3mm", caption: "Cambria, 4D house sign" },
+  { type: "show", reg: "MANCAVE", font: "celtic", caption: "Celtic, yellow" },
+];
+
 function fromPrice(config: Partial<PlateConfig>) {
   const size = sizes.find((z) => z.id === (config.size ?? "standard")) ?? sizes[0];
   return `${money(sizePrice(styles[0], size, size.rearOnly ? "rear" : "pair"))} ${size.rearOnly ? "a plate" : "a pair"}`;
@@ -286,6 +294,41 @@ export default async function Home() {
               Are hex plates legal?
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Show plates in any font */}
+      <section className="bg-white py-12 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="text-center">
+            <span className="inline-block rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-gold">Show plates</span>
+            <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Your Name, Any Font</h2>
+            <ul className="mx-auto mt-3 grid max-w-xl gap-1 text-left text-muted sm:text-center">
+              <li>✓ Pick from 15 fonts in the builder</li>
+              <li>✓ For your bedroom, garage, house, man cave or a gift</li>
+              <li>✓ Any words, names or dates, in every plate style</li>
+            </ul>
+          </div>
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+            {fontShowcase.map(({ caption, ...c }) => (
+              <Link
+                key={c.reg}
+                href={`/design?type=show&reg=${encodeURIComponent(c.reg)}${c.font ? `&font=${c.font}` : ""}`}
+                className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <div className="flex flex-1 items-center bg-surface-2/60 p-4 sm:p-5">
+                  <PlatePreview config={{ ...defaultConfig, ...c }} side={c.which === "front" ? "front" : "rear"} className="w-full drop-shadow-md" />
+                </div>
+                <p className="p-3 text-sm font-semibold sm:p-4">{caption}</p>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/design?type=show" className="btn btn-gold">
+              Design Your Show Plate
+            </Link>
+          </div>
+          <p className="mt-3 text-center text-xs text-muted">Show plates are not road legal: for display and off-road use only.</p>
         </div>
       </section>
 

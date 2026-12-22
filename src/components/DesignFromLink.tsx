@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Builder } from "./Builder";
+import { showFonts, type ShowFontId } from "@/lib/show-fonts";
 import {
   type PlateConfig,
   badges,
@@ -45,6 +46,8 @@ export function DesignFromLink() {
         ...pick("badge", badges),
         ...pick("border", borders),
         ...pick("fixing", fixings),
+        // Show plates only: the font (/design?type=show&font=arial-black).
+        ...(show && showFonts.some((f) => f.id === params.get("font") && f.id !== "plate") ? { font: params.get("font") as ShowFontId } : {}),
       }}
     />
   );

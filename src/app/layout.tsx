@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Tracking } from "@/components/Tracking";
 import { site } from "@/lib/site";
+import { showFontVariables } from "@/lib/show-font-faces";
 import { PriceSync } from "@/components/PriceSync";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { loadPriceChanges } from "@/lib/prices";
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await loadPriceChanges();
   return (
-    <html lang="en-GB" className={`${body.variable} ${heading.variable} ${plate.variable}`} suppressHydrationWarning>
+    <html lang="en-GB" className={`${body.variable} ${heading.variable} ${plate.variable} ${showFontVariables}`} suppressHydrationWarning>
       <head>
         {/* Light or dark to match the phone or computer's own setting, applied
             before the page paints (no white flash) and again if it changes. */}

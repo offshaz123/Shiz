@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { site } from "@/lib/site";
+import { showFontOf } from "@/lib/show-fonts";
 import { HEX_INSET, MARGIN, fontFor, hexPoints, legalLayout, plateLines, showFontSize } from "@/lib/plate-layout";
 import { type FlagId, type PlateConfig, allStyles, badges, plateText, sizeOf, styles } from "@/lib/plates";
 
@@ -82,7 +83,11 @@ export function PlatePreview({
   const lines = plateLines(reg, size.lines);
   const layouts = legal ? lines.map((l) => legalLayout(l, dims)) : null;
   const scale = layouts ? Math.min(1, ...layouts.map((l) => available / l.width)) : 1;
-  const fontSize = layouts ? fontFor(dims) * scale : Math.min(...lines.map((l) => showFontSize(l, available, 2, fontFor(dims))));
+  // Show plates can use another font (lib/show-fonts): wider fonts are drawn smaller to fit.
+  const showFont = showFontOf(legal ? undefined : config.font);
+  const fontSize = layouts
+    ? fontFor(dims) * scale
+    : Math.min(...lines.map((l) => showFontSize(l, available, 2, fontFor(dims) * showFont.width))) / showFont.width;
   const capH = fontSize * 0.7;
   // Two lines sit 2mm above centre, leaving room for the maker's mark (margins stay at least 11mm).
   const top = (h - (capH * 2 + size.lineGap)) / 2 - 2;
@@ -104,8 +109,8 @@ export function PlatePreview({
               x={cx}
               y={baselines[li]}
               textAnchor="middle"
-              fontFamily="var(--font-plate)"
-              fontWeight="600"
+              fontFamily={showFont.css}
+              fontWeight={showFont.weight}
               fontSize={fontSize}
               letterSpacing="2"
               // Keep every space the customer typed (SVG collapses them otherwise).

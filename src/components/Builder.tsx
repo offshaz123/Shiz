@@ -10,6 +10,7 @@ import { DispatchCountdown } from "./DispatchCountdown";
 import { SaveDesign } from "./SaveDesign";
 import { isLiveSaleOn, liveSale } from "@/lib/site";
 import { useCart } from "@/lib/cart";
+import { showFonts } from "@/lib/show-fonts";
 import { trackAddToCart, trackViewBuilder } from "@/lib/track";
 import { KlarnaNote } from "./Klarna";
 import {
@@ -21,6 +22,7 @@ import {
   extrasPrice,
   fixings,
   SHOW_MAX,
+  maxShowChars,
   cleanShowText,
   formatReg,
   isValidPlateText,
@@ -208,7 +210,13 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   // advert): ask plainly whether it's for their car, as many want road legal.
   const [keepShow, setKeepShow] = useState(false);
 
-  const set = (patch: Partial<PlateConfig>) => setC((prev) => ({ ...prev, ...patch }));
+  // Fonts are for show plates only: going back to road legal puts the plate font back.
+  const set = (patch: Partial<PlateConfig>) =>
+    setC((prev) => {
+      const next = { ...prev, ...patch };
+      if (next.type !== "show") delete next.font;
+      return next;
+    });
   const style = styles.find((s) => s.id === c.style)!;
   const fixing = fixings.find((f) => f.id === c.fixing)!;
   const badge = offeredBadges.find((b) => b.id === c.badge) ?? offeredBadges[0];
@@ -261,6 +269,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   const summary: [string, string][] = [
     [c.type === "show" ? "Plate Text" : "Registration", plateText(c) || "-"],
     ["Plate Type", c.type === "show" ? "Show Plate" : "Road Legal"],
+    ...(c.type === "show" ? [["Font", showFonts.find((f) => f.id === (c.font ?? "plate"))!.name] as [string, string]] : []),
     ["Size", sizeLabel],
     ["Style", style.name],
     ["Material", material.name],
@@ -328,7 +337,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                   onChange={(e) => {
                     const v = e.target.value.toUpperCase();
                     // A hex plate only fits so many characters: stop typing there.
-                    const text = limitChars(c.type === "show" ? cleanShowText(v) : v, size.hex ? size.chars : Infinity);
+                    const text = limitChars(c.type === "show" ? cleanShowText(v) : v, Math.min(size.hex ? size.chars : Infinity, c.type === "show" ? maxShowChars(c.font) : Infinity));
                     if (autoShow && isValidReg(text)) {
                       set({ type: "legal", reg: formatReg(text) });
                       setAutoShow(false);
@@ -360,7 +369,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                     {c.type === "show"
                       ? isValidReg(c.reg)
                         ? "This is a UK registration. To drive with it, choose Road Legal below."
-                        : `Show plate: any text, spaces wherever you like (up to ${SHOW_MAX} characters)`
+                        : `Show plate: any text, spaces wherever you like (up to ${Math.min(maxShowChars(c.font), size.hex ? size.chars : 99)} characters in this font)`
                       : isValidReg(c.reg) && !/^[A-Z]{2}\d{2}[A-Z]{3}$/.test(c.reg.replace(/\s/g, ""))
                         ? "✓ Private registration recognised, spaced to DVLA rules"
                         : size.lines === 2
@@ -369,6 +378,40 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                   </p>
                 )}
               </div>
+
+              {/* Show plates only: pick a font. Hidden (and reset) for road-legal plates. */}
+              {c.type === "show" && (
+                <div className="mt-4">
+                  <p className="mb-1 text-sm font-semibold">
+                    Font <span className="font-normal text-muted">(show plates only)</span>
+                  </p>
+                  <div role="radiogroup" aria-label="Show plate font" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
+                    {showFonts.map((f) => {
+                      const on = (c.font ?? "plate") === f.id;
+                      const sample = (plateText(c) || "ABC").slice(0, 6);
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => {
+                            // Wider fonts fit fewer characters: trim the text to what fits.
+                            set({ font: f.id === "plate" ? undefined : f.id, reg: limitChars(c.reg, f.max) });
+                          }}
+                          className={`flex min-w-[92px] shrink-0 flex-col items-center rounded-xl border px-3 py-2 transition ${on ? "border-gold bg-[#fdf8e7] ring-2 ring-gold/40" : "border-line bg-white hover:border-gold/60"}`}
+                        >
+                          <span className="truncate text-lg leading-tight" style={{ fontFamily: f.css, fontWeight: f.weight }}>
+                            {sample}
+                          </span>
+                          <span className="mt-0.5 whitespace-nowrap text-[11px] text-muted">{f.name.replace("Standard plate font", "Standard")}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-muted">Preview is a close match; we make it in the exact font you pick. Not road legal.</p>
+                </div>
+              )}
 
               {/* On phones the full preview is further down the page, so show the plate
                   straight under the registration, where they see it as they type. */}

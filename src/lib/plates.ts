@@ -2,6 +2,8 @@
 // maths never drifts; change them here and the builder, basket and checkout
 // all follow.
 
+import { showFontOf, showFonts, type ShowFontId } from "./show-fonts";
+
 export type StyleId = "standard" | "3d-gel" | "4d-3mm" | "4d-5mm" | "5mm-gel" | "7mm-gel";
 export type PlateType = "legal" | "show";
 export type WhichId = "pair" | "front" | "rear";
@@ -127,11 +129,16 @@ export function hexSizeFor(text: string) {
 }
 
 // Whether the text fits the chosen size.
-export function fitsSize(c: Pick<PlateConfig, "size" | "type" | "reg">) {
+export function fitsSize(c: Pick<PlateConfig, "size" | "type" | "reg"> & { font?: string }) {
   const size = sizeOf(c);
-  if (size.hex) return charCount(plateText(c)) <= size.chars;
+  if (size.hex && charCount(plateText(c)) > size.chars) return false;
+  // Wider show plate fonts fit fewer characters (lib/show-fonts).
+  if (c.type === "show" && charCount(plateText(c)) > maxShowChars(c.font)) return false;
   return true;
 }
+
+// The most characters (not counting spaces) a show plate font fits.
+export const maxShowChars = (font?: string) => showFontOf(font).max;
 
 // Price changes set in the admin (Admin → Prices), loaded from the database
 // on the server and handed to the browser with each page. A change with a
@@ -369,6 +376,8 @@ export type PlateConfig = {
   // The TikTok Live sale's free show plate (lib/site liveSale): one white or
   // yellow standard plate with any text, free with a road-legal pair.
   freePlate?: boolean;
+  // Show plates only: the font (lib/show-fonts). Missing = the standard plate font.
+  font?: ShowFontId;
 };
 
 export const KEEPSAKE_PRICE = 1599;
@@ -474,6 +483,7 @@ export function describe(c: PlateConfig) {
   if (sizeOf(c).id !== "standard") parts.push(sizeOf(c).short);
   parts.push(style.name);
   if (c.material === "premium") parts.push("Premium Acrylic");
+  if (c.type === "show" && c.font && c.font !== "plate") parts.push(`Font: ${showFontOf(c.font).name}`);
   if (c.freePlate) parts.push(`FREE ${c.which === "front" ? "white" : "yellow"} show plate${"id" in c && c.id === BONUS_ID ? " (gift for finishing your order)" : " (TikTok Live Sale)"}`);
   else if (c.keepsake) parts.push(`1 ${c.which === "front" ? "white" : "yellow"} plate to display`);
   else parts.push(which.name);
@@ -519,7 +529,8 @@ function checkItem(raw: unknown, badgeList: { id: BadgeId }[], styleList: { id: 
   const qty = Number(r.qty);
   if (!style || !which || !badge || !border || !fixing || !size || !material) return null;
   if (!isValidPlateText({ type, reg }) || !Number.isInteger(qty) || qty < 1 || qty > 10) return null;
-  if (!fitsSize({ size, type, reg })) return null;
+  const font = type === "show" && showFonts.some((x) => x.id === r.font) && r.font !== "plate" ? (r.font as ShowFontId) : undefined;
+  if (!fitsSize({ size, type, reg, font })) return null;
   // The free sale plate: one standard white or yellow show plate, nothing extra.
   if (r.freePlate === true && type === "show" && (which === "front" || which === "rear"))
     return { type, id: typeof r.id === "string" ? r.id.slice(0, 40) : "", reg: plateText({ type, reg }), size: "standard", material: "standard", style: "standard", which, badge: "none", border: "none", fixing: "none", qty: 1, freePlate: true };
@@ -540,5 +551,6 @@ function checkItem(raw: unknown, badgeList: { id: BadgeId }[], styleList: { id: 
     border: plateSize?.border ? border : "none",
     fixing,
     qty,
+    ...(font && { font }),
   };
 }
