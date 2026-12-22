@@ -67,6 +67,8 @@ export type Order = {
   packlink_ref: string | null;
   packlink_error: string | null;
   packlink_cost: number | null;
+  // What the shop paid to post it another way (e.g. its own label), in pence.
+  postage_cost: number | null;
   delivered_at: Date | null;
   // Where the customer came from (lib/sources.ts), if they accepted cookies.
   source: string | null;
@@ -87,10 +89,10 @@ function parse(row: Row): Order {
 
 const COLUMNS = `id, ref, user_id, status, customer_name, email, phone, address1, address2, town, postcode, items,
   delivery_name, delivery_price, subtotal, discount_code, discount, total, amount_paid, card_brand, card_last4, stripe_session_id,
-  docs_status, tracking_number, tracking_carrier, packlink_ref, packlink_error, packlink_cost, delivered_at, source, created_at, paid_at`;
+  docs_status, tracking_number, tracking_carrier, packlink_ref, packlink_error, packlink_cost, postage_cost, delivered_at, source, created_at, paid_at`;
 
 export async function createOrder(
-  o: Omit<Order, "id" | "created_at" | "paid_at" | "amount_paid" | "card_brand" | "card_last4" | "stripe_session_id" | "tracking_number" | "tracking_carrier" | "packlink_ref" | "packlink_error" | "packlink_cost" | "delivered_at" | "source">,
+  o: Omit<Order, "id" | "created_at" | "paid_at" | "amount_paid" | "card_brand" | "card_last4" | "stripe_session_id" | "tracking_number" | "tracking_carrier" | "packlink_ref" | "packlink_error" | "packlink_cost" | "postage_cost" | "delivered_at" | "source">,
 ) {
   const res = await execute(
     `INSERT INTO orders (ref, user_id, status, customer_name, email, phone, address1, address2, town, postcode,
@@ -190,6 +192,11 @@ export async function listOrdersForUser(userId: number) {
 export async function setStatus(ref: string, status: OrderStatus) {
   await execute("UPDATE orders SET status = ? WHERE ref = ?", [status, ref]);
   await logOrderEvent(ref, status);
+}
+
+// What the shop paid to post an order itself (pence), so it counts in the profit.
+export async function setPostageCost(ref: string, pence: number | null) {
+  await execute("UPDATE orders SET postage_cost = ? WHERE ref = ?", [pence, ref]);
 }
 
 export async function setTracking(ref: string, number: string | null, carrier: string | null) {

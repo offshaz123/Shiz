@@ -1,6 +1,6 @@
 import { listOrderEvents } from "@/lib/email-log";
 import { checkAdminLogin, failDelay, isAdmin } from "@/lib/auth";
-import { type OrderStatus, getOrder, markDelivered, markHandedOver, sendCollectedEmail, markPaid, sendDocsEmail, sendOrderEmails, sendStatusEmail, setDocsStatus, setStatus, setTracking, statusLabels } from "@/lib/orders";
+import { type OrderStatus, getOrder, markDelivered, markHandedOver, sendCollectedEmail, markPaid, sendDocsEmail, sendOrderEmails, sendStatusEmail, setDocsStatus, setPostageCost, setStatus, setTracking, statusLabels } from "@/lib/orders";
 import { cleanTrackingNumber, isCarrier } from "@/lib/tracking";
 import { getCheckoutSession, refundCheckout } from "@/lib/stripe";
 import { courierTracking, isPacklinkRef, sendToPacklink } from "@/lib/packlink";
@@ -31,6 +31,25 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[r
     } else {
       packlinkNote = " · that looks like Packlink's reference, not the courier's tracking number. We'll swap it automatically once Packlink has it";
     }
+  }
+
+  // What you paid to post it yourself (e.g. a label bought elsewhere), in pounds.
+  // Sent with Dispatch, a tracking change, or on its own; blank leaves it as it was.
+  let postageNote = "";
+  if (body.postage !== undefined && String(body.postage).trim() !== "") {
+    const pounds = Number(String(body.postage).replace(/[£,\s]/g, ""));
+    if (!Number.isFinite(pounds) || pounds < 0 || pounds > 1000)
+      return Response.json({ error: "Type the postage you paid in pounds, e.g. 12.50" }, { status: 400 });
+    await setPostageCost(ref, Math.round(pounds * 100));
+    postageNote = ` · postage £${pounds.toFixed(2)} saved for the profit`;
+  }
+  if (body.action === "postage") {
+    // Just the postage, no email to the customer.
+    if (!postageNote) {
+      await setPostageCost(ref, null);
+      return Response.json({ message: "Postage removed" });
+    }
+    return Response.json({ message: postageNote.replace(/^ · p/, "P") });
   }
 
   if (body.action === "docs-approve") {
@@ -127,10 +146,10 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[r
     const carrier = isCarrier(body.carrier) ? body.carrier : "royalmail";
     await setTracking(ref, number, carrier);
     if (!body.email || order.status !== "dispatched")
-      return Response.json({ message: (number ? "Tracking number saved" : "Tracking number removed") + packlinkNote });
+      return Response.json({ message: (number ? "Tracking number saved" : "Tracking number removed") + postageNote + packlinkNote });
     const sent = await sendStatusEmail({ ...order, tracking_number: number, tracking_carrier: number ? carrier : null }, "dispatched");
     return sent
-      ? Response.json({ message: `Tracking number saved · dispatch email sent again to ${order.email}${packlinkNote}` })
+      ? Response.json({ message: `Tracking number saved · dispatch email sent again to ${order.email}${postageNote}${packlinkNote}` })
       : Response.json({ error: "Tracking number saved, but the email couldn't be sent." }, { status: 502 });
   }
   if (body.action === "packlink") {
@@ -163,8 +182,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/admin/orders/[r
   if (isEmailed(status) && order.status !== status) {
     const sent = await sendStatusEmail({ ...updated, status }, status);
     return Response.json({
-      message: (sent ? `${marked} · customer emailed at ${order.email}` : `${marked}, but the customer email couldn't be sent`) + packlinkNote,
+      message: (sent ? `${marked} · customer emailed at ${order.email}` : `${marked}, but the customer email couldn't be sent`) + postageNote + packlinkNote,
     });
   }
-  return Response.json({ message: marked });
+  return Response.json({ message: marked + postageNote });
 }

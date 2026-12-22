@@ -130,6 +130,8 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
               trackingNumber={order.tracking_number}
               trackingCarrier={order.tracking_carrier}
               packlinkTracking={packlinkTracking}
+              postageCost={order.postage_cost}
+              viaPacklink={Boolean(order.packlink_ref)}
             />
           </Card>
         </div>

@@ -174,7 +174,7 @@ function OrdersTable({ rows }: { rows: OrderMoney[] }) {
               <td className="whitespace-nowrap p-3 text-right text-[#b42318]">{o.stripeFee === null ? <span className="text-muted">-</span> : gbp(-o.stripeFee)}</td>
               <td className="whitespace-nowrap p-3 text-right text-[#b42318]">{o.refunded ? gbp(-o.refunded) : <span className="text-muted">-</span>}</td>
               <td className="whitespace-nowrap p-3 text-right">
-                {o.delivery === null ? <span className="text-xs text-muted">{o.viaPacklink ? "Label not bought yet" : "Not sent via Packlink"}</span> : <span className="text-[#b42318]">{gbp(-o.delivery)}</span>}
+                {o.delivery === null ? <span className="text-xs text-muted">{o.viaPacklink ? "Label not bought yet" : "Postage not added"}</span> : <span className="text-[#b42318]">{gbp(-o.delivery)}</span>}
               </td>
               <td className={`whitespace-nowrap p-3 text-right font-bold ${o.keep < 0 ? "text-[#b42318]" : "text-[#1f7a3d]"}`}>{gbp(o.keep)}</td>
             </tr>
@@ -243,7 +243,7 @@ function DeliveryTable({ rows }: { rows: OrderMoney[] }) {
                     <td className="p-3">{o.deliveryName}</td>
                     <td className="whitespace-nowrap p-3 text-right">{o.deliveryCharged ? gbp(o.deliveryCharged) : "FREE"}</td>
                     <td className="whitespace-nowrap p-3 text-right">
-                      {o.delivery === null ? <span className="text-xs text-muted">{o.viaPacklink ? "Label not bought yet" : "Not sent via Packlink"}</span> : gbp(-o.delivery)}
+                      {o.delivery === null ? <span className="text-xs text-muted">{o.viaPacklink ? "Label not bought yet" : "Postage not added"}</span> : gbp(-o.delivery)}
                     </td>
                     <td className={`whitespace-nowrap p-3 text-right font-bold ${d === null ? "text-muted" : d < 0 ? "text-[#b42318]" : "text-[#1f7a3d]"}`}>
                       {d === null ? "-" : gbp(d)}

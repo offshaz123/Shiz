@@ -23,6 +23,8 @@ export function AdminOrderActions({
   trackingNumber,
   trackingCarrier,
   packlinkTracking = null,
+  postageCost = null,
+  viaPacklink = false,
 }: {
   orderRef: string;
   status: OrderStatus;
@@ -34,6 +36,10 @@ export function AdminOrderActions({
   trackingCarrier: string | null;
   // The courier tracking number Packlink has for this order, once its label is bought.
   packlinkTracking?: { number: string; carrier: string | null } | null;
+  // What you typed in as paid for postage (pence), for orders not posted through Packlink.
+  postageCost?: number | null;
+  // Packlink's own label price counts automatically, so the box is only a fallback there.
+  viaPacklink?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
@@ -49,6 +55,8 @@ export function AdminOrderActions({
   const [carrier, setCarrier] = useState<CarrierId>(
     startCarrier && startCarrier in carriers ? (startCarrier as CarrierId) : "royalmail",
   );
+  const [postage, setPostage] = useState(postageCost !== null ? (postageCost / 100).toFixed(2) : "");
+  const cleanMoney = (v: string) => v.replace(/[^0-9.]/g, "").slice(0, 7);
   const refundable = canRefund && REFUNDABLE.includes(status);
   const amount = amountPaid !== null ? `£${(amountPaid / 100).toFixed(2)}` : "the payment";
 
@@ -115,6 +123,23 @@ export function AdminOrderActions({
             required
             autoFocus
           />
+          <label className="mt-3 block text-sm font-semibold" htmlFor="postage-paid">
+            Postage you paid{viaPacklink ? " (only if not through Packlink)" : ""}
+          </label>
+          <div className="mt-1 flex items-center gap-2">
+            <span className="text-lg font-bold">£</span>
+            <input
+              id="postage-paid"
+              className="field w-36"
+              inputMode="decimal"
+              value={postage}
+              onChange={(e) => setPostage(cleanMoney(e.target.value))}
+              placeholder="e.g. 12.50"
+            />
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            For labels you bought yourself (e.g. Evri, Royal Mail, abroad). It&apos;s taken off this order&apos;s profit in Money. Not shown to the customer.
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="submit"
@@ -144,8 +169,8 @@ export function AdminOrderActions({
             e.preventDefault();
             const ok =
               status === "dispatched"
-                ? await post({ action: "tracking", tracking, carrier, email: true }, "tracking")
-                : await post({ status: "dispatched", tracking, carrier }, "dispatched");
+                ? await post({ action: "tracking", tracking, carrier, postage, email: true }, "tracking")
+                : await post({ status: "dispatched", tracking, carrier, postage }, "dispatched");
             if (ok) setDispatching(false);
           }}
         >
@@ -175,6 +200,23 @@ export function AdminOrderActions({
               autoFocus
             />
           </div>
+          <label className="mt-3 block text-sm font-semibold" htmlFor="postage-paid">
+            Postage you paid{viaPacklink ? " (only if not through Packlink)" : ""}
+          </label>
+          <div className="mt-1 flex items-center gap-2">
+            <span className="text-lg font-bold">£</span>
+            <input
+              id="postage-paid"
+              className="field w-36"
+              inputMode="decimal"
+              value={postage}
+              onChange={(e) => setPostage(cleanMoney(e.target.value))}
+              placeholder="e.g. 12.50"
+            />
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            For labels you bought yourself (e.g. Evri, Royal Mail, abroad). It&apos;s taken off this order&apos;s profit in Money. Not shown to the customer.
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="submit"
@@ -200,6 +242,34 @@ export function AdminOrderActions({
           <strong>{carriers[(trackingCarrier as CarrierId) in carriers ? (trackingCarrier as CarrierId) : "royalmail"].name}</strong>{" "}
           <span className="font-mono">{trackingNumber}</span>
         </p>
+      )}
+      {/* Already dispatched: add what you paid for postage on its own, no email. */}
+      {status === "dispatched" && !dispatching && (
+        <form
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            post({ action: "postage", postage }, "postage");
+          }}
+        >
+          <label htmlFor="postage-only" className="text-sm font-semibold">
+            Postage you paid £
+          </label>
+          <input
+            id="postage-only"
+            className="field h-10 w-28"
+            inputMode="decimal"
+            value={postage}
+            onChange={(e) => setPostage(cleanMoney(e.target.value))}
+            placeholder="e.g. 12.50"
+          />
+          <button type="submit" disabled={!!busy} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            {busy === "postage" ? "Saving…" : "Save"}
+          </button>
+          <span className="text-xs text-muted">
+            {postageCost !== null ? `Saved: £${(postageCost / 100).toFixed(2)} · counts in Money` : viaPacklink ? "Packlink labels count automatically" : "Not added yet · counts in Money"}
+          </span>
+        </form>
       )}
 
       <div className="flex flex-wrap gap-2">

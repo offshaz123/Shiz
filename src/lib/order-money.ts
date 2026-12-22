@@ -3,7 +3,8 @@ import { packlinkCost } from "./packlink";
 import { movementsBetween } from "./stripe-money";
 
 // What each order actually leaves you with: what the customer paid, minus
-// Stripe's fee, any refund and the Packlink label. All read live from Stripe
+// Stripe's fee, any refund and the postage (Packlink's label, or what
+// the shop typed in for a label bought elsewhere). All read live from Stripe
 // and Packlink.
 export type OrderMoney = {
   ref: string;
@@ -52,7 +53,8 @@ export async function orderMoney(from: Date, to: Date): Promise<OrderMoney[]> {
     if (m.kind === "payment") fees.set(m.orderRef, (fees.get(m.orderRef) ?? 0) + m.fee);
     if (m.kind === "refund" || m.kind === "dispute") refunds.set(m.orderRef, (refunds.get(m.orderRef) ?? 0) - m.amount);
   }
-  const delivery = await eachLimited(orders, packlinkCost, null);
+  // Postage the shop typed in itself (its own label) wins over Packlink's price.
+  const delivery = await eachLimited(orders, (o) => (o.postage_cost !== null ? Promise.resolve(o.postage_cost) : packlinkCost(o)), null);
   return orders.map((o, i) => {
     const paid = o.amount_paid ?? o.total;
     const stripeFee = fees.get(o.ref) ?? null;

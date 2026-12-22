@@ -274,6 +274,8 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["orders", "source", "VARCHAR(20) NULL"],
   // The customer account that listed a private plate for sale (Sell & Value).
   ["plate_listings", "user_id", "INT NULL"],
+  // What the shop paid to post an order itself (not through Packlink), in pence.
+  ["orders", "postage_cost", "INT NULL"],
 ];
 
 async function ensureSchema() {
