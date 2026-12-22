@@ -12,7 +12,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Private Number Plates: Buy, Sell & Value",
   description:
-    "Private registrations for sale through PlatedUp, and a free way to value and sell your own plate at your own price. Enquire on WhatsApp, then design your plates in our builder.",
+    "Private registrations for sale, plus a free way to value and sell your own plate at your price. Enquire on WhatsApp, then design your plates online.",
   alternates: { canonical: "/private-plates" },
 };
 

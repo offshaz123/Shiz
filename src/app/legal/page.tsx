@@ -15,7 +15,7 @@ export default function LegalPage() {
   return (
     <>
       <PageHero eyebrow="DVLA compliance" title="Legal & Compliance">
-        Every plate we make is road legal. Here&apos;s how, and what we need from you.
+        Our road-legal plates are made to BS AU 145e. Here&apos;s how, and what we need from you. (Show plates are for display only.)
       </PageHero>
       <div className="prose-plate mx-auto max-w-3xl px-4 pb-6 sm:px-6">
         <h2>DVLA registered supplier</h2>

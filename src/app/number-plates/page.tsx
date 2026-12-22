@@ -8,7 +8,7 @@ import { cities } from "@/lib/cities";
 export const metadata: Metadata = {
   title: "Number Plates Delivered Across the UK",
   description:
-    "Road-legal 3D gel, 4D and standard number plates handcrafted in London and delivered across the UK, with Next Day Delivery available.",
+    "Road-legal 3D gel, 4D and standard number plates handcrafted in Barking, East London and delivered across the UK, with Next Day Delivery available.",
   alternates: { canonical: "/number-plates" },
 };
 

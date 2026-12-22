@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
-  description: "The terms for buying number plates from PlatedUp.",
+  description: "PlatedUp terms of sale: ordering road-legal and show plates, the documents we need, delivery, returns, refunds and your rights as a customer.",
   alternates: { canonical: "/terms-conditions" },
 };
 

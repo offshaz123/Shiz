@@ -22,7 +22,7 @@ export async function generateMetadata(props: PageProps<"/number-plates/[city]">
   if (!c) return {};
   return {
     title: `Number Plates ${c.name}: Road Legal 3D Gel & 4D Plates Delivered`,
-    description: `Order road-legal 3D gel, 4D and standard number plates online, delivered to ${c.name} and across ${c.region}. Live preview, DVLA registered supplier, same day dispatch.`,
+    description: `Road-legal 3D gel, 4D and standard number plates delivered to ${c.name} and across ${c.region}. DVLA registered supplier, same day dispatch.`,
     alternates: { canonical: `/number-plates/${c.slug}` },
   };
 }
@@ -36,7 +36,7 @@ export default async function CityPage(props: PageProps<"/number-plates/[city]">
 
   const reasons = [
     { title: "Next Day Delivery", text: `Order before ${site.dispatchCutoff}` },
-    { title: "Made in London", text: "Premium high-impact acrylic" },
+    { title: "Made in Barking", text: "Premium high-impact acrylic" },
     { title: "Fully road legal", text: "DVLA registered, BS AU 145e" },
     { title: `Free delivery`, text: `On orders from ${money(FREE_DELIVERY_FROM)}` },
   ];
@@ -84,7 +84,7 @@ export default async function CityPage(props: PageProps<"/number-plates/[city]">
       <JsonLd data={service} />
       <JsonLd data={faqData} />
       <PageHero eyebrow={`${c.name} · ${c.region}`} title={`Number Plates in ${c.name}`}>
-        Road-legal 3D gel and 4D plates, made in London and delivered to your door.
+        Road-legal 3D gel and 4D plates, made in Barking, East London and delivered to your door.
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <div className="mx-auto max-w-xl rounded-3xl border border-line bg-white p-5 shadow-xl shadow-black/5 sm:p-6">

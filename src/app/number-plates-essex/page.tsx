@@ -10,7 +10,7 @@ import { site, whatsappHref } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Number Plates in Barking, Ilford, Romford & Essex",
   description:
-    "Premium road-legal number plates made in Barking (IG11). 3D gel, 4D, hex and show plates for Ilford, Dagenham, Romford, Hornchurch, East London and across Essex.",
+    "Road-legal number plates made in Barking (IG11): 3D gel, 4D, hex and show plates for Ilford, Dagenham, Romford, Hornchurch and across Essex.",
   alternates: { canonical: "/number-plates-essex" },
 };
 

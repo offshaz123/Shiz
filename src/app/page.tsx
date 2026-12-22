@@ -13,7 +13,6 @@ import { HeroPlate } from "@/components/HeroPlate";
 import { WorkshopSlideshow } from "@/components/WorkshopSlideshow";
 import { HeroOffersSide, HeroOffersTicker } from "@/components/HeroOffers";
 import { type PlateConfig, changeDay, defaultConfig, lastDayBefore, money, sizePrice, sizes, styles, upcomingPrice } from "@/lib/plates";
-import { products } from "@/lib/content";
 import { site } from "@/lib/site";
 
 const features = [
@@ -76,7 +75,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: { absolute: "Premium 3D Gel & 4D Number Plates | PlatedUp" },
   description:
-    "Design premium road-legal 3D gel and 4D number plates and show plates online. Handcrafted in Barking, Essex. Same day dispatch, free delivery from £39.99.",
+    "Design premium road-legal 3D gel and 4D number plates and show plates online. Handcrafted in Barking, East London. Same day dispatch, free delivery from £39.99.",
   alternates: { canonical: "/" },
 };
 
@@ -228,11 +227,8 @@ export default async function Home() {
         <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 sm:px-6 md:grid-cols-2 md:gap-12">
           <div>
             <span className="inline-block rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-gold">Made in our workshop</span>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Real plates, made by hand in London</h2>
-            <p className="mt-3 text-muted">
-              Every plate is pressed, finished and checked in our own workshop, from classic printed plates to raised 4D letters. These are real
-              3D Gel plates, ready to go out to our customers.
-            </p>
+            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Real plates, made by hand in Barking</h2>
+            
             <ul className="mt-4 space-y-1.5 text-sm">
               <li>✓ DVLA registered supplier, every road-legal plate made to BS AU 145e</li>
               <li>✓ Our name and postcode on every plate, as the law requires</li>
@@ -242,11 +238,6 @@ export default async function Home() {
               <Link href="/design" className="btn btn-gold rounded-lg">
                 Design Your Plates <span aria-hidden>→</span>
               </Link>
-              {products.map((p) => (
-                <Link key={p.slug} href={`/${p.slug}`} className="btn btn-white rounded-lg">
-                  {p.heading}
-                </Link>
-              ))}
             </div>
           </div>
           {/* Real orders and the workshop, as one slideshow on the right. */}
@@ -271,12 +262,9 @@ export default async function Home() {
           <div className="text-center">
             <span className="inline-block rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-gold">New</span>
             <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Hex Number Plates</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-muted">
-              Pointed ends and a plate cut to the length of your registration. Fully road legal, in every style from
-              printed to 7M gel. Perfect for short and private plates.
-            </p>
+            <p className="mx-auto mt-2 max-w-2xl text-muted">Pointed ends · cut to your reg · road legal in every style</p>
           </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
             {hexShowcase.map(({ caption, ...c }) => (
               <div key={c.reg} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
                 <div className="flex flex-1 items-center bg-surface-2/60 p-4 sm:p-5">
@@ -309,7 +297,7 @@ export default async function Home() {
               <li>✓ Any words, names or dates, in every plate style</li>
             </ul>
           </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
             {fontShowcase.map(({ caption, ...c }) => (
               <Link
                 key={c.reg}
@@ -338,18 +326,16 @@ export default async function Home() {
           <div className="text-center">
             <span className="inline-block rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-gold">Every vehicle</span>
             <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Plates for Cars, Bikes, 4x4s &amp; Imports</h2>
-            <p className="mx-auto mt-2 max-w-2xl text-muted">
-              Every size in every style, from printed to 7M gel, made to the same road-legal standard.
-            </p>
+            <p className="mx-auto mt-2 max-w-2xl text-muted">Every size · every style · road legal</p>
           </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
             {sizeShowcase.map(({ title, text, href, config }) => (
               <Link
                 key={title}
                 href={href}
                 className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition-colors hover:border-[#b8901f]"
               >
-                <div className="flex h-48 items-center justify-center bg-surface-2/60 p-5">
+                <div className="flex h-28 items-center justify-center bg-surface-2/60 p-3 sm:h-48 sm:p-5">
                   <PlatePreview
                     config={{ ...defaultConfig, ...config }}
                     side="rear"
@@ -358,9 +344,9 @@ export default async function Home() {
                     style={{ maxWidth: "none" }}
                   />
                 </div>
-                <div className="p-4">
-                  <p className="font-display text-xl font-bold">{title}</p>
-                  <p className="mt-1 text-sm text-muted">{text}</p>
+                <div className="p-3 sm:p-4">
+                  <p className="font-display text-lg font-bold sm:text-xl">{title}</p>
+                  <p className="mt-1 hidden text-sm text-muted sm:block">{text}</p>
                   <p className="mt-2 text-sm font-semibold">From {fromPrice(config)}</p>
                 </div>
               </Link>

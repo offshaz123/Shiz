@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Delivery Policy",
-  description: "Tracked UK delivery in 2–5 working days, free on orders of £39.99 or more, or next day delivery. Same day dispatch before 2pm.",
+  description: "Tracked UK delivery in 2–5 working days (free on orders of £39.99 or more) or paid next day delivery. Same day dispatch before 2pm. We also post to Europe.",
   alternates: { canonical: "/delivery" },
 };
 
@@ -32,14 +32,17 @@ export default function DeliveryPage() {
         </p>
         <h2>Where we deliver</h2>
         <p>
-          We deliver to addresses across the UK mainland. Delivery to the Highlands, islands and
-          Northern Ireland may take an extra 1–2 working days.
+          We deliver across the UK. Northern Ireland, the Scottish Highlands and islands, the Isle of
+          Man and the Channel Islands cost £5 more (couriers charge more to reach them) and may take an
+          extra 1–2 working days. We also post to Europe with tracking: the price comes from the
+          courier for your address and is shown at checkout. Orders outside the UK may need customs
+          paperwork, which we complete for you.
         </p>
         <h2>Tracking</h2>
         <p>Every order is sent tracked. We&apos;ll email you the tracking details once your plates are on their way.</p>
         <h2>Problems with delivery</h2>
         <p>
-          If your plates haven&apos;t arrived within 5 working days (or the next working day for Next Day Delivery) or arrive damaged, contact us
+          If your plates haven&apos;t arrived within 5 working days of dispatch (or the next working day after dispatch for Next Day Delivery) or arrive damaged, contact us
           on WhatsApp or at {site.email} and we&apos;ll sort it out.
         </p>
       </div>

@@ -12,7 +12,6 @@ export function LiveSaleBanner() {
         <div>
           <span className="inline-block rounded-full bg-gold-soft px-4 py-1.5 text-sm font-semibold text-gold">📺 {liveSale.name}</span>
           <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Buy a 3D or 4D pair, get a FREE show plate</h2>
-          <p className="mt-3 text-muted">Put any name or text on it, for your room, garage or as a gift. Claim it in your basket or at checkout.</p>
           <ul className="mt-4 space-y-1.5 text-sm">
             <li>
               🎁 <strong>FREE show plate</strong> with any 3D or 4D pair
