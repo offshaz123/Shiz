@@ -50,6 +50,14 @@ export default async function ReviewsPage() {
             </span>
           </p>
         )}
+        <div className="mb-6 flex flex-wrap justify-center gap-3">
+          <Link href="/design" className="btn btn-gold">
+            Design my plates
+          </Link>
+          <a href="#write" className="btn btn-white border border-line">
+            Write a review
+          </a>
+        </div>
         {reviews.length > 0 ? (
           <ReviewWall reviews={reviews} />
         ) : (

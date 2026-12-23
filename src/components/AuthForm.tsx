@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [show, setShow] = useState(false);
   const signup = mode === "signup";
   // Keep "where to go next" (e.g. back to checkout) when switching between log in and sign up.
   const [next, setNext] = useState("");
@@ -65,11 +66,14 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <input
           className="field"
           name="password"
-          type="password"
+          type={show ? "text" : "password"}
           autoComplete={signup ? "new-password" : "current-password"}
           minLength={signup ? 8 : undefined}
           required
         />
+        <button type="button" className="mt-2 block min-h-9 text-sm font-semibold underline" aria-pressed={show} onClick={() => setShow((v) => !v)}>
+          {show ? "🙈 Hide password" : "👁 Show password"}
+        </button>
         {signup && <span className="mt-1 block text-xs text-muted">At least 8 characters</span>}
         {!signup && (
           <Link href="/forgot-password" className="mt-1 inline-block text-sm font-semibold text-gold underline">
@@ -80,11 +84,24 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">
           {error}
+          {!signup && " Check the email is the one you signed up with, or tap \"Forgot your password?\" above."}
         </p>
       )}
       <button type="submit" className="btn btn-gold w-full rounded-lg" disabled={sending}>
         {sending ? "Please wait…" : signup ? "Create account" : "Log in"}
       </button>
+      {/* Most people here only want to order or track: neither needs an account. */}
+      <div className="rounded-xl border border-line bg-surface p-3 text-center text-sm">
+        <strong>You don&apos;t need an account.</strong>
+        <span className="mt-2 grid grid-cols-2 gap-2">
+          <Link href="/design" className="btn btn-white min-h-11 border border-line px-2 text-xs">
+            Order plates
+          </Link>
+          <Link href="/track" className="btn btn-white min-h-11 border border-line px-2 text-xs">
+            Track my order
+          </Link>
+        </span>
+      </div>
       <p className="text-center text-sm text-muted">
         {signup ? (
           <>

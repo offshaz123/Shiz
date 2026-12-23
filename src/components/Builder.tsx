@@ -444,6 +444,7 @@ export function Builder({
                             {t.name}
                           </span>
                           <span className="mt-1 text-sm text-muted">{t.note}</span>
+                          {c.type === t.id && <span className="mt-1 block text-xs font-bold text-[#1f7a3d]">✓ Chosen</span>}
                         </label>
                       ))}
                     </div>
