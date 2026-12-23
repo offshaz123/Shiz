@@ -30,11 +30,12 @@ export function GET(req: Request) {
   // a second Link source (custom resolution 1080 × 150) placed lower down.
   if (url.searchParams.get("part") === "strip") {
     const words = [
-      code ? `🚨 ${pct}% OFF with code ${code}` : "",
+      code ? `🚨 ${pct}% OFF NOW with code ${code}` : "",
+      "🔥 3D gel · 4D · hex · road-legal &amp; show plates",
       sale ? "🎁 FREE show plate with any 3D/4D pair" : "",
-      `👉 ${site.url.replace(/^https?:\/\//, "")} · link in bio`,
+      `👉 GO NOW: ${site.url.replace(/^https?:\/\//, "")} · link in bio`,
+      code ? `⏰ Don't miss it: get your ${pct}% off before it's gone` : "",
       "⚡ Order before 2pm, dispatched same day",
-      "💬 Comment your name to see it on a plate",
     ].filter(Boolean).join("&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;") + "&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;";
     const page = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>PlatedUp LIVE strip</title>
 <style>*{margin:0}html,body{height:100%;overflow:hidden;background:${bg}}

@@ -174,7 +174,7 @@ export default function BasketPage() {
           </div>
         </dl>
         <p className="mt-2 text-xs text-muted">
-          UK mainland price. At checkout you can also pick next day delivery ({money(delivery[1].price)}) or collect from Barking ({money(delivery[2].price)}).
+          UK mainland price. At checkout you can also pick next day delivery ({money(delivery[1].price)}) or collect from Romford ({money(delivery[2].price)}).
         </p>
         <p className="mt-3 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-sm">
           💷 <strong>{currentSeason().percent}% off</strong> with code <strong>{currentSeason().code}</strong>: one tap at checkout, no typing.

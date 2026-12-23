@@ -328,15 +328,15 @@ export const extrasPrice = {
 // Tracked delivery is free once the plates come to this much (£39.99, so every 3D Gel, 4D and gel pair).
 export const FREE_DELIVERY_FROM = 3999;
 
-const COLLECT_NAME = "Collect from Barking";
+const COLLECT_NAME = "Collect from Romford";
 export const delivery: { id: DeliveryId; name: string; note: string; price: number }[] = [
   { id: "standard", name: "Tracked Delivery", note: "2–5 working days", price: 499 },
   { id: "nextday", name: "Next Day Delivery", note: "Next working day · order before 2pm Mon–Fri", price: 699 },
   // Picked up from the workshop: a flat charge on any order, never free.
-  { id: "collect", name: COLLECT_NAME, note: "Pick up from our Barking workshop (IG11 9XY). We message you when it's ready.", price: 200 },
+  { id: "collect", name: COLLECT_NAME, note: "Pick up in Romford. We message you the address and when it's ready.", price: 200 },
 ];
 // An order the customer picks up: nothing is posted, so no courier label.
-export const isCollection = (o: { delivery_name: string }) => o.delivery_name === COLLECT_NAME;
+export const isCollection = (o: { delivery_name: string }) => o.delivery_name.startsWith("Collect from ");
 
 // What a delivery option costs for a basket of plates worth `subtotal`.
 export function deliveryPrice(id: DeliveryId, subtotal: number) {

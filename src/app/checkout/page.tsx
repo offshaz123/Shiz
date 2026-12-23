@@ -381,7 +381,7 @@ export default function CheckoutPage() {
               )}
               {!abroad && deliveryId === "collect" && (
                 <p className="mt-2 rounded-xl bg-[#f5f8ff] p-3 text-sm">
-                  📍 Collect from our workshop in Barking (IG11 9XY), {site.hours}. Please wait for our message saying it&apos;s ready before you come.
+                  📍 Collect in Romford, {site.hours}. Please wait for our message with the address and saying it&apos;s ready before you come.
                   We still need your address above for our records.
                 </p>
               )}
