@@ -649,10 +649,11 @@ removals, retail, weddings and car dealerships — and none for the trades that 
 the home-services market.
 
 - [x] Meta & Instagram Ads for Plumbers and Heating Engineers — written 2026-12-12.
-- [ ] Meta & Instagram Ads for Electricians — target: "Facebook ads for electricians UK",
-      "how to get electrical work leads" (EICRs and landlord certificates are the recurring
-      revenue; EV charger installs are the growth. Same two-customers structure as the plumbing
-      post — emergency callout versus planned install — so vary the angle rather than reusing it.)
+- [x] Meta & Instagram Ads for Electricians — target: "Facebook ads for electricians UK",
+      "how to get electrical work leads" (written 2026-12-23. Varied from the plumbing post by
+      splitting into three customers — planned work, landlords, emergencies — and sending the
+      emergencies to Google. The only regulatory claim is the England five-year landlord
+      inspection rule; no grant or price figures, since EV grant schemes keep changing.)
 - [x] Meta & Instagram Ads for Roofers — target: "Facebook ads for roofers UK", "roofing leads
       UK" (written 2026-12-15. Built entirely around the doorstep-caller problem, because that
       is what every roofing advert is actually arguing against. Storms framed as a spike to

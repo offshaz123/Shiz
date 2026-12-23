@@ -16,6 +16,75 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "meta-instagram-ads-for-electricians",
+    title: "Meta & Instagram Ads for Electricians",
+    description:
+      "Emergencies belong on Google. Meta is for the planned work: EV chargers, consumer units, rewires and landlord certificates. How to advertise each one properly.",
+    publishedAt: "2026-12-23",
+    keywords: [
+      "Facebook ads for electricians UK",
+      "how to get electrical work leads",
+      "Instagram ads for electricians",
+      "EV charger installer marketing",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Most electricians who try Facebook ads start with the emergency callout, because that is the work that feels urgent. It is also the work Meta is worst at. Somebody whose lights have just gone out is not scrolling Instagram, they are searching on Google or ringing whoever a neighbour recommends.",
+          "Meta is good at something else: putting a job in front of people before they knew they wanted it. For an electrician that means the planned work, and there is more of it than most adverts suggest.",
+        ],
+      },
+      {
+        heading: "Three customers, three different adverts",
+        paragraphs: [
+          "An electrician's customers broadly split three ways, and each one needs a different message.",
+        ],
+        bullets: [
+          "The homeowner planning something: an EV charger, a new consumer unit, a rewire, outside lights, extra sockets in a kitchen. They have time to think, they compare, and they want to see your work before they ring.",
+          "The landlord: they need the electrics inspected on a schedule, they want it done without fuss, and they will come back every time if you make it easy.",
+          "The emergency: no power, a tripping circuit, a burning smell. They need someone now, and they will mostly find you on Google rather than on Meta.",
+        ],
+      },
+      {
+        heading: "Planned work is where Meta earns its money",
+        paragraphs: [
+          "Planned jobs suit social adverts because the decision is visual and unhurried. Someone who has just bought an electric car is already wondering where a charger would go, whether their supply can take it, and what it will look like on the front of the house. An advert that shows a tidy install, with the cable run neatly and the unit placed sensibly, answers half of that before they have asked.",
+          "So build the advert around real photographs of your own work. A clean consumer unit with every circuit labelled says more about how you work than any line of copy. Before-and-after shots of a rewire, with the walls made good, deal with the fear most people have about rewires, which is the mess.",
+          "Pick one job per advert. An advert for EV chargers and an advert for consumer units will both do better than one advert listing everything you do, because each person only cares about their own job.",
+        ],
+      },
+      {
+        heading: "Landlords are the work that repeats",
+        paragraphs: [
+          "In England, private landlords have to have the electrical installation in their properties inspected and tested at least every five years. That makes landlords the closest thing an electrician has to a subscription: the same customer, the same job, on a timetable.",
+          "There is no reliable way to target only landlords on Meta, so do not build a campaign that pretends there is. What works better is an advert aimed at your local area that speaks to landlords directly, with a clear promise about the things they actually care about: getting access arranged with the tenant, a report sent promptly, and any remedial work quoted clearly.",
+          "Then keep the record. Every landlord job is a date, and four and a half years later it is a reminder. A simple email or text to a landlord before the next inspection is due will usually do more than any advert, because you are the person who did it last time.",
+        ],
+      },
+      {
+        heading: "What to put in every electrical advert",
+        paragraphs: [
+          "People are rightly cautious about who they let near their wiring, so the advert has to answer the question of trust before it asks for anything.",
+        ],
+        bullets: [
+          "Your registration. If you are registered with a competent person scheme, say so, and say which one. Customers increasingly know to ask.",
+          "Your area, named. A town or a list of postcodes stops you paying for clicks from people you will never drive to.",
+          "Real photos of your own work, not stock images of a stranger holding a screwdriver.",
+          "An honest idea of price. You do not have to quote, but saying what a job usually involves, or that you give a fixed price after a visit, filters out people expecting something impossible.",
+          "One clear next step: a call, a message, or a short form. Not all three competing for attention.",
+        ],
+      },
+      {
+        heading: "Leave the emergencies to Google",
+        paragraphs: [
+          "None of this means ignoring emergency work. It means putting it where those customers look. Keep your Google Business Profile complete and current, make sure your hours and phone number are right, and if you want to pay for emergency calls, Google Ads is the place to do it.",
+          "Then let Meta do the slower, steadier job: building the pipeline of planned installs and repeat landlord work that keeps the diary full in the weeks when nothing breaks.",
+          "If you would like help setting that up properly for your area, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "google-ads-for-trades-whats-different-from-meta",
     title: "Google Ads for Trades: What's Different From Meta",
     description:
