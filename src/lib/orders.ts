@@ -159,10 +159,13 @@ export async function findOrderTyped(typed: string) {
 
 // Uploads saved with no order, whose typed number does match one: put them on it.
 export async function healLooseDocuments() {
-  await execute(
-    `UPDATE documents d JOIN orders o ON REPLACE(UPPER(o.ref), '-', '') = REPLACE(REPLACE(UPPER(d.ref_typed), '-', ''), ' ', '')
-     SET d.order_id = o.id WHERE d.order_id = 0 AND d.ref_typed IS NOT NULL AND d.ref_typed <> ''`,
-  );
+  const loose = await query<{ id: number; ref_typed: string }>("SELECT id, ref_typed FROM documents WHERE order_id = 0 AND ref_typed IS NOT NULL AND ref_typed <> '' LIMIT 50");
+  for (const d of loose) {
+    const order = await findOrderTyped(d.ref_typed);
+    if (!order) continue;
+    await execute("UPDATE documents SET order_id = ? WHERE id = ?", [order.id, d.id]);
+    await markDocsReceived(order.id);
+  }
 }
 
 // Puts an upload that matched no order onto the right one.

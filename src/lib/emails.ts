@@ -136,6 +136,7 @@ export function customerOrderEmail(o: Order, images: ImageMode = "web") {
         <p style="font:15px/1.6 Arial,sans-serif;color:#7a271a;margin:0 0 6px;">By law we must see <strong>proof you own the registration</strong> (V5C logbook, new keeper slip, V750 or V778) and <strong>photo ID</strong> before we can make road-legal number plates.</p>
         <p style="font:700 15px/1.6 Arial,sans-serif;color:#b42318;margin:0 0 14px;">Until we receive them, your order can't go ahead and will be delayed.</p>
         <p style="margin:0 0 8px;">${button(uploadUrl, "Upload my documents now", "#d92d20")}</p>
+        <p style="font:700 15px/1.5 Arial,sans-serif;color:#b42318;margin:10px 0 8px;">&#9888; Please do NOT reply to this email with your documents. Go to ${site.url.replace("https://", "")}, press &quot;Upload Docs&quot; at the top, and send them there.</p>
         <p style="font:13px/1.5 Arial,sans-serif;color:#7a271a;margin:8px 0 0;">It takes a minute. A clear photo from your phone is perfect. You'll need your order number: <strong>${o.ref}</strong></p>
       </td></tr>
     </table>`
@@ -207,7 +208,7 @@ export function customerOrderEmail(o: Order, images: ImageMode = "web") {
     `Delivery: ${o.delivery_name} (${o.delivery_price ? money(o.delivery_price) : "FREE"})`,
     `Total: ${money(o.amount_paid ?? o.total)}`,
     "",
-    o.docs_status === "outstanding" ? `Please upload your V5C and photo ID: ${uploadUrl}` : paid ? "We're making your plates now." : "We'll send you a secure link to pay. We'll start making your plates once it's paid.",
+    o.docs_status === "outstanding" ? `Please upload your V5C and photo ID: ${uploadUrl} (please do NOT reply to this email with them)` : paid ? "We're making your plates now." : "We'll send you a secure link to pay. We'll start making your plates once it's paid.",
     `Check your order status any time: ${site.url}/track?ref=${encodeURIComponent(o.ref)}`,
     "",
     `Questions? WhatsApp us: ${helpHref}`,
@@ -570,6 +571,7 @@ export function customerDocsEmail(o: Order, reason: string | null) {
       <li>ID in your name: driving licence, passport or a recent utility bill</li>
     </ul>
     <p style="margin:20px 0 8px;text-align:center;">${button(uploadUrl, retake ? "Upload a new photo" : "Upload my documents", GOLD)}</p>
+    <p style="font:700 15px/1.5 Arial,sans-serif;color:#b42318;margin:10px 0 8px;text-align:center;">&#9888; Please do NOT reply to this email with your documents. Use the button, or go to ${site.url.replace("https://", "")} and press &quot;Upload Docs&quot; at the top.</p>
     <p style="font:13px/1.5 Arial,sans-serif;color:${MUTED};margin:0 0 20px;text-align:center;">A clear photo from your phone is perfect. Use the email address you ordered with.</p>
     <p style="font:14px Arial,sans-serif;color:${MUTED};margin:0 0 4px;">Questions? <a href="${helpHref}" style="color:#1f7a3d;font-weight:700;">WhatsApp us</a> and a real person will help.</p>
     `,
@@ -586,6 +588,7 @@ export function customerDocsEmail(o: Order, reason: string | null) {
     "- ID in your name: driving licence, passport or a recent utility bill",
     "",
     `Upload them here: ${uploadUrl}`,
+    `Please do NOT reply to this email with your documents. Use the link above, or go to ${site.url.replace("https://", "")} and press "Upload Docs".`,
     "",
     `Questions? WhatsApp us: ${helpHref}`,
   ].join("\n");
