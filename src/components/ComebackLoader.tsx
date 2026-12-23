@@ -25,8 +25,10 @@ export function ComebackLoader() {
     fetch(`/api/comeback?t=${encodeURIComponent(t)}`)
       .then(async (res) => {
         const data = (await res.json().catch(() => ({}))) as { items?: CartItem[]; until?: string; emailHint?: string };
-        if (!res.ok || !data.until) return setEnded(true);
+        if (!res.ok) return setEnded(true);
         if (data.items?.length && items.length === 0) replaceAll(data.items);
+        // A later reminder: the basket is back, the 24-hour offer has ended.
+        if (!data.until) return;
         const c = { t, until: data.until, emailHint: data.emailHint ?? "" };
         saveComeback(c);
         setOffer(c);

@@ -1,5 +1,6 @@
 "use client";
 
+import { WhyLeaving } from "@/components/WhyLeaving";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LookPreview, lookCaption } from "@/components/CarPreview";
@@ -201,6 +202,7 @@ export default function BasketPage() {
         <Link href="/design" className="mt-3 block text-center text-sm font-semibold underline underline-offset-4">
           Add another plate
         </Link>
+        <WhyLeaving />
       </div>
     </div>
   );

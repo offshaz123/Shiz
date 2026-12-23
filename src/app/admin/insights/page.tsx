@@ -168,6 +168,21 @@ export default async function InsightsPage(props: PageProps<"/admin/insights">) 
         </div>
       </Section>
 
+      <Section title="What stopped people ordering" note="From the one-tap question on the basket page. Counting started on 23 December 2026.">
+        {x.leaveReasons.length === 0 ? (
+          <p className="rounded-2xl border border-line bg-white p-4 text-sm text-muted">No answers yet in these dates.</p>
+        ) : (
+          <ul className="rounded-2xl border border-line bg-white p-4 text-sm">
+            {x.leaveReasons.map(([reason, n]) => (
+              <li key={reason} className="flex justify-between border-b border-line py-2 last:border-0">
+                <span>{reason}</span>
+                <strong className="tabular-nums">{n}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
       <Section title="Ad spend by day" note="What each advert platform cost each day in these dates.">
         <SpendChart days={x.spendDays} />
       </Section>

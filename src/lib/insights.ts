@@ -1,6 +1,6 @@
 import { query } from "./db";
 import { type AdSpend, type SpendDay, adSpend, adSpendByDay } from "./ad-spend";
-import { DETAIL_STEPS, type DetailStep, FUNNEL_STEPS, type FunnelStep, SOURCES, type SourceId, isSource } from "./sources";
+import { LEAVE_REASONS, DETAIL_STEPS, type DetailStep, FUNNEL_STEPS, type FunnelStep, SOURCES, type SourceId, isSource } from "./sources";
 import { type Order, listOpenOrders, listOrdersCreatedBetween, listPaidOrdersBetween } from "./orders";
 import { costHistory, costsOn, orderCost } from "./costs";
 import { orderMoney } from "./order-money";
@@ -46,6 +46,7 @@ export type Insights = {
   sources: SourceRow[];
   funnels: Funnel[];
   dropOff: DropOff;
+  leaveReasons: [string, number][];
   spendDays: SpendDay[];
   sellers: { styles: [string, number][]; hexShare: number; premiumShare: number; fixingShare: number; flagShare: number; plates: number };
   abandoned: { ref: string; name: string; phone: string; email: string; total: number; when: Date }[];
@@ -87,6 +88,19 @@ async function safeAds(from: Date, to: Date) {
     return { ads: await adSpend(from, to), error: null };
   } catch (err) {
     return { ads: null, error: err instanceof Error ? err.message : "Couldn't load the ad payments" };
+  }
+}
+
+// Basket: what people said was stopping them, most common first.
+async function leaveReasons(from: Date, to: Date): Promise<[string, number][]> {
+  try {
+    const rows = await query<{ reason: string; n: number }>(
+      "SELECT reason, SUM(count) AS n FROM leave_reasons WHERE day >= ? AND day < ? GROUP BY reason ORDER BY n DESC",
+      [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)],
+    );
+    return rows.map((r) => [LEAVE_REASONS[r.reason as keyof typeof LEAVE_REASONS] ?? r.reason, Number(r.n)]);
+  } catch {
+    return [];
   }
 }
 
@@ -286,6 +300,7 @@ export async function getInsights(days: number, end = new Date()): Promise<Insig
     sources,
     funnels: funnel,
     dropOff: await dropOff(from, to),
+    leaveReasons: await leaveReasons(from, to),
     spendDays,
     sellers,
     abandoned,

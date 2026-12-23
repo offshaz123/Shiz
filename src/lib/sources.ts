@@ -58,6 +58,8 @@ export const DETAIL_STEPS = {
 } as const;
 export type DetailStep = keyof typeof DETAIL_STEPS;
 export const isDetailStep = (v: unknown): v is DetailStep => typeof v === "string" && v in DETAIL_STEPS;
+// Basket: "What's stopping you today?" (Admin → Insights).
+export const LEAVE_REASONS = { price: "The price", delivery: "Delivery cost or time", docs: "The documents", looking: "Just looking" } as const;
 export const PLATE_KINDS = ["legal", "show", "mixed"] as const;
 export type PlateKind = (typeof PLATE_KINDS)[number];
 export const plateKind = (items: { type: string }[]): PlateKind =>

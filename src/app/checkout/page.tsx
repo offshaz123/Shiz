@@ -45,6 +45,7 @@ function EmailField() {
         onBlur={(e) => setSuggestion(suggestEmail(e.target.value))}
         onChange={() => setSuggestion(null)}
       />
+      <span className="mt-1 block text-xs text-muted">If you don&apos;t finish, we&apos;ll email your basket back to you. Every email has a link to stop them.</span>
       {suggestion && (
         <span className="mt-1.5 block text-sm">
           Did you mean <strong>{suggestion}</strong>?{" "}

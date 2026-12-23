@@ -630,7 +630,46 @@ export function customerCollectedEmail(o: Order) {
 
 // Sent once to someone who typed their email at checkout but left without
 // pressing Pay (lib/checkout-leads). The button reopens their plate in the builder.
-export function checkoutLeadEmail(name: string | null, items: CartItem[], link: string) {
+// Reminders two and three (a day and three days later): their plates, a link
+// back to the basket, and a way to stop. No time-limited offer in these.
+export function basketReminderEmail(name: string | null, items: CartItem[], link: string, stopLink: string, last: boolean) {
+  const first = (name ?? "").trim().split(" ")[0] || "there";
+  const plates = items
+    .map(
+      (i) => `<tr><td style="padding:8px 0;">
+        <span style="display:inline-block;background:#f7c600;border:2px solid #111;border-radius:6px;padding:6px 14px;font:700 22px Arial,sans-serif;letter-spacing:2px;color:#111;">${esc(i.reg)}</span>
+        <p style="font:14px/1.5 Arial,sans-serif;color:${MUTED};margin:6px 0 0;">${esc(describe(i))} · <strong style="color:${INK};">${money(unitPrice(i) * i.qty)}</strong>${i.type === "show" ? " · Show plate: not for road use" : ""}</p>
+      </td></tr>`,
+    )
+    .join("");
+  const title = last ? `Last reminder, ${first}: your plates are saved` : `Still thinking it over, ${first}?`;
+  const html = layout(
+    title,
+    "Your design is saved. One tap puts it back in your basket.",
+    `
+    <p style="font:700 26px Arial,sans-serif;color:${INK};margin:0 0 6px;">${esc(title)}</p>
+    <p style="font:15px/1.6 Arial,sans-serif;color:${MUTED};margin:0 0 14px;">We kept the plates you designed on ${site.name}. One tap and they're back in your basket.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${plates}</table>
+    <p style="margin:20px 0 8px;text-align:center;">${button(link, "Back to my basket", GOLD)}</p>
+    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">Use <strong>${currentSeason().code}</strong> for ${currentSeason().percent}% off. Questions? Just reply to this email.</p>
+    <p style="font:12px/1.5 Arial,sans-serif;color:${MUTED};margin:20px 0 0;">You're getting this because you started an order on our website. ${last ? "This is the last reminder." : "We'll send one more at most."} <a href="${stopLink}" style="color:${MUTED};">Stop these reminders</a>.</p>
+    `,
+    "web",
+  );
+  const text = [
+    title,
+    `We kept the plates you designed on ${site.name}:`,
+    ...items.map((i) => `- "${i.reg}": ${describe(i)} (${money(unitPrice(i) * i.qty)})`),
+    "",
+    `Back to my basket: ${link}`,
+    `Use ${currentSeason().code} for ${currentSeason().percent}% off.`,
+    "",
+    `${last ? "This is the last reminder." : "We'll send one more at most."} Stop these reminders: ${stopLink}`,
+  ].join("\n");
+  return { subject: title, html, text };
+}
+
+export function checkoutLeadEmail(name: string | null, items: CartItem[], link: string, stopLink: string) {
   const first = (name ?? "").trim().split(" ")[0] || "there";
   const base = items.find((i) => i.type === "legal" && !i.keepsake) ?? items[0];
   const giftReg = base?.reg ?? "";
@@ -653,7 +692,7 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>
     <p style="margin:22px 0 8px;text-align:center;">${button(link, "Claim my offer", GOLD)}</p>
     <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">Use <strong>${currentSeason().code}</strong> for ${currentSeason().percent}% off too. Pay now and send your V5C afterwards; it takes a minute.</p>
-    <p style="font:12px/1.5 Arial,sans-serif;color:${MUTED};margin:20px 0 0;">We've sent this one reminder because you started an order on our website. We won't email you about it again.</p>
+    <p style="font:12px/1.5 Arial,sans-serif;color:${MUTED};margin:20px 0 0;">You're getting this because you started an order on our website. We'll send up to two more reminders. <a href="${stopLink}" style="color:${MUTED};">Stop these reminders</a>.</p>
     `,
     "web",
   );
@@ -666,7 +705,7 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
     `Claim it: ${link}`,
     `Use ${currentSeason().code} for ${currentSeason().percent}% off. Pay now and send your V5C afterwards.`,
     "",
-    "We've sent this one reminder because you started an order on our website. We won't email you about it again.",
+    `You're getting this because you started an order on our website. We'll send up to two more reminders. Stop them: ${stopLink}`,
   ].join("\n");
   return { subject: `${first}, FREE delivery + a FREE show plate if you finish today`, html, text };
 }

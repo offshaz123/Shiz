@@ -240,6 +240,13 @@ const schema = [
     INDEX (email),
     INDEX (created_at)
   )`,
+  // Basket: "What's stopping you today?" One count per reason per day.
+  `CREATE TABLE IF NOT EXISTS leave_reasons (
+    day DATE NOT NULL,
+    reason VARCHAR(20) NOT NULL,
+    count INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, reason)
+  )`,
   // Private registrations people want to sell or have valued (lib/listings).
   // Only ones the shop marks "listed" show on the website.
   `CREATE TABLE IF NOT EXISTS plate_listings (
@@ -320,6 +327,10 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["checkout_leads", "offer_token", "CHAR(32) NULL"],
   ["checkout_leads", "offer_until", "DATETIME NULL"],
   ["checkout_leads", "offer_used_at", "DATETIME NULL"],
+  // Second (1 day) and third (3 days) basket reminders, and "stop these".
+  ["checkout_leads", "reminded2_at", "DATETIME NULL"],
+  ["checkout_leads", "reminded3_at", "DATETIME NULL"],
+  ["checkout_leads", "stopped_at", "DATETIME NULL"],
 ];
 
 async function ensureSchema() {
