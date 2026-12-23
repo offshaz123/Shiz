@@ -11,7 +11,7 @@ export type BadgeId = "none" | "green" | "green-uk" | "uk" | "eng" | "sco" | "cy
 export type FlagId = "uk" | "eng" | "sco" | "cym";
 export type BorderId = "none" | "black";
 export type FixingId = "none" | "pads" | "screws" | "both";
-export type DeliveryId = "standard" | "nextday";
+export type DeliveryId = "standard" | "nextday" | "collect";
 export type SizeId = "standard" | "hex4" | "hex5" | "hex6" | "hex7" | "motorbike" | "square";
 export type MaterialId = "standard" | "premium";
 
@@ -328,10 +328,15 @@ export const extrasPrice = {
 // Tracked delivery is free once the plates come to this much (£39.99, so every 3D Gel, 4D and gel pair).
 export const FREE_DELIVERY_FROM = 3999;
 
+const COLLECT_NAME = "Collect from Barking";
 export const delivery: { id: DeliveryId; name: string; note: string; price: number }[] = [
   { id: "standard", name: "Tracked Delivery", note: "2–5 working days", price: 499 },
   { id: "nextday", name: "Next Day Delivery", note: "Next working day · order before 2pm Mon–Fri", price: 699 },
+  // Picked up from the workshop: a flat charge on any order, never free.
+  { id: "collect", name: COLLECT_NAME, note: "Pick up from our Barking workshop (IG11 9XY). We message you when it's ready.", price: 200 },
 ];
+// An order the customer picks up: nothing is posted, so no courier label.
+export const isCollection = (o: { delivery_name: string }) => o.delivery_name === COLLECT_NAME;
 
 // What a delivery option costs for a basket of plates worth `subtotal`.
 export function deliveryPrice(id: DeliveryId, subtotal: number) {
@@ -343,6 +348,7 @@ export function deliveryPrice(id: DeliveryId, subtotal: number) {
 // "Come back and finish" offer (reminder emails): tracked delivery is free;
 // next day costs only the difference.
 export function comebackDeliveryPrice(id: DeliveryId, subtotal: number) {
+  if (id === "collect") return deliveryPrice(id, subtotal);
   return Math.max(0, deliveryPrice(id, subtotal) - deliveryPrice("standard", subtotal));
 }
 

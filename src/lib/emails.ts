@@ -1,5 +1,5 @@
 import { countryName } from "./shipping";
-import { describe, money, sizeOf, unitPrice, type CartItem } from "./plates";
+import { describe, isCollection, money, sizeOf, unitPrice, type CartItem } from "./plates";
 import { currentSeason } from "./seasonal";
 import { site, whatsappHref } from "./site";
 import { trackingLink } from "./tracking";
@@ -146,7 +146,9 @@ export function customerOrderEmail(o: Order, images: ImageMode = "web") {
       ? `<p style="font:15px/1.6 Arial,sans-serif;color:#b42318;margin:0 0 8px;"><strong>As soon as we have your documents</strong> we'll make your plates. Orders are dispatched the same working day when everything is in before ${site.dispatchCutoff}.</p>
          <p style="margin:0 0 8px;">${button(uploadUrl, "Upload my documents", "#d92d20")}</p>`
       : paid
-        ? `<p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0;">We're making your plates now. Orders placed before ${site.dispatchCutoff} on a working day are dispatched the same day, and we'll let you know when they're on the way.</p>`
+        ? isCollection(o)
+          ? `<p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0;">We're making your plates now. You chose to <strong>collect</strong> from our workshop in Barking (IG11 9XY). Please wait for our message saying they're ready before you come. Opening hours: ${site.hours}.</p>`
+          : `<p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0;">We're making your plates now. Orders placed before ${site.dispatchCutoff} on a working day are dispatched the same day, and we'll let you know when they're on the way.</p>`
         : `<p style="font:15px/1.6 Arial,sans-serif;color:${INK};margin:0;">We'll send you a secure link to pay for your order. As soon as it's paid we'll start making your plates.</p>`;
 
   const html = layout(

@@ -1,4 +1,5 @@
 import { loadPriceChanges } from "@/lib/prices";
+import { isCollection } from "@/lib/plates";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -101,7 +102,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-muted">Delivery: {order.delivery_name}</dt>
+                <dt className={isCollection(order) ? "font-bold text-[#b42318]" : "text-muted"}>{isCollection(order) ? "📍 CUSTOMER COLLECTS (no label; press Handed over when picked up)" : `Delivery: ${order.delivery_name}`}</dt>
                 <dd>{order.delivery_price ? money(order.delivery_price) : "FREE"}</dd>
               </div>
               <div className="flex justify-between text-base font-bold">

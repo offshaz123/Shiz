@@ -115,7 +115,7 @@ export async function POST(req: Request) {
       return Response.json({ error: "We couldn't get a delivery price to that address. Please check the postcode, or message us on WhatsApp and we'll help." }, { status: 400 });
     shipping = internationalPrice(quote);
     deliveryName = `International Tracked (${countryName(customer.country)})`;
-  } else if (isRemoteUk(customer.postcode)) {
+  } else if (option.id !== "collect" && isRemoteUk(customer.postcode)) {
     shipping += REMOTE_SURCHARGE;
     deliveryName = `${option.name} + remote area`;
   }
@@ -134,7 +134,7 @@ export async function POST(req: Request) {
         { error: "Your welcome back offer has ended, was already used, or is for a different email. Press Pay again to order at the normal price.", comeback: "ended" },
         { status: 400 },
       );
-    if (!abroad) shipping = comebackDeliveryPrice(option.id, afterDiscount) + (isRemoteUk(customer.postcode) ? REMOTE_SURCHARGE : 0);
+    if (!abroad) shipping = comebackDeliveryPrice(option.id, afterDiscount) + (option.id !== "collect" && isRemoteUk(customer.postcode) ? REMOTE_SURCHARGE : 0);
     const gift = bonusShowPlate(plates);
     if (gift) plates.push(gift);
   }

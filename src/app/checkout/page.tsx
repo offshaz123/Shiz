@@ -3,6 +3,7 @@
 import { currentSeason } from "@/lib/seasonal";
 import { FreePlateOffer } from "@/components/FreePlateOffer";
 import Link from "next/link";
+import { site } from "@/lib/site";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
@@ -206,7 +207,7 @@ export default function CheckoutPage() {
 
   const discount = applied?.discount ?? 0;
   // Free delivery is judged on the plates after any discount (as the server does).
-  const remote = !abroad && isRemoteUk(postcode);
+  const remote = !abroad && deliveryId !== "collect" && isRemoteUk(postcode);
   const surcharge = remote ? REMOTE_SURCHARGE : 0;
   const deliveryPrice = abroad ? (quote.price ?? 0) : priceFor(deliveryId, subtotal - discount) + surcharge;
   const total = subtotal - discount + deliveryPrice;
@@ -366,7 +367,7 @@ export default function CheckoutPage() {
                   >
                     <span className="flex justify-between font-semibold">
                       {d.name}
-                      <span>{priceFor(d.id, subtotal - discount) + surcharge ? money(priceFor(d.id, subtotal - discount) + surcharge) : "FREE"}</span>
+                      <span>{priceFor(d.id, subtotal - discount) + (d.id === "collect" ? 0 : surcharge) ? money(priceFor(d.id, subtotal - discount) + (d.id === "collect" ? 0 : surcharge)) : "FREE"}</span>
                     </span>
                     <span className="block text-sm text-muted">{d.note}</span>
                   </button>
@@ -376,6 +377,12 @@ export default function CheckoutPage() {
               {remote && (
                 <p className="mt-2 text-sm font-semibold text-[#8a4a12]">
                   +{money(REMOTE_SURCHARGE)} for your area (Northern Ireland, Highlands &amp; islands): couriers charge more to reach it.
+                </p>
+              )}
+              {!abroad && deliveryId === "collect" && (
+                <p className="mt-2 rounded-xl bg-[#f5f8ff] p-3 text-sm">
+                  📍 Collect from our workshop in Barking (IG11 9XY), {site.hours}. Please wait for our message saying it&apos;s ready before you come.
+                  We still need your address above for our records.
                 </p>
               )}
               {!abroad && <p className="mt-2 text-sm text-muted">

@@ -30,6 +30,11 @@ export default function DeliveryPage() {
           after {site.dispatchCutoff}, at weekends or on bank holidays are dispatched the next
           working day.
         </p>
+        <h2>Collect from our workshop</h2>
+        <p>
+          You can pick your order up from our workshop in Barking (IG11 9XY) for £2. Choose &quot;Collect from
+          Barking&quot; at checkout, then wait for our message saying it&apos;s ready before you come.
+        </p>
         <h2>Where we deliver</h2>
         <p>
           We deliver across the UK. Northern Ireland, the Scottish Highlands and islands, the Isle of

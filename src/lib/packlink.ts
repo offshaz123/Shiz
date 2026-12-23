@@ -1,4 +1,5 @@
 import { execute } from "./db";
+import { isCollection } from "./plates";
 import { type CarrierId, carrierFromName } from "./tracking";
 import { type Order, setTracking } from "./orders";
 import { site } from "./site";
@@ -158,6 +159,7 @@ async function draftFor(order: Order) {
 // admin page can show it was sent (or why it wasn't). Never throws.
 export async function sendToPacklink(order: Order): Promise<{ ok: true; reference: string } | { ok: false; error: string }> {
   if (!isPacklinkConfigured()) return { ok: false, error: "Packlink isn't connected (PACKLINK_API_KEY is missing)." };
+  if (isCollection(order)) return { ok: false, error: "The customer is collecting this order, so no label is needed." };
   try {
     const result = await call<{ reference?: string }>("POST", "shipments", await draftFor(order));
     if (!result.reference) throw new Error("Packlink didn't return a shipment reference.");
