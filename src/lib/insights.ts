@@ -1,6 +1,6 @@
 import { query } from "./db";
 import { type AdSpend, type SpendDay, adSpend, adSpendByDay } from "./ad-spend";
-import { FUNNEL_STEPS, type FunnelStep, SOURCES, type SourceId, isSource } from "./sources";
+import { DETAIL_STEPS, type DetailStep, FUNNEL_STEPS, type FunnelStep, SOURCES, type SourceId, isSource } from "./sources";
 import { type Order, listOpenOrders, listOrdersCreatedBetween, listPaidOrdersBetween } from "./orders";
 import { costHistory, costsOn, orderCost } from "./costs";
 import { orderMoney } from "./order-money";
@@ -45,6 +45,7 @@ export type Insights = {
   adsError: string | null;
   sources: SourceRow[];
   funnels: Funnel[];
+  dropOff: DropOff;
   spendDays: SpendDay[];
   sellers: { styles: [string, number][]; hexShare: number; premiumShare: number; fixingShare: number; flagShare: number; plates: number };
   abandoned: { ref: string; name: string; phone: string; email: string; total: number; when: Date }[];
@@ -87,6 +88,34 @@ async function safeAds(from: Date, to: Date) {
   } catch (err) {
     return { ads: null, error: err instanceof Error ? err.message : "Couldn't load the ad payments" };
   }
+}
+
+// Every step towards a sale, split by device, app and plate type (counted
+// from the day this was added).
+export type DropOff = { columns: string[]; rows: { label: string; counts: number[] }[] };
+async function dropOff(from: Date, to: Date): Promise<DropOff> {
+  const ymd = (d: Date) => d.toISOString().slice(0, 10);
+  const rows = await query<{ step: string; device: string; app: string; kind: string; n: number }>(
+    "SELECT step, device, app, kind, SUM(count) AS n FROM funnel_detail WHERE day >= ? AND day < ? GROUP BY step, device, app, kind",
+    [ymd(from), ymd(to)],
+  ).catch(() => []);
+  type Row = (typeof rows)[number];
+  const cols: [string, (r: Row) => boolean][] = [
+    ["Everyone", () => true],
+    ["Phone", (r) => r.device === "phone"],
+    ["Computer", (r) => r.device === "computer"],
+    ["In TikTok app", (r) => r.app === "tiktok"],
+    ["In Instagram / Facebook app", (r) => r.app === "instagram" || r.app === "facebook"],
+    ["Road legal", (r) => r.kind === "legal"],
+    ["Show plate", (r) => r.kind === "show"],
+  ];
+  return {
+    columns: cols.map(([name]) => name),
+    rows: (Object.keys(DETAIL_STEPS) as DetailStep[]).map((step) => ({
+      label: DETAIL_STEPS[step],
+      counts: cols.map(([, is]) => rows.filter((r) => r.step === step && is(r)).reduce((n, r) => n + Number(r.n), 0)),
+    })),
+  };
 }
 
 // How far visits got before leaving, overall and for each paid advert.
@@ -256,6 +285,7 @@ export async function getInsights(days: number, end = new Date()): Promise<Insig
     adsError: adsNow.error,
     sources,
     funnels: funnel,
+    dropOff: await dropOff(from, to),
     spendDays,
     sellers,
     abandoned,

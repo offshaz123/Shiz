@@ -4,7 +4,7 @@
 
 import { type CartItem, describe, unitPrice } from "./plates";
 import { site } from "./site";
-import { type FunnelStep, type SourceId, landingSource } from "./sources";
+import { type DetailStep, type PlateKind, type SourceId, landingSource, plateKind } from "./sources";
 
 export const CONSENT_COOKIE = "pu-consent";
 
@@ -65,12 +65,16 @@ export function saveSource() {
 // Counts a step towards a sale (Admin → Insights), once per step per visit,
 // with where the visit came from. A plain count: nothing about the visitor
 // and nothing saved on their device.
-const counted = new Set<FunnelStep>();
-function funnelStep(step: FunnelStep) {
+const counted = new Set<DetailStep>();
+function funnelStep(step: DetailStep, kind: PlateKind) {
   if (typeof window === "undefined" || counted.has(step)) return;
   counted.add(step);
-  fetch("/api/funnel", { method: "POST", body: `${step} ${visitSource() ?? "unknown"}`, keepalive: true }).catch(() => {});
+  fetch("/api/funnel", { method: "POST", body: `${step} ${visitSource() ?? "unknown"} ${kind}`, keepalive: true }).catch(() => {});
 }
+
+// A step inside the plate builder (Style, Extras), with the kind of plate being made.
+export const trackBuilderStep = (step: "style" | "extras", type: string) => funnelStep(step, type === "show" ? "show" : "legal");
+export const trackPay = (items: { type: string }[]) => funnelStep("pay", plateKind(items));
 
 // Where this visit came from, sent with the order so Insights can show
 // which sales came from which ads.
@@ -106,7 +110,7 @@ function gaItems(items: CartItem[]) {
 }
 
 export function trackViewBuilder() {
-  funnelStep("builder");
+  funnelStep("builder", "legal");
   return whenTagsReady(() => {
     const { gtag, ttq } = tags();
     ttq?.track("ViewContent", { content_id: "plate-builder", content_name: "Plate builder", content_type: "product" });
@@ -117,7 +121,7 @@ export function trackViewBuilder() {
 }
 
 export function trackAddToCart(item: CartItem) {
-  funnelStep("basket");
+  funnelStep("basket", item.type === "show" ? "show" : "legal");
   const { gtag, ttq } = tags();
   const value = pounds(unitPrice(item) * item.qty);
   ttq?.track("AddToCart", { value, currency: "GBP", content_type: "product", contents: ttContents([item]) });
@@ -129,7 +133,7 @@ export function trackAddToCart(item: CartItem) {
 }
 
 export function trackBeginCheckout(items: CartItem[], subtotal: number) {
-  funnelStep("checkout");
+  funnelStep("checkout", plateKind(items));
   return whenTagsReady(() => {
     const { gtag, ttq } = tags();
     const value = pounds(subtotal);

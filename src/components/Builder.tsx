@@ -12,7 +12,7 @@ import { SaveDesign } from "./SaveDesign";
 import { isLiveSaleOn, liveSale } from "@/lib/site";
 import { useCart } from "@/lib/cart";
 import { showFonts } from "@/lib/show-fonts";
-import { trackAddToCart, trackViewBuilder } from "@/lib/track";
+import { trackAddToCart, trackBuilderStep, trackViewBuilder } from "@/lib/track";
 import { KlarnaNote } from "./Klarna";
 import {
   type PlateConfig,
@@ -165,6 +165,11 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   const { add } = useCart();
   const [c, setC] = useState<PlateConfig>({ ...defaultConfig, ...initial });
   const [tab, setTabState] = useState(0);
+  // Counts reaching Style and Extras (Admin → Insights), once per visit.
+  useEffect(() => {
+    if (tab === 1) trackBuilderStep("style", c.type);
+    if (tab === 2) trackBuilderStep("extras", c.type);
+  }, [tab, c.type]);
   // Customers go through every step (size, style, extras) before the plate
   // goes in the basket: until they have, the button takes them to the next
   // step. A style picked before arriving (from a link or a style page) is
@@ -216,6 +221,8 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
     setC((prev) => {
       const next = { ...prev, ...patch };
       if (next.type !== "show") delete next.font;
+      // A show plate starts as one plate (they can add a second); a road-legal one as a pair.
+      if (patch.type && patch.type !== prev.type && !patch.which) next.which = patch.type === "show" ? "rear" : "pair";
       return next;
     });
   const style = styles.find((s) => s.id === c.style)!;
@@ -475,7 +482,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                   )}
                 </div>
                 <p className="mt-2 text-xs text-muted">
-                  {size.note}
+                  {c.type === "show" ? size.note.replace(/\s*Fits most cars\.?/, " A good size for a wall, shelf or door.").replace("Standard UK car plate", "Standard plate") : size.note}
                 </p>
                 {sizeError && (
                   <p role="alert" className="mt-2 rounded-lg border border-[#f1c9a5] bg-[#fff5ec] p-3 text-sm font-semibold text-[#8a4a12]">
@@ -609,7 +616,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                       </p>
                     )}
 
-                    <p className="mb-2 mt-5 text-sm font-semibold">Which plates do you need?</p>
+                    <p className="mb-2 mt-5 text-sm font-semibold">{c.type === "show" ? "One plate or two? Tick the colours you want." : "Which plates do you need?"}</p>
                     {size.rearOnly ? (
                       <p className="rounded-xl border-2 border-[#b8901f] bg-gold-soft p-3 text-sm font-semibold">
                         Rear plate only. Motorbikes don&apos;t have a front plate.
@@ -631,7 +638,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                               onChange={(e) => toggleNotRequired(side, !e.target.checked)}
                               className="h-5 w-5 accent-[#8a6812]"
                             />
-                            <span className="font-semibold capitalize">{side} plate</span>
+                            <span className="font-semibold capitalize">{c.type === "show" ? (side === "front" ? "White plate" : "Yellow plate") : `${side} plate`}</span>
                           </label>
                         );
                       })}

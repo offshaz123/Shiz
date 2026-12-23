@@ -206,6 +206,16 @@ const schema = [
     count INT NOT NULL DEFAULT 0,
     PRIMARY KEY (day, source, step)
   ) CHARACTER SET utf8mb4`,
+  // Every step towards a sale, by device, app and plate type (Admin → Insights).
+  `CREATE TABLE IF NOT EXISTS funnel_detail (
+    day DATE NOT NULL,
+    step VARCHAR(20) NOT NULL,
+    device VARCHAR(10) NOT NULL,
+    app VARCHAR(12) NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    count INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, step, device, app, kind)
+  ) CHARACTER SET utf8mb4`,
   // Money paid for ads (Admin → Money), typed in from the TikTok and Google
   // bills: what came off the card, VAT included (pence).
   `CREATE TABLE IF NOT EXISTS ad_spend (

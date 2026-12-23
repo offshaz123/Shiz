@@ -10,7 +10,8 @@ import { type PlateConfig } from "@/lib/plates";
 const PLATE_BOX = { left: 36.94, top: 63.96, width: 26.11, height: 8.85 };
 
 // The photo is the front of a car: motorbike and 4x4 / import plates don't go there.
-export const fitsCar = (c: PlateConfig) => c.size !== "motorbike" && c.size !== "square";
+// Show plates are for display only, so they are never drawn on a car.
+export const fitsCar = (c: PlateConfig) => c.type !== "show" && c.size !== "motorbike" && c.size !== "square";
 
 export function CarPreview({ config }: { config: PlateConfig }) {
   return (
@@ -51,5 +52,5 @@ export function LookPreview({ config }: { config: PlateConfig }) {
 }
 
 export const lookCaption = (c: PlateConfig) =>
-  fitsCar(c) ? "Here's how your plate will look on the front of a car." : "Here's how your plate will look.";
+  c.type === "show" ? "Here's how your show plate will look. For display only: not for a car on the road." : fitsCar(c) ? "Here's how your plate will look on the front of a car." : "Here's how your plate will look.";
 

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { LookPreview, lookCaption } from "@/components/CarPreview";
 import { PlatePreview } from "@/components/PlatePreview";
 import { useCart } from "@/lib/cart";
-import { FREE_DELIVERY_FROM, describe, fixings, money, unitPrice } from "@/lib/plates";
+import { FREE_DELIVERY_FROM, delivery, deliveryPrice, describe, fixings, money, unitPrice } from "@/lib/plates";
+import { currentSeason } from "@/lib/seasonal";
 import { KlarnaNote } from "@/components/Klarna";
 import { ShowPlateOffer } from "@/components/ShowPlateOffer";
 import { FreePlateOffer } from "@/components/FreePlateOffer";
@@ -81,7 +82,7 @@ export default function BasketPage() {
                 <p className="whitespace-pre font-display text-2xl font-bold">{item.reg}</p>
                 <p className="text-sm text-muted">{describe(item)}</p>
               </div>
-              {item.fixing === "none" && !item.keepsake && !item.freePlate && !noFixings.includes(item.id) && (
+              {item.fixing === "none" && item.type !== "show" && !item.keepsake && !item.freePlate && !noFixings.includes(item.id) && (
                 <div className="rounded-2xl border border-[#e8d89a] bg-[#fdf8e7] p-4">
                   <p className="font-semibold">Need something to fit them?</p>
                   <p className="mt-0.5 text-sm text-muted">
@@ -162,9 +163,24 @@ export default function BasketPage() {
         ) : (
           <p className="mt-3 text-sm font-semibold text-[#1f7a3d]">✓ You get FREE tracked delivery</p>
         )}
-        <p className="mt-2 text-sm text-muted">Next day delivery available at checkout.</p>
+        <dl className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-muted">{delivery[0].name} ({delivery[0].note})</dt>
+            <dd className="font-semibold">{deliveryPrice("standard", subtotal) ? money(deliveryPrice("standard", subtotal)) : "FREE"}</dd>
+          </div>
+          <div className="flex justify-between text-base">
+            <dt className="font-semibold">Total to pay</dt>
+            <dd className="font-display text-2xl font-bold">{money(subtotal + deliveryPrice("standard", subtotal))}</dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-xs text-muted">
+          UK mainland price. Next day delivery is {money(delivery[1].price)}, chosen at checkout.
+        </p>
+        <p className="mt-3 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-sm">
+          💷 <strong>{currentSeason().percent}% off</strong> with code <strong>{currentSeason().code}</strong>: one tap at checkout, no typing.
+        </p>
         <KlarnaNote amount={subtotal} className="mt-4" />
-        <Link href="/checkout" className="btn btn-gold mt-5 w-full">
+        <Link href={`/checkout?code=${encodeURIComponent(currentSeason().code)}`} className="btn btn-gold mt-5 w-full">
           Checkout
         </Link>
         <p className="mt-2 text-center text-xs text-muted">🔒 Secure checkout · Card, Apple Pay, Google Pay or Klarna</p>

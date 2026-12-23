@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { orderSource, trackBeginCheckout } from "@/lib/track";
+import { orderSource, trackBeginCheckout, trackPay } from "@/lib/track";
 import { AddressFields } from "@/components/AddressFields";
 import { type DeliveryId, FREE_DELIVERY_FROM, bonusShowPlate, comebackDeliveryPrice, delivery, deliveryPrice as basePrice, describe, money, unitPrice } from "@/lib/plates";
 import { type Comeback, clearComeback, readComeback } from "@/lib/comeback";
@@ -140,7 +140,8 @@ export default function CheckoutPage() {
   // undefined = still checking, null = not logged in.
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
   // Discount code: what's typed, and the code once it's been accepted.
-  const [codeInput, setCodeInput] = useState("");
+  const [typedCode, setCodeInput] = useState("");
+  const codeInput = typedCode;
   // The reminder email's offer (free tracked delivery + free show plate), if still open.
   const [comeback, setComeback] = useState<Comeback | null>(null);
   useEffect(() => {
@@ -150,6 +151,16 @@ export default function CheckoutPage() {
   const priceFor = (id: DeliveryId, sub: number) => (comeback ? comebackDeliveryPrice(id, sub) : basePrice(id, sub));
   const [applied, setApplied] = useState<{ code: string; label: string; discount: number } | null>(null);
   const [codeError, setCodeError] = useState("");
+  // Arriving from the basket with ?code=…: the code is applied for them, once.
+  const autoCode = useRef(false);
+  useEffect(() => {
+    if (autoCode.current || !items.length) return;
+    autoCode.current = true;
+    const code = new URLSearchParams(window.location.search).get("code");
+    if (code) applyCode(code.slice(0, 40));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the basket has loaded
+  }, [items.length]);
+
   const [checkingCode, setCheckingCode] = useState(false);
 
   // Logged-in customers get their saved details filled in; everyone else
@@ -201,7 +212,8 @@ export default function CheckoutPage() {
   const total = subtotal - discount + deliveryPrice;
   const canPay = !abroad || quote.state === "ok";
 
-  async function applyCode() {
+  async function applyCode(tapped?: string) {
+    const codeInput = tapped ?? typedCode;
     if (!codeInput.trim()) return;
     setCheckingCode(true);
     setCodeError("");
@@ -236,6 +248,7 @@ export default function CheckoutPage() {
     form.set("country", country);
     form.set("discount", applied?.code ?? "");
     form.set("src", orderSource() ?? "");
+    trackPay(items);
     if (comeback) form.set("comeback", comeback.t);
     try {
       const res = await fetch("/api/order", { method: "POST", body: form });
@@ -460,6 +473,15 @@ export default function CheckoutPage() {
               </div>
             ) : (
               <>
+                <button
+                  type="button"
+                  className="mb-3 flex w-full items-center justify-between gap-2 rounded-xl border-2 border-dashed border-[#1f7a3d] bg-[#f1faf3] p-3 text-left text-sm font-semibold text-[#1f5f33]"
+                  onClick={() => applyCode(currentSeason().code)}
+                  disabled={checkingCode}
+                >
+                  <span>💷 Tap to take {currentSeason().percent}% off with {currentSeason().code}</span>
+                  <span className="shrink-0 rounded-full bg-[#1f7a3d] px-3 py-1 text-white">{checkingCode ? "…" : "Apply"}</span>
+                </button>
                 <label htmlFor="discount-code" className="text-sm font-semibold">
                   Discount code
                 </label>
@@ -485,7 +507,7 @@ export default function CheckoutPage() {
                     aria-invalid={!!codeError}
                     aria-describedby={codeError ? "code-error" : undefined}
                   />
-                  <button type="button" className="btn btn-white shrink-0 px-5" onClick={applyCode} disabled={checkingCode || !codeInput.trim()}>
+                  <button type="button" className="btn btn-white shrink-0 px-5" onClick={() => applyCode()} disabled={checkingCode || !codeInput.trim()}>
                     {checkingCode ? "…" : "Apply"}
                   </button>
                 </div>
@@ -529,7 +551,7 @@ export default function CheckoutPage() {
           <button type="submit" className="btn btn-gold mt-5 w-full" disabled={sending || !canPay}>
             {sending ? "Placing order…" : `Pay ${money(total)}`}
           </button>
-          <p className="mt-3 text-center text-xs text-muted">Secure checkout. Choose card, Apple Pay, Google Pay or Klarna on the next page. Your documents are only used to verify your order.</p>
+          <p className="mt-3 text-center text-xs text-muted">Secure checkout. Choose card, Apple Pay, Google Pay or Klarna on the next page.{needsDocs ? " Your documents are only used to verify your order." : ""}</p>
         </aside>
       </form>
     </div>

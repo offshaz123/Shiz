@@ -134,6 +134,40 @@ export default async function InsightsPage(props: PageProps<"/admin/insights">) 
         <FunnelCharts funnels={x.funnels} />
       </Section>
 
+      <Section
+        title="Where people drop off"
+        note="Every step, split by device, app and plate type. Counting started on 23 December 2026. The plate type is only known from the Style step onwards."
+      >
+        <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead>
+              <tr className="border-b border-line text-left">
+                <th className="p-3">Step</th>
+                {x.dropOff.columns.map((c) => (
+                  <th key={c} className="p-3 text-right">{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {x.dropOff.rows.map((r, i) => (
+                <tr key={r.label} className="border-b border-line last:border-0">
+                  <td className="p-3 font-semibold">{r.label}</td>
+                  {r.counts.map((n, j) => {
+                    const prev = i > 0 ? x.dropOff.rows[i - 1].counts[j] : 0;
+                    return (
+                      <td key={j} className="p-3 text-right tabular-nums">
+                        {n}
+                        {prev > 0 && <span className="block text-xs text-muted">{Math.round((n / prev) * 100)}% of the step before</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
       <Section title="Ad spend by day" note="What each advert platform cost each day in these dates.">
         <SpendChart days={x.spendDays} />
       </Section>

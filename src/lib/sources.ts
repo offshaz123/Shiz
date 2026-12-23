@@ -45,4 +45,21 @@ export function landingSource(url: URL, referrer: string, shopHost: string): Sou
 // The steps between a visit and a sale, counted on Admin → Insights.
 export const FUNNEL_STEPS = { builder: "Opened the plate builder", basket: "Added to basket", checkout: "Reached checkout" } as const;
 export type FunnelStep = keyof typeof FUNNEL_STEPS;
+
+// Every step, in order, for "Where people drop off" (Admin → Insights), split
+// by device, app and plate type.
+export const DETAIL_STEPS = {
+  builder: "Opened the plate builder",
+  style: "Reached Style",
+  extras: "Reached Extras",
+  basket: "Added to basket",
+  checkout: "Reached checkout",
+  pay: "Pressed Pay",
+} as const;
+export type DetailStep = keyof typeof DETAIL_STEPS;
+export const isDetailStep = (v: unknown): v is DetailStep => typeof v === "string" && v in DETAIL_STEPS;
+export const PLATE_KINDS = ["legal", "show", "mixed"] as const;
+export type PlateKind = (typeof PLATE_KINDS)[number];
+export const plateKind = (items: { type: string }[]): PlateKind =>
+  items.every((i) => i.type === "show") ? "show" : items.some((i) => i.type === "show") ? "mixed" : "legal";
 export const isFunnelStep = (v: unknown): v is FunnelStep => typeof v === "string" && v in FUNNEL_STEPS;
