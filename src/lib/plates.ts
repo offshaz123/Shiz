@@ -330,8 +330,8 @@ export const FREE_DELIVERY_FROM = 3999;
 
 const COLLECT_NAME = "Collect from Romford";
 export const delivery: { id: DeliveryId; name: string; note: string; price: number }[] = [
-  { id: "standard", name: "Tracked Delivery", note: "2–5 working days", price: 499 },
-  { id: "nextday", name: "Next Day Delivery", note: "Next working day · order before 2pm Mon–Fri", price: 699 },
+  { id: "standard", name: "Tracked Delivery", note: "2–5 working days", price: 399 },
+  { id: "nextday", name: "Next Day Delivery", note: "Next working day · order before 2pm Mon–Fri", price: 799 },
   // Picked up from the workshop: a flat charge on any order, never free.
   { id: "collect", name: COLLECT_NAME, note: "Pick up in Romford. We message you the address and when it's ready.", price: 200 },
 ];
