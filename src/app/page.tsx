@@ -1,3 +1,4 @@
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { loadPriceChanges } from "@/lib/prices";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -116,7 +117,8 @@ export default async function Home() {
       <JsonLd data={business} />
       <JsonLd data={website} />
       {/* Hero */}
-      <section className="relative overflow-hidden bg-[#0b0906] text-white">
+      <ScrollReveal />
+      <section data-hero className="relative overflow-hidden bg-[#0b0906] text-white">
         <Image
           src="/hero/supercar.jpg"
           alt=""
