@@ -2,7 +2,7 @@ import { loadPriceChanges } from "@/lib/prices";
 import type { Attachment } from "nodemailer/lib/mailer";
 import { bonusShowPlate, comebackDeliveryPrice, describe, delivery, deliveryPrice, money, sanitiseItem, unitPrice, qualifiesForFreePlate } from "@/lib/plates";
 import { claimComeback } from "@/lib/checkout-leads";
-import { REMOTE_SURCHARGE, countryName, internationalPrice, isCountry, isRemoteUk, isUkPostcode } from "@/lib/shipping";
+import { REMOTE_SURCHARGE, countryName, flatInternational, internationalPrice, isCountry, isRemoteUk, isUkPostcode } from "@/lib/shipping";
 import { packlinkQuote } from "@/lib/packlink";
 import { field, orderRef, readUploads, sendToShop } from "@/lib/mail";
 import { isLiveSaleOn, site } from "@/lib/site";
@@ -105,15 +105,16 @@ export async function POST(req: Request) {
   // Abroad: Packlink's price for the address plus our markup, worked out
   // here (never taken from the browser). Remote UK areas pay a little extra.
   if (abroad) {
+    const flat = flatInternational(customer.country);
     let quote: number | null = null;
     try {
-      quote = await packlinkQuote(customer.country, customer.postcode, plates);
+      if (!flat) quote = await packlinkQuote(customer.country, customer.postcode, plates);
     } catch (err) {
       console.error(`Packlink quote for ${customer.country} failed`, err);
     }
-    if (quote === null)
+    if (!flat && quote === null)
       return Response.json({ error: "We couldn't get a delivery price to that address. Please check the postcode, or message us on WhatsApp and we'll help." }, { status: 400 });
-    shipping = internationalPrice(quote);
+    shipping = flat ?? internationalPrice(quote!);
     deliveryName = `International Tracked (${countryName(customer.country)})`;
   } else if (option.id !== "collect" && isRemoteUk(customer.postcode)) {
     shipping += REMOTE_SURCHARGE;

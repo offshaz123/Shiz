@@ -4,7 +4,12 @@
 // price for the address plus INTERNATIONAL_MARKUP (lib/packlink quote).
 
 export const REMOTE_SURCHARGE = 500;
-export const INTERNATIONAL_MARKUP = 1000;
+export const INTERNATIONAL_MARKUP = 400;
+// Western Europe: one fixed price (the courier charges about £13–£14 there).
+// Other countries: the courier's price for the address plus the markup.
+const WEST = ["FR", "BE", "NL", "DE", "ES", "IT", "PT"];
+export const WEST_PRICE = 1799;
+export const flatInternational = (country: string) => (WEST.includes(country) ? WEST_PRICE : null);
 
 export const countries: { code: string; name: string }[] = [
   { code: "GB", name: "United Kingdom" },

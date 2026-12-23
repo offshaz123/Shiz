@@ -12,7 +12,7 @@ import { AddressFields } from "@/components/AddressFields";
 import { type DeliveryId, FREE_DELIVERY_FROM, KEEPSAKE_PRICE, bonusShowPlate, comebackDeliveryPrice, delivery, deliveryPrice as basePrice, describe, money, unitPrice } from "@/lib/plates";
 import { type Comeback, clearComeback, readComeback } from "@/lib/comeback";
 import { OpenOrderNote, rememberOpenOrder } from "@/components/OpenOrderNote";
-import { REMOTE_SURCHARGE, countries, isRemoteUk } from "@/lib/shipping";
+import { REMOTE_SURCHARGE, WEST_PRICE, countries, flatInternational, isRemoteUk } from "@/lib/shipping";
 import { KlarnaNote } from "@/components/Klarna";
 import { suggestEmail } from "@/lib/email-typo";
 
@@ -104,9 +104,15 @@ export default function CheckoutPage() {
   const abroad = country !== "GB";
   useEffect(() => {
     if (!abroad) return;
+    // Western Europe: one fixed price, shown straight away.
+    const flat = flatInternational(country);
+    if (flat) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a fixed price, no courier lookup needed
+      setQuote({ state: "ok", price: flat, name: `International Tracked (${countries.find((c) => c.code === country)?.name ?? "Europe"})` });
+      return;
+    }
     const pc = postcode.trim();
     if (pc.length < 3) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- no postcode yet, nothing to price
       setQuote({ state: "idle" });
       return;
     }
@@ -344,7 +350,7 @@ export default function CheckoutPage() {
             </label>
             {abroad && (
               <p className="mb-4 rounded-xl bg-[#f5f8ff] p-3 text-sm">
-                🌍 We post to Europe with tracking. The delivery price comes from the courier for your address, shown below once you add your postcode. Use your phone number with its country code (e.g. +32…).
+                🌍 We post to Europe with tracking. France, Belgium, the Netherlands, Germany, Spain, Italy and Portugal are {money(WEST_PRICE)}. For other countries the price comes from the courier, shown below once you add your postcode. Use your phone number with its country code (e.g. +32…).
               </p>
             )}
             <AddressFields initial={savedAddress} country={country} onPostcode={setPostcode} />

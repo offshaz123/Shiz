@@ -1,7 +1,7 @@
 import { packlinkQuote } from "@/lib/packlink";
 import { clientIp, rateLimited } from "@/lib/places";
 import { type CartItem, sanitiseItem } from "@/lib/plates";
-import { countryName, internationalPrice, isCountry } from "@/lib/shipping";
+import { countryName, flatInternational, internationalPrice, isCountry } from "@/lib/shipping";
 
 // The checkout asks this for the delivery price to an address abroad. The
 // order is priced again on the server when it's placed (api/order).
@@ -10,6 +10,8 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const country = String(body.country ?? "");
   const postcode = String(body.postcode ?? "").trim().slice(0, 12);
+  const flat = flatInternational(country);
+  if (flat) return Response.json({ price: flat, name: `International Tracked (${countryName(country)})` });
   const items = (Array.isArray(body.items) ? body.items.slice(0, 20) : []).map(sanitiseItem).filter((i: CartItem | null): i is CartItem => i !== null);
   if (!isCountry(country) || country === "GB" || postcode.length < 3 || !items.length)
     return Response.json({ error: "Add the postcode to see the delivery price." }, { status: 400 });

@@ -38,8 +38,7 @@ export default function DeliveryPage() {
         <p>
           We deliver across the UK. Northern Ireland, the Scottish Highlands and islands, the Isle of
           Man and the Channel Islands cost £5 more (couriers charge more to reach them) and may take an
-          extra 1–2 working days. We also post to Europe with tracking: the price comes from the
-          courier for your address and is shown at checkout. Orders outside the UK may need customs
+          extra 1–2 working days. We also post to Europe with tracking: £17.99 to France, Belgium, the Netherlands, Germany, Spain, Italy and Portugal. For other countries the price comes from the courier for your address and is shown at checkout. Orders outside the UK may need customs
           paperwork, which we complete for you.
         </p>
         <h2>Tracking</h2>
