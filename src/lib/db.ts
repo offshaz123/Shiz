@@ -331,6 +331,9 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["checkout_leads", "reminded2_at", "DATETIME NULL"],
   ["checkout_leads", "reminded3_at", "DATETIME NULL"],
   ["checkout_leads", "stopped_at", "DATETIME NULL"],
+  // Shop-only note and tags on an order.
+  ["orders", "admin_note", "TEXT NULL"],
+  ["orders", "admin_tags", "VARCHAR(160) NULL"],
 ];
 
 async function ensureSchema() {

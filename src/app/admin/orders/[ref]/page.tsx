@@ -19,6 +19,8 @@ import { describe, money, unitPrice } from "@/lib/plates";
 import { cardLine } from "@/lib/emails";
 import { listEmailLog, listOrderEvents } from "@/lib/email-log";
 import { OrderTimeline } from "@/components/OrderTimeline";
+import { OrderNote } from "@/components/OrderNote";
+import { ORDER_TAGS, orderNotes } from "@/lib/admin-extra";
 
 export const metadata: Metadata = { title: "Order", robots: { index: false } };
 
@@ -53,6 +55,7 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
   const waText = encodeURIComponent(`Hi ${order.customer_name.split(" ")[0]}, it's PlatedUp about your order ${order.ref}.`);
   const waPhone = order.phone.replace(/\D/g, "").replace(/^0/, "44");
 
+  const extra = (await orderNotes([order.ref])).get(order.ref);
   return (
     <AdminShell active="orders">
       <Link href="/admin" className="text-sm font-semibold hover:text-gold">
@@ -74,6 +77,9 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
+          <Card title="Workshop note and tags">
+            <OrderNote orderRef={order.ref} note={extra?.note ?? ""} tags={extra?.tags ?? []} allTags={ORDER_TAGS} />
+          </Card>
           <Card title="Plates">
             <p className="mb-3 rounded-lg bg-[#fdf8e7] px-3 py-2 text-sm font-semibold">🎁 Pack a free gift with this order.</p>
             <ul className="divide-y divide-line">

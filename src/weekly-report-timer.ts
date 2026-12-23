@@ -3,6 +3,7 @@ import { maybeSendPriceRiseReminder } from "./lib/price-rise";
 import { checkDeliveries, sendDueDocsReminders, sendMissedOrderEmails } from "./lib/orders";
 import { loadPriceChanges } from "./lib/prices";
 import { runHackAlarm } from "./lib/tamper";
+import { sendDueReviewRequests } from "./lib/admin-extra";
 import { sendCheckoutLeadReminders, sendLaterBasketReminders } from "./lib/checkout-leads";
 
 // Checks every 30 minutes whether it's time for the Monday report email
@@ -15,6 +16,7 @@ const check = () => {
     .catch((err) => console.error("Price rise reminder failed", err));
   sendDueDocsReminders().catch((err) => console.error("Documents reminders failed", err));
   checkDeliveries().catch((err) => console.error("Checking deliveries failed", err));
+  sendDueReviewRequests().catch((err) => console.error("Automatic review requests failed", err));
 };
 setTimeout(check, 2 * 60 * 1000).unref();
 setInterval(check, 30 * 60 * 1000).unref();
