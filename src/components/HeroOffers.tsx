@@ -11,13 +11,13 @@ function offers() {
   const messages = [
     sale && `📺 ${liveSale!.name} is ON`,
     sale && "🎁 FREE show plate with any 3D/4D pair",
-    `💷 10% OFF with ${code}`,
+    `💷 ${currentSeason().percent}% OFF with ${code}`,
     "🎉 Free surprise gift in every order",
     "🚚 Free delivery from £39.99",
   ].filter(Boolean) as string[];
   const getting = [
     sale && "FREE show plate with your name",
-    `10% off with ${code}`,
+    `${currentSeason().percent}% off with ${code}`,
     "A free surprise gift",
     "Free tracked delivery from £39.99",
     "Same day dispatch before 2pm",

@@ -1,5 +1,6 @@
 "use client";
 
+import { currentSeason } from "@/lib/seasonal";
 import { useState } from "react";
 import Link from "next/link";
 import { announcement, isLiveSaleOn, liveSale } from "@/lib/site";
@@ -13,9 +14,9 @@ export function AnnouncementBar() {
   if (liveSale && isLiveSaleOn())
     return (
       <Link href="/live" className="gold-deep block whitespace-nowrap px-3 py-1.5 text-center text-xs font-bold sm:py-2 sm:text-sm">
-        <span className="sm:hidden">🎁 FREE show plate with any 3D/4D pair + 10% OFF ›</span>
+        <span className="sm:hidden">🎁 FREE show plate with any 3D/4D pair + {currentSeason().percent}% OFF ›</span>
         <span className="hidden sm:inline">
-          📺 {liveSale.name}: FREE show plate with any 3D or 4D pair · 10% OFF with {liveSale.code} · free surprise gift in every order ›
+          📺 {liveSale.name}: FREE show plate with any 3D or 4D pair · {currentSeason().percent}% OFF with {liveSale.code} · free surprise gift in every order ›
         </span>
       </Link>
     );

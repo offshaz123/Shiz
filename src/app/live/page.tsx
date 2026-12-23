@@ -1,3 +1,4 @@
+import { currentSeason } from "@/lib/seasonal";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +10,7 @@ import { isLiveSaleOn, liveSale } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "TikTok Live Sale: Free Show Plate With Any Pair",
-  description: "Buy a 3D gel or 4D pair of plates and claim a FREE show plate with any name on it, plus 10% off and a free surprise gift.",
+  description: "Buy a 3D gel or 4D pair of plates and claim a FREE show plate with any name on it, plus money off with our sale code and a free surprise gift.",
   alternates: { canonical: "/live" },
 };
 
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 const steps = [
   { n: 1, title: "Design your pair", text: "Type your registration, pick your style (3D Gel, 4D, standard) and add it to your basket." },
   { n: 2, title: "Claim your free plate", text: "In your basket, type any name or text and press “Claim my free plate”." },
-  { n: 3, title: "Use the code", text: "At checkout, type the code for 10% off. A free surprise gift goes in every parcel too." },
+  { n: 3, title: "Use the code", text: `At checkout, tap the code for ${currentSeason().percent}% off. A free surprise gift goes in every parcel too.` },
 ];
 
 export default function LivePage() {
@@ -28,13 +29,13 @@ export default function LivePage() {
   return (
     <>
       <PageHero eyebrow={`📺 ${liveSale.name}`} title="Buy a 3D or 4D pair, get a FREE show plate">
-        Any name, any text, for your room, garage or as a gift. Plus 10% off and a free surprise gift.
+        Any name, any text, for your room, garage or as a gift. Plus {currentSeason().percent}% off and a free surprise gift.
       </PageHero>
       <div className="mx-auto max-w-4xl px-4 pb-20 sm:px-6">
         <ul className="grid gap-3 sm:grid-cols-3">
           {[
             ["🎁", "FREE show plate", "with any 3D or 4D pair"],
-            ["💷", "10% OFF", `with code ${liveSale.code}`],
+            ["💷", `${currentSeason().percent}% OFF`, `with code ${liveSale.code}`],
             ["✨", "FREE surprise gift", "in every parcel"],
           ].map(([icon, title, sub]) => (
             <li key={title} className="rounded-2xl border-2 border-gold bg-[#fdf8e7] p-5 text-center">
@@ -68,7 +69,7 @@ export default function LivePage() {
         </ol>
         <p className="mt-6 text-xs text-muted">
           The free show plate is one standard printed plate (white or yellow) with up to 12 characters. Show plates are for display and are not road
-          legal. The 10% code works on any order. One free show plate per order, with any 3D gel or 4D pair (not standard printed plates), while the offer runs.
+          legal. The {currentSeason().percent}% code works on any order. One free show plate per order, with any 3D gel or 4D pair (not standard printed plates), while the offer runs.
         </p>
       </div>
     </>

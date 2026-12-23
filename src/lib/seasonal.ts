@@ -1,4 +1,4 @@
-// The 10% code that changes with the season, so there's always a fresh code to
+// The code (10% off, 20% for New Year) that changes with the season, so there's always a fresh code to
 // shout about (Christmas, New Year, Valentine's, Easter...). It works for
 // everyone (not first orders only) and needs nothing set up in the admin:
 // checkDiscount (lib/discounts) accepts whichever code is current today.
@@ -45,8 +45,10 @@ export function currentSeason(now = Date.now()): Season {
   const nextYY = String((y + 1) % 100).padStart(2, "0");
   const between = (from: number, to: number) => now >= from && now < to + day;
   const percent = 10;
-  if (between(utc(y, 12, 20), utc(y, 12, 31))) return { code: `NEWYEAR${nextYY}`, name: "New Year", percent };
-  if (between(utc(y, 1, 1), utc(y, 1, 15))) return { code: `NEWYEAR${yy}`, name: "New Year", percent };
+  // New Year sale: 20% off.
+  const newYear = 20;
+  if (between(utc(y, 12, 20), utc(y, 12, 31))) return { code: `NEWYEAR${nextYY}`, name: "New Year", percent: newYear };
+  if (between(utc(y, 1, 1), utc(y, 1, 15))) return { code: `NEWYEAR${yy}`, name: "New Year", percent: newYear };
   if (between(utc(y, 2, 1), utc(y, 2, 14))) return { code: `LOVE${yy}`, name: "Valentine's", percent };
   const e = easter(y);
   if (between(e - 21 * day - 7 * day, e - 21 * day)) return { code: `MUM${yy}`, name: "Mother's Day", percent };

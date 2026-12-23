@@ -1,5 +1,6 @@
 "use client";
 
+import { currentSeason } from "@/lib/seasonal";
 import { useEffect, useState } from "react";
 import { PlatePreview } from "@/components/PlatePreview";
 import { useCart } from "@/lib/cart";
@@ -30,7 +31,7 @@ export function FreePlateOffer() {
 
   // One free plate per order, for an order with a 3D gel (or above) pair.
   const hasPair = items.some(qualifiesForFreePlate);
-  const standardPair = items.some((i) => i.which === "pair" && !i.freePlate && !i.keepsake && i.style === "standard");
+  const standardPair = items.some((i) => i.type !== "show" && i.which === "pair" && !i.freePlate && !i.keepsake && i.style === "standard");
   const allowed = hasPair ? 1 : 0;
   const claimed = items.filter((i) => i.freePlate).length;
   // A free plate whose pair has gone (removed, or the sale ended) goes too.
@@ -56,7 +57,7 @@ export function FreePlateOffer() {
   if (claimed >= allowed)
     return (
       <div className="mt-6 rounded-3xl border border-[#cfe6d4] bg-[#f1faf3] p-4 text-sm font-semibold">
-        ✓ Your FREE show plate is in your basket below. {liveSale.name}: use <strong>{liveSale.code}</strong> at checkout for 10% off too.
+        ✓ Your FREE show plate is in your basket below. {liveSale.name}: use <strong>{liveSale.code}</strong> at checkout for {currentSeason().percent}% off too.
       </div>
     );
 

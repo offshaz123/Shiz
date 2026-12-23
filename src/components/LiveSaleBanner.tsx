@@ -1,3 +1,4 @@
+import { currentSeason } from "@/lib/seasonal";
 import Link from "next/link";
 import { PlatePreview } from "./PlatePreview";
 import { defaultConfig } from "@/lib/plates";
@@ -17,7 +18,7 @@ export function LiveSaleBanner() {
               🎁 <strong>FREE show plate</strong> with any 3D or 4D pair
             </li>
             <li>
-              💷 <strong>10% OFF</strong> with code <strong>{liveSale.code}</strong>
+              💷 <strong>{currentSeason().percent}% OFF</strong> with code <strong>{liveSale.code}</strong>
             </li>
             <li>
               ✨ <strong>FREE surprise gift</strong> in every parcel

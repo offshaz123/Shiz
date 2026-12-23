@@ -1,3 +1,4 @@
+import { currentSeason } from "@/lib/seasonal";
 import { isLiveSaleOn, liveSale, site } from "@/lib/site";
 
 // The banner for TikTok LIVE Studio (Add source → window/screen capture, or a
@@ -14,9 +15,13 @@ export function GET(req: Request) {
   // The countdown is how long the live has left: 2 hours from when the banner
   // loads (?mins=90 for another length). Refreshing the banner starts it again.
   const mins = Math.min(600, Math.max(5, Number(url.searchParams.get("mins")) || 120));
+  // The loud look (default): a red flashing "deal" strip so anyone joining sees
+  // the offer at once. ?style=calm gives the plain gold banner.
+  const loud = url.searchParams.get("style") !== "calm";
+  const pct = currentSeason().percent;
   const lines = [
     sale ? "🎁 FREE show plate with any 3D or 4D pair" : "🎁 FREE surprise gift in every order",
-    code ? `💷 10% OFF with code <b>${code}</b>` : "",
+    code ? `💷 ${currentSeason().percent}% OFF with code <b>${code}</b>` : "",
     `👉 Order at <b>${site.url.replace(/^https?:\/\//, "")}</b> · link in bio`,
     "⚡ Ordered before 2pm? Dispatched same day",
     "✅ DVLA registered number plate supplier",
@@ -37,11 +42,20 @@ html,body{background:${bg};height:100%;font-family:"Arial Black",Arial,Helvetica
 .msg b{color:#f7d65a}
 .count{justify-self:center;background:rgba(0,0,0,.75);color:#fff;border-radius:99px;padding:.6vh 2.4vw;font-family:Arial,sans-serif;font-weight:700;font-size:2.4vh}
 .count b{color:#f7d65a;font-variant-numeric:tabular-nums}
+.alarm{display:flex;align-items:center;justify-content:center;gap:2vw;background:#e10600;color:#fff;border:.5vh solid #fff;border-radius:2vh;padding:1.2vh 2vw;font-size:4.6vh;line-height:1.05;text-align:center;box-shadow:0 0 4vh rgba(225,6,0,.9);animation:flash .9s infinite}
+.alarm small{display:block;font-size:2.6vh;color:#ffe45c}
+.siren{font-size:5vh;animation:spin 1s infinite}
+.loud .bar{border-color:#ffe45c}
+.loud .count{background:#e10600;font-size:2.8vh;animation:pulse 1s infinite}
+.loud .count b{color:#ffe45c}
+@keyframes flash{0%,100%{background:#e10600;transform:scale(1)}50%{background:#ff3b1f;transform:scale(1.03)}}
+@keyframes spin{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes shine{60%,100%{transform:translateX(100%)}}
 </style></head><body>
-<div class="wrap">
+<div class="wrap${loud ? " loud" : ""}">
   <div class="top"><div class="logo">PLATEDUP</div><div class="live">● LIVE NOW</div></div>
+  ${loud && code ? `<div class="alarm"><span class="siren">🚨</span><span>${pct}% OFF NOW<small>${sale ? "+ FREE show plate with any 3D/4D pair · " : ""}code ${code}</small></span><span class="siren">🚨</span></div>` : ""}
   <div class="bar">${lines.map((l, i) => `<div class="msg${i === 0 ? " on" : ""}"><span>${l}</span></div>`).join("")}</div>
   <div class="count" id="cw">This LIVE ends in <b id="c"></b></div>
 </div>

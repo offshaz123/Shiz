@@ -1,5 +1,6 @@
 "use client";
 
+import { currentSeason } from "@/lib/seasonal";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -293,7 +294,7 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
           {isLiveSaleOn() ? (
             <>
               🎁 Buy a 3D/4D pair, get a show plate <span className="underline decoration-2 underline-offset-4">FREE</span>
-              <span className="mt-0.5 block font-sans text-sm font-semibold">Plus a surprise gift and 10% off with {liveSale?.code}</span>
+              <span className="mt-0.5 block font-sans text-sm font-semibold">Plus a surprise gift and {currentSeason().percent}% off with {liveSale?.code}</span>
             </>
           ) : (
             "🎁 FREE surprise gift in every order"

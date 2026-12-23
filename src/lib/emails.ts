@@ -650,7 +650,7 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
     </table>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>
     <p style="margin:22px 0 8px;text-align:center;">${button(link, "Claim my offer", GOLD)}</p>
-    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">Use <strong>${currentSeason().code}</strong> for 10% off too. Pay now and send your V5C afterwards; it takes a minute.</p>
+    <p style="font:14px/1.6 Arial,sans-serif;color:${INK};margin:10px 0 0;text-align:center;">Use <strong>${currentSeason().code}</strong> for ${currentSeason().percent}% off too. Pay now and send your V5C afterwards; it takes a minute.</p>
     <p style="font:12px/1.5 Arial,sans-serif;color:${MUTED};margin:20px 0 0;">We've sent this one reminder because you started an order on our website. We won't email you about it again.</p>
     `,
     "web",
@@ -662,7 +662,7 @@ export function checkoutLeadEmail(name: string | null, items: CartItem[], link: 
     "",
     `Finish in the next 24 hours: FREE tracked delivery + a FREE show plate of ${giftReg}`,
     `Claim it: ${link}`,
-    `Use ${currentSeason().code} for 10% off. Pay now and send your V5C afterwards.`,
+    `Use ${currentSeason().code} for ${currentSeason().percent}% off. Pay now and send your V5C afterwards.`,
     "",
     "We've sent this one reminder because you started an order on our website. We won't email you about it again.",
   ].join("\n");
