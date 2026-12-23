@@ -29,16 +29,20 @@ export function DesignFromLink() {
     const v = params.get(key);
     return list.some((x) => x.id === v) ? { [key]: v as PlateConfig[K] } : {};
   };
-  // A real UK registration starts as road legal; anything else (a name, a
-  // word) starts as a show plate, and the builder explains why.
-  const legal = !text || isValidReg(text);
-  const show = !legal || params.get("type") === "show";
+  // The builder always starts on a road-legal plate (most people are buying
+  // for their car). Only a link that asks for a show plate (type=show, e.g.
+  // the homepage's show plate buttons or a saved show design) starts on one.
+  // Text that isn't a registration stays road legal and they're told why.
+  const show = params.get("type") === "show";
+  const legal = show || !text || isValidReg(text);
   return (
     <Builder
       showPlateNotice={!legal}
       initial={{
         type: show ? "show" : "legal",
-        reg: show ? cleanShowText(text).trim() : formatReg(text),
+        reg: show ? cleanShowText(text).trim() : isValidReg(text) ? formatReg(text) : text.toUpperCase().slice(0, 9),
+        // A show plate starts as one plate unless the link says otherwise.
+        ...(show ? { which: "rear" as const } : {}),
         ...pick("style", styles),
         ...pick("size", sizes),
         ...pick("which", whichPlates),

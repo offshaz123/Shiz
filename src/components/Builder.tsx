@@ -207,11 +207,14 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   // Most people want a standard plate, so the other sizes are tucked away
   // until asked for (or already chosen, e.g. from a motorbike page).
   const [moreSizes, setMoreSizes] = useState((initial.size ?? "standard") !== "standard");
-  const [regError, setRegError] = useState("");
-  const [notice, setNotice] = useState(showPlateNotice);
+  // Text from a link that isn't a registration: the plate stays road legal and they're asked for their reg.
+  const [regError, setRegError] = useState(
+    showPlateNotice && initial.reg ? `"${initial.reg}" isn't a UK registration. Type your car's registration, e.g. AB12 CDE` : "",
+  );
+  const [notice, setNotice] = useState(false);
   // Set up as a show plate only because the text from the link wasn't a
   // registration (not chosen by the customer): typing a real one switches back.
-  const [autoShow, setAutoShow] = useState(showPlateNotice);
+  const [autoShow, setAutoShow] = useState(false);
   // A real registration typed on a show plate (e.g. after a "show plates"
   // advert): ask plainly whether it's for their car, as many want road legal.
   const [keepShow, setKeepShow] = useState(false);
@@ -369,9 +372,21 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
                   aria-describedby={regError ? "reg-err" : "reg-hint"}
                 />
                 {regError ? (
-                  <p id="reg-err" className="mt-2 text-center text-sm font-medium text-red-700">
+                  <div id="reg-err" className="mt-2 text-center text-sm font-medium text-red-700">
                     {regError}
-                  </p>
+                    {c.type === "legal" && c.reg.trim() && !isValidReg(c.reg) && (
+                      <button
+                        type="button"
+                        className="mt-1 block w-full py-1 font-semibold text-ink underline"
+                        onClick={() => {
+                          set({ type: "show", reg: cleanShowText(c.reg).trim() });
+                          setRegError("");
+                        }}
+                      >
+                        It&apos;s a name or word, not for a car: make it a show plate
+                      </button>
+                    )}
+                  </div>
                 ) : (
                   <p id="reg-hint" className="mt-2 text-center text-xs text-muted">
                     {c.type === "show"

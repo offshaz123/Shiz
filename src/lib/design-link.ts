@@ -10,6 +10,6 @@ export function designLink(c: PlateConfig) {
   if (c.type === "show") q.set("type", "show");
   if (c.type === "show" && c.font) q.set("font", c.font);
   for (const k of ["style", "size", "which", "material", "badge", "border", "fixing"] as const)
-    if (c[k] !== defaultConfig[k]) q.set(k, c[k]);
+    if (c[k] !== defaultConfig[k] || (k === "which" && c.type === "show")) q.set(k, c[k]);
   return `${site.url}/design${q.size ? `?${q}` : ""}`;
 }

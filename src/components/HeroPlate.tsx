@@ -54,7 +54,7 @@ export function HeroPlate() {
   const typed = mine ?? "";
   const shown = mine === null ? reg.slice(0, chars) : isValidReg(typed) ? formatReg(typed) : cleanShowText(typed);
   // While typing, your plate keeps the style the animation was showing.
-  const config: PlateConfig = { ...defaultConfig, ...demo, reg: shown || " ", type: mine !== null && typed && !isValidReg(typed) ? "show" : "legal" };
+  const config: PlateConfig = { ...defaultConfig, ...demo, reg: shown || " ", type: "legal" };
 
   function start() {
     if (mine === null) setMine("");
