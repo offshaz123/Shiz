@@ -18,17 +18,18 @@ export function GET(req: Request) {
   // The loud look (default): a red flashing "deal" strip so anyone joining sees
   // the offer at once. ?style=calm gives the plain gold banner.
   // ?style=clean: nothing that sends viewers off TikTok to buy (no website,
-  // no "link in bio", no code or offers), to stay inside TikTok's LIVE rules.
+  // no "link in bio", no "order at"), to stay inside TikTok's LIVE rules.
   const clean = url.searchParams.get("style") === "clean";
-  const loud = !clean && url.searchParams.get("style") !== "calm";
+  const loud = url.searchParams.get("style") !== "calm";
   const pct = currentSeason().percent;
   const cleanLines = [
+    sale ? "🎁 FREE show plate with any 3D or 4D pair" : "",
     "🔨 Making number plates LIVE",
     "✨ 3D gel · 4D · hex · show plates",
     "💬 Comment your name to see it on a plate",
     "❓ Ask me anything about plates",
     "✅ DVLA registered number plate supplier",
-  ];
+  ].filter(Boolean);
   const lines = clean ? cleanLines : [
     sale ? "🎁 FREE show plate with any 3D or 4D pair" : "🎁 FREE surprise gift in every order",
     code ? `💷 ${currentSeason().percent}% OFF with code <b>${code}</b>` : "",
@@ -39,7 +40,7 @@ export function GET(req: Request) {
   // ?part=strip: one thin moving line of text that fills the whole page, for
   // a second Link source (custom resolution 1080 × 150) placed lower down.
   if (url.searchParams.get("part") === "strip") {
-    const words = (clean ? [...cleanLines, "❤️ Tap the screen and follow for more"] : [
+    const words = (clean ? [`🚨 ${pct}% OFF NOW`, ...cleanLines, "❤️ Tap the screen and follow for more"] : [
       code ? `🚨 ${pct}% OFF NOW with code ${code}` : "",
       "🔥 3D gel · 4D · hex · road-legal &amp; show plates",
       sale ? "🎁 FREE show plate with any 3D/4D pair" : "",
@@ -54,6 +55,7 @@ export function GET(req: Request) {
 .t span{padding:0}@keyframes m{to{transform:translateX(-50%)}}</style></head><body><div class="s"><div class="t"><span>${words}</span><span>${words}</span></div></div></body></html>`;
     return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   }
+  const alarmSub = [sale ? "+ FREE show plate with any 3D/4D pair" : "", clean ? "" : `code ${code}`].filter(Boolean).join(" · ");
   const html = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>PlatedUp LIVE banner</title>
 <style>
@@ -82,7 +84,7 @@ html,body{background:${bg};height:100%;font-family:"Arial Black",Arial,Helvetica
 @keyframes shine{60%,100%{transform:translateX(100%)}}
 </style></head><body>
 <div class="wrap${loud ? " loud" : ""}">
-  ${loud && code ? `<div class="alarm"><span class="siren">🚨</span><span>${pct}% OFF NOW<small>${sale ? "+ FREE show plate with any 3D/4D pair · " : ""}code ${code}</small></span><span class="siren">🚨</span></div>` : ""}
+  ${loud && code ? `<div class="alarm"><span class="siren">🚨</span><span>${pct}% OFF NOW<small>${alarmSub}</small></span><span class="siren">🚨</span></div>` : ""}
   <div class="bar">${lines.map((l, i) => `<div class="msg${i === 0 ? " on" : ""}"><span>${l}</span></div>`).join("")}</div>
   <div class="top"><div class="live">● LIVE NOW</div><div class="logo">PLATEDUP</div><div class="count" id="cw">Ends in <b id="c"></b></div></div>
 </div>
