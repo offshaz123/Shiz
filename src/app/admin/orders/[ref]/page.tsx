@@ -77,6 +77,12 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
+          {extra?.customerNote && (
+            <section role="note" className="rounded-2xl border-2 border-[#b8901f] bg-[#fdf8e7] p-5">
+              <h2 className="mb-2 font-display text-xl font-bold">💬 Note from the customer</h2>
+              <p className="whitespace-pre-wrap text-base">{extra.customerNote}</p>
+            </section>
+          )}
           <Card title="Workshop note and tags">
             <OrderNote orderRef={order.ref} note={extra?.note ?? ""} tags={extra?.tags ?? []} allTags={ORDER_TAGS} />
           </Card>

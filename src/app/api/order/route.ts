@@ -6,7 +6,7 @@ import { REMOTE_SURCHARGE, countryName, flatInternational, internationalPrice, i
 import { packlinkQuote } from "@/lib/packlink";
 import { field, orderRef, readUploads, sendToShop } from "@/lib/mail";
 import { isLiveSaleOn, site } from "@/lib/site";
-import { isDbConfigured } from "@/lib/db";
+import { execute, isDbConfigured } from "@/lib/db";
 import { getCurrentUser, isValidPhone } from "@/lib/auth";
 import { clientIp, rateLimited } from "@/lib/places";
 import { checkDiscount } from "@/lib/discounts";
@@ -184,6 +184,9 @@ export async function POST(req: Request) {
     const src = field(form, "src", 20);
     await saveAdTracking(ref, tracked, isSource(src) ? src : null);
     if (uploads.attachments.length) await saveDocuments(orderId, uploads.attachments, ["entitlement", "identity"]);
+    // "Notes for us" from the checkout: never stops the order if it can't be saved.
+    const note = field(form, "note", 600);
+    if (note) await execute("UPDATE orders SET customer_note = ? WHERE id = ?", [note, orderId]).catch((err) => console.error("Saving the customer's note failed", err));
   } catch (err) {
     console.error("Saving order failed", err);
     return Response.json(

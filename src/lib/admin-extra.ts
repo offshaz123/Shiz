@@ -47,14 +47,14 @@ export async function listLeftBaskets(): Promise<LeftBasket[]> {
 // Order notes and tags (Admin → order page and the board). Only the shop sees them.
 export const ORDER_TAGS = ["Urgent", "Gift", "Trade", "Check spacing", "Waiting on customer", "Remake"] as const;
 export async function orderNotes(refs: string[]) {
-  const map = new Map<string, { note: string; tags: string[] }>();
+  const map = new Map<string, { note: string; tags: string[]; customerNote: string }>();
   if (!refs.length) return map;
   try {
-    const rows = await query<{ ref: string; admin_note: string | null; admin_tags: string | null }>(
-      `SELECT ref, admin_note, admin_tags FROM orders WHERE ref IN (${refs.map(() => "?").join(",")})`,
+    const rows = await query<{ ref: string; admin_note: string | null; admin_tags: string | null; customer_note: string | null }>(
+      `SELECT ref, admin_note, admin_tags, customer_note FROM orders WHERE ref IN (${refs.map(() => "?").join(",")})`,
       refs,
     );
-    for (const r of rows) map.set(r.ref, { note: r.admin_note ?? "", tags: (r.admin_tags ?? "").split(",").filter(Boolean) });
+    for (const r of rows) map.set(r.ref, { note: r.admin_note ?? "", tags: (r.admin_tags ?? "").split(",").filter(Boolean), customerNote: r.customer_note ?? "" });
   } catch (err) {
     console.error("Reading order notes failed", err);
   }

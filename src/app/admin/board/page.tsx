@@ -77,6 +77,7 @@ export default async function BoardPage() {
                           <span key={t} className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-bold">{t}</span>
                         ))}
                       </span>
+                      {extra?.customerNote && <span className="mt-1 block truncate text-xs font-semibold">💬 {extra.customerNote}</span>}
                       {extra?.note && <span className="mt-1 block truncate text-xs italic">📝 {extra.note}</span>}
                     </Link>
                   </li>

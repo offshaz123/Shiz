@@ -406,6 +406,13 @@ export default function CheckoutPage() {
           </Section>
 
           <Section n={3} title="Confirm your order">
+            <label className="mb-5 block">
+              <span className="mb-1.5 block text-sm font-semibold">
+                Notes for us <span className="font-normal text-muted">(optional)</span>
+              </span>
+              <textarea name="note" maxLength={600} rows={3} className="field min-h-24 w-full py-3" placeholder="Anything you want us to know, or anything extra you'd like. For example: it's a gift, or please call before sending." />
+              <span className="mt-1 block text-xs text-muted">We read every note before we make your plates. Road-legal plates must keep the legal font and spacing.</span>
+            </label>
             {needsDocs ? (
             <>
             <div className="rounded-2xl border border-[#cfe6d4] bg-[#f1faf3] p-4">

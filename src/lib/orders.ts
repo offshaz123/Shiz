@@ -460,6 +460,15 @@ export async function sendOrderEmails(order: Order) {
     });
     try {
       const shop = shopOrderEmail(order, docs.length, mode);
+      // The customer's "Notes for us", at the very top so it can't be missed.
+      const note = await query<{ customer_note: string | null }>("SELECT customer_note FROM orders WHERE id = ?", [order.id])
+        .then((r) => r[0]?.customer_note?.trim() ?? "")
+        .catch(() => "");
+      if (note) {
+        const safe = note.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br />");
+        shop.text = `NOTE FROM THE CUSTOMER: ${note}\n\n${shop.text}`;
+        shop.html = shop.html.replace(/<body[^>]*>/i, (m) => `${m}<div style="background:#fdf8e7;border:2px solid #b8901f;padding:14px 16px;margin:0 0 12px;font:16px/1.5 Arial,sans-serif;color:#111;"><strong>💬 Note from the customer:</strong><br />${safe}</div>`);
+      }
       await sendToShop({
         subject: shop.subject,
         text: shop.text,

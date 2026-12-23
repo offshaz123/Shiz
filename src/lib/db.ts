@@ -337,6 +337,8 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["documents", "ref_typed", "VARCHAR(40) NULL"],
   ["documents", "email_typed", "VARCHAR(190) NULL"],
   ["orders", "admin_note", "TEXT NULL"],
+  // What the customer wrote in "Notes for us" at checkout.
+  ["orders", "customer_note", "TEXT NULL"],
   ["orders", "admin_tags", "VARCHAR(160) NULL"],
 ];
 
