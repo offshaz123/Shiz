@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { orderSource, trackBeginCheckout, trackPay } from "@/lib/track";
 import { AddressFields } from "@/components/AddressFields";
-import { type DeliveryId, FREE_DELIVERY_FROM, bonusShowPlate, comebackDeliveryPrice, delivery, deliveryPrice as basePrice, describe, money, unitPrice } from "@/lib/plates";
+import { type DeliveryId, FREE_DELIVERY_FROM, KEEPSAKE_PRICE, bonusShowPlate, comebackDeliveryPrice, delivery, deliveryPrice as basePrice, describe, money, unitPrice } from "@/lib/plates";
 import { type Comeback, clearComeback, readComeback } from "@/lib/comeback";
 import { OpenOrderNote, rememberOpenOrder } from "@/components/OpenOrderNote";
 import { REMOTE_SURCHARGE, countries, isRemoteUk } from "@/lib/shipping";
@@ -211,6 +211,11 @@ export default function CheckoutPage() {
   const surcharge = remote ? REMOTE_SURCHARGE : 0;
   const deliveryPrice = abroad ? (quote.price ?? 0) : priceFor(deliveryId, subtotal - discount) + surcharge;
   const total = subtotal - discount + deliveryPrice;
+  // What this order saves, shown under the total: the free show plate (at the
+  // price one sells for), the discount code and free tracked delivery.
+  const savedPlate = items.filter((i) => i.freePlate).length * KEEPSAKE_PRICE;
+  const savedDelivery = !abroad && deliveryId === "standard" && deliveryPrice === 0 ? delivery[0].price : 0;
+  const saving = savedPlate + discount + savedDelivery;
   const canPay = !abroad || quote.state === "ok";
 
   async function applyCode(tapped?: string) {
@@ -464,7 +469,7 @@ export default function CheckoutPage() {
                   </span>
                   <span className="block text-xs text-muted">{describe(i)}</span>
                 </span>
-                <span className="font-semibold">{money(unitPrice(i) * i.qty)}</span>
+                <span className="font-semibold">{i.freePlate ? <span className="text-[#1f7a3d]">FREE</span> : money(unitPrice(i) * i.qty)}</span>
               </li>
             ))}
           </ul>
@@ -549,6 +554,31 @@ export default function CheckoutPage() {
               <dd className="font-display text-2xl font-bold">{money(total)}</dd>
             </div>
           </dl>
+          {saving > 0 && (
+            <div className="mt-3 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-sm text-[#1f5f33]">
+              <p className="text-base font-bold">🎉 You&apos;re saving {money(saving)} today</p>
+              <ul className="mt-1 space-y-0.5">
+                {savedPlate > 0 && (
+                  <li className="flex justify-between">
+                    <span>FREE show plate</span>
+                    <span>worth {money(savedPlate)}</span>
+                  </li>
+                )}
+                {discount > 0 && (
+                  <li className="flex justify-between">
+                    <span>Discount code</span>
+                    <span>{money(discount)}</span>
+                  </li>
+                )}
+                {savedDelivery > 0 && (
+                  <li className="flex justify-between">
+                    <span>FREE tracked delivery</span>
+                    <span>worth {money(savedDelivery)}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
           {error && (
             <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">
               {error}
