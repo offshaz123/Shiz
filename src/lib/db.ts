@@ -332,6 +332,10 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["checkout_leads", "reminded3_at", "DATETIME NULL"],
   ["checkout_leads", "stopped_at", "DATETIME NULL"],
   // Shop-only note and tags on an order.
+  // What the customer typed when uploading, kept so an upload that matches
+  // no order (order_id 0) is still saved and can be attached by the shop.
+  ["documents", "ref_typed", "VARCHAR(40) NULL"],
+  ["documents", "email_typed", "VARCHAR(190) NULL"],
   ["orders", "admin_note", "TEXT NULL"],
   ["orders", "admin_tags", "VARCHAR(160) NULL"],
 ];

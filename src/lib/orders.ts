@@ -108,15 +108,17 @@ export async function createOrder(
   return res.insertId;
 }
 
-export async function saveDocuments(orderId: number, files: Attachment[], kinds: string[]) {
+export async function saveDocuments(orderId: number, files: Attachment[], kinds: string[], typed?: { ref: string; email: string }) {
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
-    await execute("INSERT INTO documents (order_id, kind, filename, mime, data) VALUES (?, ?, ?, ?, ?)", [
+    await execute("INSERT INTO documents (order_id, kind, filename, mime, data, ref_typed, email_typed) VALUES (?, ?, ?, ?, ?, ?, ?)", [
       orderId,
       kinds[i] ?? "document",
       String(f.filename ?? "document").slice(0, 200),
       String(f.contentType ?? "application/octet-stream").slice(0, 100),
       f.content as Buffer,
+      typed?.ref.slice(0, 40) || null,
+      typed?.email.slice(0, 190) || null,
     ]);
   }
 }
@@ -126,6 +128,33 @@ export async function getDocuments(orderId: number) {
     "SELECT id, kind, filename, mime, data, created_at FROM documents WHERE order_id = ? ORDER BY id",
     [orderId],
   );
+}
+
+// Admin → Documents: every upload, newest first, with the order it belongs to
+// (order_id 0 = it matched no order when it was uploaded).
+export type DocRow = {
+  id: number; order_id: number; kind: string; filename: string; created_at: Date; ref_typed: string | null; email_typed: string | null;
+  ref: string | null; customer_name: string | null; email: string | null; docs_status: string | null; plates: string | null;
+};
+export async function listAllDocuments(search = "") {
+  const like = `%${search}%`;
+  return query<DocRow>(
+    `SELECT d.id, d.order_id, d.kind, d.filename, d.created_at, d.ref_typed, d.email_typed,
+            o.ref, o.customer_name, o.email, o.docs_status, o.items AS plates
+     FROM documents d LEFT JOIN orders o ON o.id = d.order_id
+     ${search ? "WHERE o.ref LIKE ? OR o.customer_name LIKE ? OR o.email LIKE ? OR d.ref_typed LIKE ? OR d.email_typed LIKE ? OR o.items LIKE ?" : ""}
+     ORDER BY d.id DESC LIMIT 600`,
+    search ? [like, like, like, like, like, like] : [],
+  );
+}
+
+// Puts an upload that matched no order onto the right one.
+export async function attachDocument(docId: number, ref: string) {
+  const order = await getOrder(ref);
+  if (!order) return false;
+  await execute("UPDATE documents SET order_id = ? WHERE id = ?", [order.id, docId]);
+  await markDocsReceived(order.id);
+  return true;
 }
 
 export async function listDocuments(orderId: number) {
