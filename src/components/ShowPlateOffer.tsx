@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PlatePreview } from "@/components/PlatePreview";
 import { useCart } from "@/lib/cart";
-import { type CartItem, KEEPSAKE_PRICE, money, qualifiesForFreePlate } from "@/lib/plates";
+import { type CartItem, KEEPSAKE_PRICE, money } from "@/lib/plates";
 import { isLiveSaleOn, whatsappHref } from "@/lib/site";
 
 // Slides in on the basket: a show plate copy of their road-legal plate, to put
@@ -18,10 +18,10 @@ export function ShowPlateOffer() {
   const copied = new Set(items.filter((i) => i.keepsake).map((i) => i.reg));
   const plate: CartItem | undefined = items.find((i) => i.type === "legal" && !copied.has(i.reg));
 
-  // While the TikTok Live sale's free plate is still to be claimed, that offer
-  // shows instead (FreePlateOffer), so there aren't two show plate boxes.
-  const hasPair = items.some(qualifiesForFreePlate);
-  if (isLiveSaleOn() && hasPair && !items.some((i) => i.freePlate)) return null;
+  // While the TikTok Live sale is on, the show plate is given away free
+  // (FreePlateOffer), so the paid copy isn't offered at all. It comes back
+  // by itself when the sale ends.
+  if (isLiveSaleOn()) return null;
   if (added)
     return (
       <div className="mt-6 rounded-3xl border border-[#cfe6d4] bg-[#f1faf3] p-4 text-sm font-semibold">
