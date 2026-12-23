@@ -63,6 +63,14 @@ export function Header() {
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-4">
+            {/* Build Now, made to look like a yellow number plate. */}
+            <Link
+              href="/design"
+              onClick={() => setOpen(false)}
+              className="flex h-11 items-center rounded-md border-2 border-black bg-[var(--plate-rear)] px-2.5 font-[family-name:var(--font-plate)] text-lg font-semibold uppercase leading-none tracking-wider text-black shadow-sm transition-transform hover:-translate-y-0.5 sm:px-4 sm:text-xl"
+            >
+              Build Now
+            </Link>
             <a
               href={whatsappHref}
               className="hidden items-center gap-2 font-semibold text-[#128c4a] hover:underline md:flex"
@@ -74,7 +82,7 @@ export function Header() {
             </a>
             <Link
               href="/track"
-              className="flex h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold hover:bg-surface"
+              className="hidden h-11 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold hover:bg-surface sm:flex"
               aria-label="Track your order"
             >
               <TruckIcon />

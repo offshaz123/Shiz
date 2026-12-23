@@ -16,10 +16,8 @@ export function RegForm({ buttonLabel = "Build Now", inline = false }: { buttonL
         // Anything goes here: a real registration or show-plate text. The
         // builder works out which and lets the customer choose.
         const text = cleanShowText(reg).trim();
-        if (!text) {
-          setError("Please type your registration or the text you want on your plate");
-          return;
-        }
+        // Nothing typed: go straight to the builder and type it there.
+        if (!text) return router.push("/design");
         router.push(`/design?reg=${encodeURIComponent(text)}`);
       }}
     >

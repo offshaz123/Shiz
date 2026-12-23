@@ -67,11 +67,8 @@ export function HeroPlate() {
       onSubmit={(e) => {
         e.preventDefault();
         const text = cleanShowText(typed).trim();
-        if (!text) {
-          setError("Tap the plate and type your registration first");
-          start();
-          return;
-        }
+        // Nothing typed: go straight to the builder and type it there.
+        if (!text) return router.push("/design");
         // The style on the animation is only for show: the customer picks
         // their own in the builder.
         router.push(`/design?reg=${encodeURIComponent(isValidReg(text) ? formatReg(text) : text)}`);
