@@ -138,7 +138,11 @@ export function fitsSize(c: Pick<PlateConfig, "size" | "type" | "reg"> & { font?
 }
 
 // The most characters (not counting spaces) a show plate font fits.
-export const maxShowChars = (font?: string) => showFontOf(font).max;
+// Raised letters (3D, 4D, gel) are a fixed size, so fewer fit on a plate.
+export const RAISED_SHOW_MAX = 8;
+export const maxShowChars = (font?: string, style: string = "standard") =>
+  style === "standard" ? showFontOf(font).max : Math.min(showFontOf(font).max, RAISED_SHOW_MAX);
+export const showTextLength = (text: string) => charCount(text);
 
 // Price changes set in the admin (Admin → Prices), loaded from the database
 // on the server and handed to the browser with each page. A change with a
@@ -512,7 +516,14 @@ export function money(pence: number) {
 // Re-checks anything that came from the browser so a tampered basket can't
 // change prices or sneak in an option we don't sell.
 export function sanitiseItem(raw: unknown): CartItem | null {
-  return checkItem(raw, offeredBadges, styles);
+  const item = checkItem(raw, offeredBadges, styles);
+  // Raised styles (3D, 4D, gel) are only made in the standard plate font:
+  // a show plate in any other font is a printed plate. (Orders already
+  // placed are read with sanitiseSavedItem and keep what was bought.)
+  if (!item || item.type !== "show" || item.style === "standard") return item;
+  if (item.font) return { ...item, style: "standard" };
+  // Raised letters: only so many fit.
+  return charCount(item.reg) > RAISED_SHOW_MAX ? null : item;
 }
 
 // The same check for orders already placed, which may have an option we've

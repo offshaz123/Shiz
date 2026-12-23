@@ -25,6 +25,8 @@ import {
   fixings,
   SHOW_MAX,
   maxShowChars,
+  RAISED_SHOW_MAX,
+  showTextLength,
   cleanShowText,
   formatReg,
   isValidPlateText,
@@ -238,6 +240,15 @@ export function Builder({
   // Show plates: one tick, "I understand this is not road legal", before the basket.
   const [understood, setUnderstood] = useState(false);
   const [help, setHelp] = useState(false);
+  // Show plates in any font except the standard plate font are printed only.
+  const fontOnlyPrinted = c.type === "show" && !!c.font && c.font !== "plate";
+  // A design that arrives (from a link or a saved draft) with a raised style
+  // it can't be made in goes back to the printed plate.
+  const raisedNotMade = c.type === "show" && c.style !== "standard" && (fontOnlyPrinted || showTextLength(c.reg) > RAISED_SHOW_MAX);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- correcting a design that can't be made
+    if (raisedNotMade) setC((v) => ({ ...v, style: "standard" }));
+  }, [raisedNotMade]);
   const setTab = (i: number) => {
     setTabState(i);
     setSeen((v) => (v.includes(i) ? v : [...v, i]));
@@ -493,7 +504,7 @@ export function Builder({
                   onChange={(e) => {
                     const v = e.target.value.toUpperCase();
                     // A hex plate only fits so many characters: stop typing there.
-                    const text = limitChars(c.type === "show" ? cleanShowText(v) : v, Math.min(size.hex ? size.chars : Infinity, c.type === "show" ? maxShowChars(c.font) : Infinity));
+                    const text = limitChars(c.type === "show" ? cleanShowText(v) : v, Math.min(size.hex ? size.chars : Infinity, c.type === "show" ? maxShowChars(c.font, c.style) : Infinity));
                     if (autoShow && isValidReg(text)) {
                       set({ type: "legal", reg: formatReg(text) });
                       setAutoShow(false);
@@ -537,7 +548,7 @@ export function Builder({
                     {c.type === "show"
                       ? isValidReg(c.reg)
                         ? "This is a UK registration. To drive with it, choose Road Legal below."
-                        : `Show plate: any text, spaces wherever you like (up to ${Math.min(maxShowChars(c.font), size.hex ? size.chars : 99)} characters in this font)`
+                        : `Show plate: any text, spaces wherever you like (up to ${Math.min(maxShowChars(c.font, c.style), size.hex ? size.chars : 99)} characters in this font)`
                       : isValidReg(c.reg) && !/^[A-Z]{2}\d{2}[A-Z]{3}$/.test(c.reg.replace(/\s/g, ""))
                         ? "✓ Private registration recognised, spaced to DVLA rules"
                         : size.lines === 2
@@ -558,7 +569,7 @@ export function Builder({
                         type="button"
                         className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#b8901f]"
                         onClick={() => {
-                          set({ reg: limitChars(text, maxShowChars(c.font)) });
+                          set({ reg: limitChars(text, maxShowChars(c.font, c.style)) });
                           setRegError("");
                           document.getElementById("reg")?.focus({ preventScroll: true });
                         }}
@@ -582,7 +593,8 @@ export function Builder({
                           aria-checked={on}
                           onClick={() => {
                             // Wider fonts fit fewer characters: trim the text to what fits.
-                            set({ font: f.id === "plate" ? undefined : f.id, reg: limitChars(c.reg, f.max) });
+                            // Raised styles (3D, 4D, gel) are only made in the standard plate font.
+                            set({ font: f.id === "plate" ? undefined : f.id, reg: limitChars(c.reg, f.max), ...(f.id === "plate" ? {} : { style: "standard" }) });
                           }}
                           className={`flex min-w-[92px] shrink-0 flex-col items-center rounded-xl border px-3 py-2 transition ${on ? "border-gold bg-[#fdf8e7] ring-2 ring-gold/40" : "border-line bg-white hover:border-gold/60"}`}
                         >
@@ -806,6 +818,7 @@ export function Builder({
                             key={id}
                             type="button"
                             className={`rounded-lg border bg-white p-2 text-left text-sm ${c.style === id ? "border-[#b8901f] ring-2 ring-[#b8901f]/30" : "border-line"}`}
+                            disabled={c.type === "show" && id !== "standard" && (fontOnlyPrinted || showTextLength(c.reg) > RAISED_SHOW_MAX)}
                             onClick={() => set({ style: id as PlateConfig["style"] })}
                           >
                             <strong>{want}</strong> → {styles.find((x) => x.id === id)?.name}
@@ -814,11 +827,27 @@ export function Builder({
                         ))}
                       </div>
                     )}
+                    {c.type === "show" && !fontOnlyPrinted && showTextLength(c.reg) > RAISED_SHOW_MAX && (
+                      <p role="note" className="mb-4 rounded-xl border-2 border-[#b8901f] bg-[#fdf8e7] p-3 text-sm">
+                        <strong>ℹ️ 3D, 4D and gel fit up to {RAISED_SHOW_MAX} characters.</strong> Your text is longer, so it comes as a printed plate. Shorten it to unlock them.
+                      </p>
+                    )}
+                    {fontOnlyPrinted && (
+                      <div role="note" className="mb-4 rounded-xl border-2 border-[#b8901f] bg-[#fdf8e7] p-3 text-sm">
+                        <strong>ℹ️ 3D, 4D and gel are only made in the standard plate font.</strong> The font you picked comes as a printed plate.
+                        <button type="button" className="mt-2 block font-semibold text-gold underline" onClick={() => set({ font: undefined })}>
+                          Switch to the standard plate font to unlock 3D and 4D
+                        </button>
+                      </div>
+                    )}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      {styles.map((s) => (
+                      {styles.map((s) => {
+                        const tooLong = c.type === "show" && s.id !== "standard" && showTextLength(c.reg) > RAISED_SHOW_MAX;
+                        const off = (fontOnlyPrinted && s.id !== "standard") || tooLong;
+                        return (
                         <label
                           key={s.id}
-                          className={`relative cursor-pointer rounded-xl border-2 p-3 text-center transition-colors ${
+                          className={`relative rounded-xl border-2 p-3 text-center transition-colors ${off ? "cursor-not-allowed opacity-50" : "cursor-pointer"} ${
                             c.style === s.id ? "border-[#b8901f] bg-gold-soft" : "border-line bg-white hover:border-[#c9c6b8]"
                           }`}
                         >
@@ -826,6 +855,7 @@ export function Builder({
                             type="radio"
                             name="plate-style"
                             checked={c.style === s.id}
+                            disabled={off}
                             onChange={() => set({ style: s.id })}
                             className="absolute right-2 top-2 z-10 h-5 w-5 accent-[#8a6812]"
                           />
@@ -838,6 +868,7 @@ export function Builder({
                             />
                           </span>
                           <span className="mt-2 block font-semibold">{s.name}</span>
+                          {off && <span className="block text-[11px] font-bold text-[#8a4a12]">✕ {tooLong && !fontOnlyPrinted ? `Up to ${RAISED_SHOW_MAX} characters` : "Not available for this font"}</span>}
                           <span className="block text-xs text-muted">
                             {money(sizePrice(s, size, size.rearOnly ? "rear" : "pair"))} {size.rearOnly ? "plate" : "pair"}
                           </span>
@@ -846,7 +877,8 @@ export function Builder({
                           )}
                           <LaunchPrice id={s.id} which={size.pairPriced || !size.rearOnly ? "pair" : "single"} extra={size.extra} className="mt-0.5 text-[11px] leading-tight" />
                         </label>
-                      ))}
+                        );
+                      })}
                     </div>
                     <div className="mt-3 flex items-center gap-3 rounded-xl bg-surface p-3">
                       {STYLE_PHOTO[style.id] && (
