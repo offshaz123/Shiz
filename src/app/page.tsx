@@ -160,6 +160,18 @@ export default async function Home() {
             <HeroPlate />
           </div>
 
+          {/* Two clear routes: plates for the road, or show plates and gifts. */}
+          <div className="mx-auto mt-4 grid max-w-md grid-cols-2 gap-3">
+            <Link href="/design" className="rounded-xl border border-white/30 bg-white/10 p-3 text-sm font-bold hover:bg-white/20">
+              🚗 Road-legal plates
+              <span className="block text-xs font-medium text-white/80">For your car, bike or van</span>
+            </Link>
+            <Link href="/design?type=show" className="rounded-xl border border-white/30 bg-white/10 p-3 text-sm font-bold hover:bg-white/20">
+              🎁 Show plates &amp; gifts
+              <span className="block text-xs font-medium text-white/80">Any name, any font</span>
+            </Link>
+          </div>
+
           {/* Three small badges on phones, full cards on bigger screens. */}
           <div className="mx-auto mt-8 grid max-w-4xl grid-cols-3 gap-2 sm:mt-12 sm:gap-4">
             {features.map((f) => (

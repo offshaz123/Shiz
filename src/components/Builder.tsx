@@ -37,7 +37,10 @@ import {
   sizes,
   styles,
   unitPrice,
-  whichPlates, isValidReg } from "@/lib/plates";
+  whichPlates,
+  isValidReg,
+  sanitiseItem,
+} from "@/lib/plates";
 
 const tabs = ["Size", "Style", "Additions"] as const;
 
@@ -49,8 +52,8 @@ const trust = [
 ];
 
 const plateTypes: { id: PlateType; name: string; note: string; icon: string }[] = [
-  { id: "legal", name: "Road Legal", note: "DVLA compliant, BS AU 145e", icon: "M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Zm-1 13-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4L11 15Z" },
-  { id: "show", name: "Show Plate", note: "Display / off-road use only", icon: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5 5.5L12 15l3.5 5.5L12 19l-3.5 1.5Z" },
+  { id: "legal", name: "For my car", note: "Road legal, BS AU 145e", icon: "M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5l-8-3Zm-1 13-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4L11 15Z" },
+  { id: "show", name: "For display", note: "Show plate: any words, not road legal", icon: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm-3.5 5.5L12 15l3.5 5.5L12 19l-3.5 1.5Z" },
 ];
 
 // A small outline of a plate size, drawn to scale (standard = 62px wide).
@@ -159,11 +162,45 @@ function Radio({
   );
 }
 
-export function Builder({ initial, showPlateNotice = false }: { initial: Partial<PlateConfig>; showPlateNotice?: boolean }) {
+// The design being made is kept on this device, so it's still there if they
+// leave and come back (only used when the builder is opened with no link).
+const DRAFT_KEY = "pu-draft";
+
+export function Builder({
+  initial,
+  showPlateNotice = false,
+  restore = false,
+}: {
+  initial: Partial<PlateConfig>;
+  showPlateNotice?: boolean;
+  restore?: boolean;
+}) {
   const router = useRouter();
   useEffect(() => trackViewBuilder(), []);
   const { add } = useCart();
   const [c, setC] = useState<PlateConfig>({ ...defaultConfig, ...initial });
+  const [draftRead, setDraftRead] = useState(false);
+  useEffect(() => {
+    if (restore) {
+      try {
+        const d = sanitiseItem({ ...JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null"), id: "draft", qty: 1 });
+        if (d && d.reg.trim()) {
+          const { id: _id, qty: _qty, ...saved } = d;
+          void _id;
+          void _qty;
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the saved design after hydration
+          setC({ ...defaultConfig, ...saved });
+        }
+      } catch {}
+    }
+    setDraftRead(true);
+  }, [restore]);
+  useEffect(() => {
+    if (!draftRead) return;
+    try {
+      if (c.reg.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify(c));
+    } catch {}
+  }, [c, draftRead]);
   const [tab, setTabState] = useState(0);
   // Counts reaching Style and Extras (Admin → Insights), once per visit.
   useEffect(() => {
@@ -176,6 +213,8 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
   // only a starting point, so the Style step is still shown.
   const [seen, setSeen] = useState<number[]>([0]);
   const [stepError, setStepError] = useState("");
+  // Show plates: one tick, "I understand this is not road legal", before the basket.
+  const [understood, setUnderstood] = useState(false);
   const setTab = (i: number) => {
     setTabState(i);
     setSeen((v) => (v.includes(i) ? v : [...v, i]));
@@ -270,6 +309,15 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
       document.getElementById("plate-steps")?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
+    if (c.type === "show" && !understood) {
+      setTab(2);
+      setStepError("Please tick the box to say you understand a show plate is not road legal");
+      document.getElementById("plate-steps")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {}
     const item = { ...c, reg: plateText(c) };
     add(item);
     trackAddToCart({ ...item, id: "", qty: 1 });
@@ -337,6 +385,79 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
           <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
             <h2 className="sr-only">Configure Your Plate</h2>
             <div className="p-4 sm:p-6">
+              <div className="mb-5">
+                    <Heading>Is this for your car on the road, or for display?</Heading>
+                    <div className="grid grid-cols-2 gap-3">
+                      {plateTypes.map((t) => (
+                        <label
+                          key={t.id}
+                          className={`relative flex cursor-pointer flex-col rounded-xl border-2 p-4 transition-colors ${
+                            c.type === t.id ? "border-[#b8901f] bg-gold-soft" : "border-line bg-white hover:border-[#c9c6b8]"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="plate-type"
+                            checked={c.type === t.id}
+                            onChange={() => {
+                              // Back to road legal: snap a real registration to the legal
+                              // spacing. Anything else is kept as typed (so switching back to
+                              // a show plate doesn't lose it) and they're asked for their reg.
+                              const real = isValidReg(c.reg);
+                              set(t.id === "legal" ? { type: t.id, reg: real ? formatReg(c.reg) : c.reg } : { type: t.id });
+                              setAutoShow(false);
+                              setRegError(
+                                t.id === "legal" && c.reg.trim() && !real
+                                  ? `"${c.reg.trim()}" isn't a UK registration. Type your car's registration, e.g. AB12 CDE`
+                                  : "",
+                              );
+                            }}
+                            className="absolute right-3 top-3 h-5 w-5 accent-[#8a6812]"
+                          />
+                          <span className="flex items-center gap-2 pr-6 font-display text-lg font-bold leading-tight sm:text-xl">
+                            <svg viewBox="0 0 24 24" className="h-5 w-5 text-gold" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                              <path d={t.icon} />
+                            </svg>
+                            {t.name}
+                          </span>
+                          <span className="mt-1 text-sm text-muted">{t.note}</span>
+                        </label>
+                      ))}
+                    </div>
+
+                    {c.type === "legal" ? (
+                      <p className="mt-4 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-sm text-[#1f5f33]">
+                        ✅ BS AU 145e certified and DVLA compliant. We&apos;ll need your V5C and ID after you order.{" "}
+                        <Link href="/legal#documents" className="font-semibold underline">
+                          Learn more
+                        </Link>
+                      </p>
+                    ) : (
+                      <div role="alert" className="mt-4 flex gap-3 rounded-xl border-2 border-[#b42318] bg-[#fdecec] p-4 text-sm text-[#7a1a12]">
+                        <span aria-hidden className="shrink-0 animate-pulse text-3xl leading-none motion-reduce:animate-none">🚨</span>
+                        <div>
+                          <p className="font-display text-lg font-bold uppercase">Show plate: not road legal</p>
+                          <p className="mt-1">
+                            This is for display only: your bedroom, garage, house, man cave or a gift. That&apos;s why you can pick any
+                            font and any words. <strong>Do NOT put it on a car you drive on the road.</strong>
+                          </p>
+                          <p className="mt-2">Need one for the road?</p>
+                          <button
+                            type="button"
+                            className="btn btn-white mt-1 min-h-11 px-4 text-sm"
+                            onClick={() => {
+                              const real = isValidReg(c.reg);
+                              set({ type: "legal", reg: real ? formatReg(c.reg) : c.reg });
+                              setRegError(c.reg.trim() && !real ? `"${c.reg.trim()}" isn't a UK registration. Type your car's registration, e.g. AB12 CDE` : "");
+                            }}
+                          >
+                            Switch to Road Legal
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+              </div>
               <div className="rounded-xl border border-[#e8d89a] bg-[#fdf8e7] p-4">
                 <label htmlFor="reg" className="mb-2 block text-sm font-semibold">
                   {c.type === "show" ? "Show Plate Text" : "Registration Number"}
@@ -575,62 +696,6 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
               <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="mt-7">
                 {tab === 0 && (
                   <>
-                    <Heading>Select Plate Type</Heading>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {plateTypes.map((t) => (
-                        <label
-                          key={t.id}
-                          className={`relative flex cursor-pointer flex-col rounded-xl border-2 p-4 transition-colors ${
-                            c.type === t.id ? "border-[#b8901f] bg-gold-soft" : "border-line bg-white hover:border-[#c9c6b8]"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="plate-type"
-                            checked={c.type === t.id}
-                            onChange={() => {
-                              // Back to road legal: snap a real registration to the legal
-                              // spacing. Anything else is kept as typed (so switching back to
-                              // a show plate doesn't lose it) and they're asked for their reg.
-                              const real = isValidReg(c.reg);
-                              set(t.id === "legal" ? { type: t.id, reg: real ? formatReg(c.reg) : c.reg } : { type: t.id });
-                              setAutoShow(false);
-                              setRegError(
-                                t.id === "legal" && c.reg.trim() && !real
-                                  ? `"${c.reg.trim()}" isn't a UK registration. Type your car's registration, e.g. AB12 CDE`
-                                  : "",
-                              );
-                            }}
-                            className="absolute right-3 top-3 h-5 w-5 accent-[#8a6812]"
-                          />
-                          <span className="flex items-center gap-2 font-display text-xl font-bold">
-                            <svg viewBox="0 0 24 24" className="h-5 w-5 text-gold" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-                              <path d={t.icon} />
-                            </svg>
-                            {t.name}
-                          </span>
-                          <span className="mt-1 text-sm text-muted">{t.note}</span>
-                        </label>
-                      ))}
-                    </div>
-
-                    {c.type === "legal" ? (
-                      <p className="mt-4 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-sm text-[#1f5f33]">
-                        ✅ BS AU 145e certified and DVLA compliant. We&apos;ll need your V5C and ID after you order.{" "}
-                        <Link href="/legal#documents" className="font-semibold underline">
-                          Learn more
-                        </Link>
-                      </p>
-                    ) : (
-                      <p className="mt-4 rounded-xl border border-[#f1c9a5] bg-[#fff5ec] p-3 text-sm text-[#8a4a12]">
-                        ⚠️ For display and off-road use only, <strong>not road legal</strong>. Any text and spacing you
-                        like, and no documents needed.{" "}
-                        <Link href="/legal" className="font-semibold underline">
-                          Learn more
-                        </Link>
-                      </p>
-                    )}
-
                     <p className="mb-2 mt-5 text-sm font-semibold">{c.type === "show" ? "One plate or two? Tick the colours you want." : "Which plates do you need?"}</p>
                     {size.rearOnly ? (
                       <p className="rounded-xl border-2 border-[#b8901f] bg-gold-soft p-3 text-sm font-semibold">
@@ -729,6 +794,23 @@ export function Builder({ initial, showPlateNotice = false }: { initial: Partial
 
                 {tab === 2 && (
                   <>
+                    {c.type === "show" && (
+                      <label className={`mb-5 flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 text-sm ${understood ? "border-[#1f7a3d] bg-[#f1faf3]" : "border-[#b42318] bg-[#fdecec]"}`}>
+                        <input
+                          type="checkbox"
+                          checked={understood}
+                          onChange={(e) => {
+                            setUnderstood(e.target.checked);
+                            setStepError("");
+                          }}
+                          className="mt-0.5 h-6 w-6 shrink-0 accent-[#8a6812]"
+                        />
+                        <span>
+                          <strong>I understand this show plate is not road legal.</strong> It&apos;s for display only and I won&apos;t use it on a
+                          car on the road.
+                        </span>
+                      </label>
+                    )}
                     {!size.badge && (
                       <p className="mb-4 rounded-lg border border-line bg-surface p-3 text-sm text-muted">
                         {size.hex

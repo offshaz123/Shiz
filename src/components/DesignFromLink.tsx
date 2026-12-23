@@ -38,6 +38,8 @@ export function DesignFromLink() {
   return (
     <Builder
       showPlateNotice={!legal}
+      // Opened with no link: bring back the design they were making last time.
+      restore={[...params.keys()].every((k) => !["reg", "type", "style", "size", "which", "font"].includes(k))}
       initial={{
         type: show ? "show" : "legal",
         reg: show ? cleanShowText(text).trim() : isValidReg(text) ? formatReg(text) : text.toUpperCase().slice(0, 9),
