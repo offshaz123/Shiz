@@ -17,9 +17,19 @@ export function GET(req: Request) {
   const mins = Math.min(600, Math.max(5, Number(url.searchParams.get("mins")) || 120));
   // The loud look (default): a red flashing "deal" strip so anyone joining sees
   // the offer at once. ?style=calm gives the plain gold banner.
-  const loud = url.searchParams.get("style") !== "calm";
+  // ?style=clean: nothing that sends viewers off TikTok to buy (no website,
+  // no "link in bio", no code or offers), to stay inside TikTok's LIVE rules.
+  const clean = url.searchParams.get("style") === "clean";
+  const loud = !clean && url.searchParams.get("style") !== "calm";
   const pct = currentSeason().percent;
-  const lines = [
+  const cleanLines = [
+    "🔨 Making number plates LIVE",
+    "✨ 3D gel · 4D · hex · show plates",
+    "💬 Comment your name to see it on a plate",
+    "❓ Ask me anything about plates",
+    "✅ DVLA registered number plate supplier",
+  ];
+  const lines = clean ? cleanLines : [
     sale ? "🎁 FREE show plate with any 3D or 4D pair" : "🎁 FREE surprise gift in every order",
     code ? `💷 ${currentSeason().percent}% OFF with code <b>${code}</b>` : "",
     `👉 Order at <b>${site.url.replace(/^https?:\/\//, "")}</b> · link in bio`,
@@ -29,14 +39,14 @@ export function GET(req: Request) {
   // ?part=strip: one thin moving line of text that fills the whole page, for
   // a second Link source (custom resolution 1080 × 150) placed lower down.
   if (url.searchParams.get("part") === "strip") {
-    const words = [
+    const words = (clean ? [...cleanLines, "❤️ Tap the screen and follow for more"] : [
       code ? `🚨 ${pct}% OFF NOW with code ${code}` : "",
       "🔥 3D gel · 4D · hex · road-legal &amp; show plates",
       sale ? "🎁 FREE show plate with any 3D/4D pair" : "",
       `👉 GO NOW: ${site.url.replace(/^https?:\/\//, "")} · link in bio`,
       code ? `⏰ Don't miss it: get your ${pct}% off before it's gone` : "",
       "⚡ Order before 2pm, dispatched same day",
-    ].filter(Boolean).join("&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;") + "&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;";
+    ]).filter(Boolean).join("&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;") + "&nbsp;&nbsp;&nbsp;★&nbsp;&nbsp;&nbsp;";
     const page = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>PlatedUp LIVE strip</title>
 <style>*{margin:0}html,body{height:100%;overflow:hidden;background:${bg}}
 .s{height:100%;display:flex;align-items:center;overflow:hidden;background:linear-gradient(90deg,#141008,#2a2112);border-top:.6vh solid #ffe45c;border-bottom:.6vh solid #ffe45c;box-sizing:border-box}
@@ -58,7 +68,7 @@ html,body{background:${bg};height:100%;font-family:"Arial Black",Arial,Helvetica
 .msg{position:absolute;inset:0;font-size:3.4vh !important;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3vw;color:#fff;font-size:4vh;opacity:0;transform:translateY(60%);transition:all .6s}
 .msg.on{opacity:1;transform:none}
 .msg b{color:#f7d65a}
-.count{white-space:nowrap;background:rgba(0,0,0,.75);color:#fff;border-radius:99px;padding:.6vh 2.4vw;font-family:Arial,sans-serif;font-weight:700;font-size:2.4vh}
+.count{white-space:nowrap;background:rgba(0,0,0,.75);color:#fff;border-radius:99px;padding:.7vh 2vw;font-family:Arial,sans-serif;font-weight:700;font-size:1.9vh}
 .count b{color:#f7d65a;font-variant-numeric:tabular-nums}
 .alarm{display:flex;align-items:center;justify-content:center;gap:2vw;background:#e10600;color:#fff;border:.5vh solid #fff;border-radius:2vh;padding:1.2vh 2vw;font-size:4.6vh;line-height:1.05;text-align:center;box-shadow:0 0 4vh rgba(225,6,0,.9);animation:flash .9s infinite}
 .alarm small{display:block;font-size:2.6vh;color:#ffe45c}
