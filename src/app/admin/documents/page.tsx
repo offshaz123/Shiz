@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AdminShell } from "@/components/AdminShell";
 import { AttachDocs } from "@/components/AttachDocs";
 import { fmtDateTime, requireAdmin } from "@/lib/admin";
-import { type DocRow, docsLabels, listAllDocuments } from "@/lib/orders";
+import { type DocRow, docsLabels, healLooseDocuments, listAllDocuments } from "@/lib/orders";
 
 export const metadata: Metadata = { title: "Documents", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -39,6 +39,7 @@ export default async function DocumentsPage(props: PageProps<"/admin/documents">
   let rows: DocRow[] = [];
   let failed = false;
   try {
+    await healLooseDocuments().catch((err) => console.error("Matching loose documents failed", err));
     rows = await listAllDocuments(q);
   } catch (err) {
     console.error("Listing documents failed", err);

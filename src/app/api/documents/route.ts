@@ -1,6 +1,6 @@
 import { field, readUploads, sendToShop } from "@/lib/mail";
 import { isDbConfigured } from "@/lib/db";
-import { getOrder, markDocsReceived, saveDocuments } from "@/lib/orders";
+import { findOrderTyped, markDocsReceived, saveDocuments } from "@/lib/orders";
 import { clientIp, rateLimited } from "@/lib/places";
 
 export async function POST(req: Request) {
@@ -12,7 +12,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Your upload could not be read. Please try again." }, { status: 400 });
   }
   // "pu-9klzy", "#PU9KLZY" or "PU 9KLZY" all mean the same order.
-  const ref = field(form, "ref", 30).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+  const ref = field(form, "ref", 30).toUpperCase();
   const email = field(form, "email");
   if (!ref || !/^\S+@\S+\.\S+$/.test(email))
     return Response.json({ error: "Please enter your order number and email." }, { status: 400 });
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   let emailDiffers = false;
   if (isDbConfigured()) {
     try {
-      const order = await getOrder(ref);
+      const order = await findOrderTyped(ref);
       emailDiffers = !!order && order.email.toLowerCase() !== email.toLowerCase();
       await saveDocuments(order?.id ?? 0, uploads.attachments, ["entitlement", "identity"], { ref, email });
       saved = true;

@@ -5,7 +5,7 @@ import { attachDocument } from "@/lib/orders";
 export async function POST(req: Request) {
   if (!(await isAdmin())) return Response.json({ error: "Please log in again." }, { status: 401 });
   const b = await req.json().catch(() => ({}));
-  const ref = String(b.ref ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+  const ref = String(b.ref ?? "").trim().toUpperCase().slice(0, 30);
   const ids: number[] = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 10);
   if (!ref || !ids.length) return Response.json({ error: "Type the order number." }, { status: 400 });
   try {

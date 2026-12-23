@@ -148,9 +148,26 @@ export async function listAllDocuments(search = "") {
   );
 }
 
+// Finds an order however the number was typed: "PU-9KLZY", "pu9klzy",
+// "PU 9KLZY" and "#PU-9KLZY" are all the same order.
+export async function findOrderTyped(typed: string) {
+  const plain = typed.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+  if (!plain) return null;
+  const rows = await query<{ ref: string }>("SELECT ref FROM orders WHERE REPLACE(UPPER(ref), '-', '') = ? LIMIT 1", [plain]);
+  return rows[0] ? getOrder(rows[0].ref) : null;
+}
+
+// Uploads saved with no order, whose typed number does match one: put them on it.
+export async function healLooseDocuments() {
+  await execute(
+    `UPDATE documents d JOIN orders o ON REPLACE(UPPER(o.ref), '-', '') = REPLACE(REPLACE(UPPER(d.ref_typed), '-', ''), ' ', '')
+     SET d.order_id = o.id WHERE d.order_id = 0 AND d.ref_typed IS NOT NULL AND d.ref_typed <> ''`,
+  );
+}
+
 // Puts an upload that matched no order onto the right one.
 export async function attachDocument(docId: number, ref: string) {
-  const order = await getOrder(ref);
+  const order = await findOrderTyped(ref);
   if (!order) return false;
   await execute("UPDATE documents SET order_id = ? WHERE id = ?", [order.id, docId]);
   await markDocsReceived(order.id);
