@@ -73,7 +73,7 @@ function itemsHtml(o: Order, imgWidth: number, images: ImageMode) {
               <td style="font:600 18px Arial,sans-serif;color:${INK};white-space:pre;">${esc(i.reg)}${i.qty > 1 ? ` &times; ${i.qty}` : ""}</td>
               <td align="right" style="font:600 16px Arial,sans-serif;color:${INK};">${money(unitPrice(i) * i.qty)}</td>
             </tr>
-            <tr><td colspan="2" style="font:14px Arial,sans-serif;color:${MUTED};padding-top:4px;">${esc(describe(i))}</td></tr>
+            <tr><td colspan="2" style="font:14px Arial,sans-serif;color:${MUTED};padding-top:4px;">${esc(describe(i))}</td></tr>${i.type === "show" ? `<tr><td colspan="2" style="padding-top:4px;"><span style="display:inline-block;background:#fdecec;color:#b42318;font:700 12px Arial,sans-serif;padding:3px 8px;border-radius:999px;">&#9888; Show plate: not for road use</span></td></tr>` : ""}
             ${i.type === "show" ? `<tr><td colspan="2" style="font:13px Arial,sans-serif;color:#8a4a12;padding-top:4px;">Show plate: for display and off-road use only, not road legal.</td></tr>` : ""}
           </table>
         </td>

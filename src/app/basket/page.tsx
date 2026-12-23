@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LookPreview, lookCaption } from "@/components/CarPreview";
 import { PlatePreview } from "@/components/PlatePreview";
 import { useCart } from "@/lib/cart";
@@ -16,6 +16,15 @@ import { OpenOrderNote } from "@/components/OpenOrderNote";
 export default function BasketPage() {
   const { items, ready, subtotal, setQty, remove, setFixing } = useCart();
   const [shownId, setShownId] = useState<string>();
+  // A small celebration when they arrive straight from "Add to Basket".
+  const [justAdded, setJustAdded] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("added")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read from the address after hydration
+      setJustAdded(true);
+      window.history.replaceState(null, "", "/basket");
+    }
+  }, []);
   // Plates without fixings the customer has said "no thanks" to.
   const [noFixings, setNoFixings] = useState<string[]>([]);
 
@@ -42,6 +51,11 @@ export default function BasketPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <OpenOrderNote />
       <ComebackLoader />
+      {justAdded && (
+        <p role="status" className="added-pop mb-4 rounded-2xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-center font-semibold text-[#1f5f33]">
+          <span aria-hidden>🎉</span> Added to your basket! Nice choice.
+        </p>
+      )}
       <h1 className="font-display text-3xl font-bold uppercase sm:text-4xl">Your basket</h1>
       <p className="mt-2 text-sm font-semibold">🎁 A FREE surprise gift is packed with every order.</p>
 

@@ -327,3 +327,20 @@ body {
   .hero-drift, .hero-sweep, .hero-glow { animation: none; }
   .hero-bubble { animation: none; }
 }
+
+/* Basket: a small pop when a plate has just been added. */
+@keyframes added-pop {
+  0% { transform: scale(0.9); opacity: 0; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.added-pop { animation: added-pop 0.5s ease-out; }
+/* Builder: the plate gives a tiny press as the text changes. */
+@keyframes plate-press {
+  0% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+.plate-press { animation: plate-press 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .added-pop, .plate-press { animation: none; }
+}

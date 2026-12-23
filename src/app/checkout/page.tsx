@@ -474,6 +474,9 @@ export default function CheckoutPage() {
                     <span className="whitespace-pre">{i.reg}</span> {i.qty > 1 && `× ${i.qty}`}
                   </span>
                   <span className="block text-xs text-muted">{describe(i)}</span>
+                  {i.type === "show" && (
+                    <span className="mt-1 inline-block rounded-full bg-[#fdecec] px-2 py-0.5 text-[11px] font-bold text-[#b42318]">⚠ Show plate: not for road use</span>
+                  )}
                 </span>
                 <span className="font-semibold">{i.freePlate ? <span className="text-[#1f7a3d]">FREE</span> : money(unitPrice(i) * i.qty)}</span>
               </li>

@@ -1,6 +1,7 @@
 "use client";
 
 import { currentSeason } from "@/lib/seasonal";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -166,6 +167,27 @@ function Radio({
 // leave and come back (only used when the builder is opened with no link).
 const DRAFT_KEY = "pu-draft";
 
+// Show plates: our picks shown first in the font list, and one-tap ideas.
+const TOP_FONTS: string[] = ["plate", "arial-black", "times", "celtic"];
+const SHOW_IDEAS: [string, string][] = [
+  ["👧 Kid's name", "SOPHIE"],
+  ["🏠 House name", "NO 7"],
+  ["🍺 Man cave", "MAN CAVE"],
+  ["💼 Business", "OPEN"],
+  ["💍 Wedding", "MR & MRS"],
+  ["🎂 Birthday", "JAMES 21"],
+];
+
+// Help me choose: a plain answer for each kind of buyer.
+const STYLE_HELP: [string, string, string][] = [
+  ["Lowest price", "standard", "Flat printed letters. Clean and simple."],
+  ["Raised and glossy", "3d-gel", "Domed gel letters that catch the light."],
+  ["Sharp raised letters", "4d-3mm", "Laser-cut acrylic letters, 3mm deep."],
+  ["Boldest look", "7mm-gel", "Our deepest letters with a gel top."],
+];
+// A real close-up from the workshop for the styles we have a photo of.
+const STYLE_PHOTO: Record<string, string> = { "3d-gel": "/workshop/side-3d-gel.jpg", "4d-3mm": "/workshop/side-4d.jpg", "4d-5mm": "/workshop/side-4d.jpg" };
+
 export function Builder({
   initial,
   showPlateNotice = false,
@@ -215,6 +237,7 @@ export function Builder({
   const [stepError, setStepError] = useState("");
   // Show plates: one tick, "I understand this is not road legal", before the basket.
   const [understood, setUnderstood] = useState(false);
+  const [help, setHelp] = useState(false);
   const setTab = (i: number) => {
     setTabState(i);
     setSeen((v) => (v.includes(i) ? v : [...v, i]));
@@ -321,7 +344,7 @@ export function Builder({
     const item = { ...c, reg: plateText(c) };
     add(item);
     trackAddToCart({ ...item, id: "", qty: 1 });
-    router.push("/basket");
+    router.push("/basket?added=1");
   };
 
   const sizeLabel = `${size.short} (${size.width}mm x ${size.height}mm)`;
@@ -526,11 +549,28 @@ export function Builder({
               {/* Show plates only: pick a font. Hidden (and reset) for road-legal plates. */}
               {c.type === "show" && (
                 <div className="mt-4">
+                  <p className="mb-1 text-sm font-semibold">Need an idea? Tap one, then change the words.</p>
+                  <div className="mb-4 flex flex-wrap gap-2">
+                    {SHOW_IDEAS.map(([label, text]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#b8901f]"
+                        onClick={() => {
+                          set({ reg: limitChars(text, maxShowChars(c.font)) });
+                          setRegError("");
+                          document.getElementById("reg")?.focus({ preventScroll: true });
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                   <p className="mb-1 text-sm font-semibold">
                     Font <span className="font-normal text-muted">(show plates only)</span>
                   </p>
                   <div role="radiogroup" aria-label="Show plate font" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
-                    {showFonts.map((f) => {
+                    {[...showFonts].sort((a, b) => Number(TOP_FONTS.includes(b.id)) - Number(TOP_FONTS.includes(a.id))).map((f) => {
                       const on = (c.font ?? "plate") === f.id;
                       const sample = (plateText(c) || "ABC").slice(0, 6);
                       return (
@@ -549,6 +589,7 @@ export function Builder({
                             {sample}
                           </span>
                           <span className="mt-0.5 whitespace-nowrap text-[11px] text-muted">{f.name.replace("Standard plate font", "Standard")}</span>
+                          {TOP_FONTS.includes(f.id) && <span className="mt-0.5 rounded-full bg-gold-soft px-1.5 text-[10px] font-bold text-gold">Top pick</span>}
                         </button>
                       );
                     })}
@@ -565,7 +606,7 @@ export function Builder({
                 className="relative mt-3 block w-full rounded-xl bg-surface-2/60 p-3 lg:hidden"
                 aria-label="See your plates bigger"
               >
-                <PlatePreview config={c} side="rear" className="w-full drop-shadow-md" />
+                <div key={plateText(c)} className="plate-press"><PlatePreview config={c} side="rear" className="w-full drop-shadow-md" /></div>
                 <ZoomHint />
               </button>
 
@@ -687,6 +728,24 @@ export function Builder({
                 ))}
               </div>
 
+              {/* Where they are: Type and Text are above, then the three steps. */}
+              <div className="mt-3 flex items-center gap-3">
+                {tab > 0 && (
+                  <button type="button" className="shrink-0 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold" onClick={() => setTab(tab - 1)}>
+                    ← Back
+                  </button>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={tab + 3} aria-label="Progress">
+                    <div className="gold-bg h-full rounded-full transition-all" style={{ width: `${((tab + 3) / 5) * 100}%` }} />
+                  </div>
+                  <p className="mt-1 text-xs text-muted">
+                    Step {tab + 3} of 5: Type ✓ · Text {isValidPlateText(c) ? "✓" : "…"} · <strong>{tabs[tab]}</strong>
+                    {tab < 2 ? ` · then ${tabs.slice(tab + 1).join(", ")}` : " · last step"}
+                  </p>
+                </div>
+              </div>
+
               {stepError && (
                 <p role="alert" className="mt-3 rounded-lg border border-[#f1c9a5] bg-[#fff5ec] p-3 text-sm font-semibold text-[#8a4a12]">
                   {stepError}, then carry on.
@@ -729,7 +788,31 @@ export function Builder({
 
                 {tab === 1 && (
                   <>
-                    <Heading>Select Plate Style</Heading>
+                    <Heading
+                      aside={
+                        <button type="button" className="text-sm font-semibold text-gold underline" onClick={() => setHelp((h) => !h)} aria-expanded={help}>
+                          {help ? "Hide help" : "Help me choose"}
+                        </button>
+                      }
+                    >
+                      Select Plate Style
+                    </Heading>
+                    {help && (
+                      <div className="mb-4 grid gap-2 rounded-xl border border-[#e8d89a] bg-[#fdf8e7] p-3 sm:grid-cols-2">
+                        <p className="text-sm font-semibold sm:col-span-2">What matters most to you?</p>
+                        {STYLE_HELP.map(([want, id, why]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            className={`rounded-lg border bg-white p-2 text-left text-sm ${c.style === id ? "border-[#b8901f] ring-2 ring-[#b8901f]/30" : "border-line"}`}
+                            onClick={() => set({ style: id as PlateConfig["style"] })}
+                          >
+                            <strong>{want}</strong> → {styles.find((x) => x.id === id)?.name}
+                            <span className="block text-xs text-muted">{why}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       {styles.map((s) => (
                         <label
@@ -757,11 +840,21 @@ export function Builder({
                           <span className="block text-xs text-muted">
                             {money(sizePrice(s, size, size.rearOnly ? "rear" : "pair"))} {size.rearOnly ? "plate" : "pair"}
                           </span>
+                          {s.pair > styles[0].pair && !size.rearOnly && (
+                            <span className="block text-[11px] font-semibold text-gold">+{money(s.pair - styles[0].pair)} vs {styles[0].name}</span>
+                          )}
                           <LaunchPrice id={s.id} which={size.pairPriced || !size.rearOnly ? "pair" : "single"} extra={size.extra} className="mt-0.5 text-[11px] leading-tight" />
                         </label>
                       ))}
                     </div>
-                    <p className="mt-3 text-sm text-muted">{style.blurb}</p>
+                    <div className="mt-3 flex items-center gap-3 rounded-xl bg-surface p-3">
+                      {STYLE_PHOTO[style.id] && (
+                        <Image src={STYLE_PHOTO[style.id]} alt={`Close-up of ${style.name} letters from our workshop`} width={96} height={72} className="h-[72px] w-24 shrink-0 rounded-lg object-cover" />
+                      )}
+                      <p className="text-sm">
+                        <strong>{style.name}:</strong> {style.blurb}
+                      </p>
+                    </div>
 
                     <Heading>Plate Material</Heading>
                     <div className="grid gap-2 sm:grid-cols-2">
