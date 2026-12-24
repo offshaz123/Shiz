@@ -16,6 +16,72 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "why-your-business-emails-land-in-spam",
+    title: "Why Your Business Emails Land in Spam",
+    description:
+      "SPF, DKIM and DMARC in plain English, what Gmail now expects from senders, and the habits that quietly get a good business mailbox treated as a spammer.",
+    publishedAt: "2026-12-24",
+    keywords: [
+      "business emails going to spam",
+      "SPF DKIM DMARC explained small business",
+      "why are my emails going to junk",
+      "email deliverability small business UK",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "A customer says they never got your quote. You check, and it went: it is sitting in their spam folder. It happens to perfectly legitimate businesses all the time, and it is rarely about the words in the email. It is usually about whether the receiving server can prove the email really came from you, and what your address has been doing lately.",
+          "Both of those are fixable, and neither needs a technical background.",
+        ],
+      },
+      {
+        heading: "Three records that prove an email is yours",
+        paragraphs: [
+          "Anyone can type your address into the From line of an email. The receiving server has no way of knowing it was really you unless your domain publishes some proof. That proof is three small text records in your domain's DNS settings.",
+        ],
+        bullets: [
+          "SPF lists which servers are allowed to send email for your domain. If your email comes from your email provider's servers and they are on the list, it passes.",
+          "DKIM adds a signature to each email that only your provider can create. The receiving server checks it against a public key on your domain, which proves the email was not altered on the way.",
+          "DMARC tells receiving servers what to do when an email claiming to be from you fails those checks, and where to send reports about it. Even the gentlest setting, which only asks for reports, counts as having one.",
+        ],
+      },
+      {
+        heading: "What Gmail now expects",
+        paragraphs: [
+          "Google publishes its rules for anyone sending to Gmail addresses, and they have got stricter. Every sender is expected to have SPF or DKIM set up. Anyone sending close to 5,000 messages a day to personal Gmail accounts counts as a bulk sender, and needs all three, a one-click unsubscribe on marketing email, and a spam complaint rate kept below 0.3%. Google's own advice is to aim for under 0.1%.",
+          "Most small businesses are nowhere near the bulk threshold, but the direction is clear. Email without authentication is increasingly treated as suspect, and Google has said it is stepping up enforcement against email that does not follow its guidelines.",
+          "The practical step is simple: ask whoever provides your email, or look in its help pages, for the exact SPF, DKIM and DMARC records it wants you to add, and add them where your domain's DNS is managed. Then send a test to a Gmail address and use the option to show the original message, which says whether each check passed.",
+        ],
+      },
+      {
+        heading: "The habits that get a good address marked as spam",
+        paragraphs: [
+          "Records prove who you are. They do not make people want your email. A mailbox can be perfectly set up and still get flagged because of how it is used.",
+        ],
+        bullets: [
+          "Sending to addresses that do not exist. Lists scraped or bought, old addresses that have closed, typos nobody corrected. Every bounce tells the receiving servers you do not know who you are writing to.",
+          "Sending to people who never asked. If enough recipients press the spam button, it does not matter how good the email was. A small number of complaints goes a long way.",
+          "Sending a lot more than usual, very quickly. A mailbox that normally sends twenty emails a day and suddenly sends five hundred looks exactly like a mailbox that has been hacked.",
+          "Retrying addresses that have already refused. A server that keeps knocking after being told no gets treated worse, not better.",
+        ],
+      },
+      {
+        heading: "Keep the address your customers rely on safe",
+        paragraphs: [
+          "Your main business address carries your quotes, invoices and replies to enquiries. If your email provider restricts it, all of those stop at once, and getting it switched back on can take days.",
+          "So keep that address for the email people expect from you. Anything sent in volume, whether that is a newsletter to customers who signed up or any kind of outreach, is better sent through a separate domain or a service built for that kind of email, so that a problem there never reaches the mailbox your customers are waiting to hear from.",
+        ],
+      },
+      {
+        heading: "A ten-minute check",
+        paragraphs: [
+          "Look up your domain's DNS records and confirm SPF, DKIM and DMARC are all there. Send yourself a test to a Gmail account and check the original message says all three passed. Then think about what your address actually sends in a normal week, and whether any of it could be the reason a quote ended up in someone's junk folder.",
+          "If you would like a hand checking your setup, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "meta-instagram-ads-for-electricians",
     title: "Meta & Instagram Ads for Electricians",
     description:

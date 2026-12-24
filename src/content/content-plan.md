@@ -699,6 +699,58 @@ the home-services market.
       Keeps the UK permission section deliberately short and points at the consent post and at
       taking real advice — PECR specifics are not something to assert from a blog post.)
 
+## Backlog — added 2026-12-24 research round
+
+Added because only one unchecked topic was writable without verification (dentists), and the
+last post was already an industry guide. Research: searches on current UK small business
+marketing questions, Facebook ads not producing leads, Instagram Reels for local businesses,
+and email deliverability. Almost every result was a vendor blog, so no figure from them goes
+into a post unless it is checked against a primary source. Each topic below was cross-checked
+against published titles, descriptions and headings with the multiline-aware check.
+
+- [x] Why Your Business Emails Land in Spam — target: "business emails going to spam",
+      "SPF DKIM DMARC explained small business" (written 2026-12-24. Every Gmail figure — SPF
+      or DKIM for all senders, bulk at close to 5,000 a day to personal Gmail, 0.3% spam rate
+      with 0.1% advised, one-click unsubscribe — checked against Google's own Email sender
+      guidelines and its FAQ, support.google.com/mail/answer/81126 and /14229414. Nothing on
+      deliverability existed on the blog before.)
+- [ ] Facebook Ads Getting Clicks but No Enquiries: Look After the Click — target: "Facebook ads
+      clicks but no leads", "why are my Facebook ads not getting leads" (CAREFUL: overlaps
+      lead-forms-vs-website. Only the mismatch angle: the advert promises one thing and the page
+      shows another. No "spend at least X before judging" figures — vendor opinion only.)
+- [ ] Instagram Reels for Local Businesses: Judge Them on Enquiries, Not Views — target:
+      "Instagram reels for local business UK", "do reels work for small business" (organic,
+      not ads — reels-feed-or-stories is about ad placements. VERIFY any length rule, such as
+      the reported three-minute limit and recommendation cut-off, on Instagram's own help pages.)
+- [ ] What Google Postmaster Tools Tells You About Your Email — target: "Google Postmaster Tools
+      small business", "check email domain reputation" (VERIFY what the current version shows;
+      Google has redesigned it before.)
+- [ ] Keeping Bulk Email Away From the Address Your Invoices Use — target: "separate domain for
+      marketing email", "protect business email reputation" (CAREFUL: written for newsletters
+      and marketing to people who signed up. Must not read as a guide to evading spam filters.
+      Partly covered by the last section of why-your-business-emails-land-in-spam — only worth
+      a post if it goes into the practical setup.)
+- [ ] One-Click Unsubscribe: What a Small Sender Actually Needs — target: "one click unsubscribe
+      requirement", "unsubscribe link small business email" (VERIFY on Google's and Yahoo's own
+      pages, and keep any UK PECR point short and pointed at proper advice.)
+- [ ] The Quiet Week After New Year: What to Do With It — target: "January marketing ideas small
+      business UK", "slow season marketing small business" (seasonal; write in early January.
+      Check against planning-a-marketing-budget-for-the-year-ahead, which is about money.)
+- [ ] Marketing When You Have No Time: The One-Hour Week — target: "small business marketing no
+      time", "simple marketing routine small business" (a survey says lack of time is a top
+      complaint; do not quote its figure unless the survey itself can be read.)
+- [ ] Is Your Meta Pixel Actually Connected? A Setup Check — target: "Facebook pixel not
+      tracking leads", "Meta pixel setup check small business" (VERIFY current Events Manager
+      wording and the dataset naming on Meta's own pages before describing any screen.)
+- [ ] "Where Did You Hear About Us?" Tracking Enquiries Without Software — target: "how to track
+      where customers come from", "lead source tracking small business" (call tracking already
+      covers Google calls; this is the simple, every-channel version.)
+- [ ] Testing a New Advert Without Breaking the One That Works — target: "how to test Facebook ad
+      creative small budget", "A/B test Facebook ads small business" (VERIFY how Meta's own
+      testing tool works now before naming it.)
+- [ ] Carousels or Reels for a Service Business — target: "Instagram carousel vs reel small
+      business" (CAREFUL: may fold into the Reels topic above; decide when writing that one.)
+
 ## Notes for whoever (human or Routine) picks the next topic
 - Cross-check every new backlog topic against what is ALREADY PUBLISHED before adding it, not
   just against the rest of this backlog. USE THIS, and not a grep for 'title: "':
