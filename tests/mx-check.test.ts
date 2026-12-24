@@ -24,9 +24,14 @@ test("an address is split from its domain, and nonsense is rejected", () => {
 });
 
 test("domains that really bounced are rejected", async () => {
-  // Both published an address on their own website; neither has an MX record.
+  // Published an address on its own website and has no MX record.
+  //
+  // There were two of these. ogcarworld.co.uk set up Microsoft 365 mail
+  // some time before 2026-12-24 and now publishes an MX record, so the
+  // check is right to accept it and it came out of this list. A test that
+  // hits real DNS describes the world on the day it was written; when one
+  // of these fails, look the domain up before touching the code.
   assert.equal(await domainAcceptsMail("info@refinedrides.com"), false);
-  assert.equal(await domainAcceptsMail("info@ogcarworld.co.uk"), false);
 });
 
 test("domains that really delivered are kept", async () => {
