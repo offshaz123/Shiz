@@ -310,6 +310,11 @@ const schema = [
 
 // Columns added after the first launch, so existing databases get them too.
 const addedColumns: [table: string, column: string, definition: string][] = [
+  // Plate maker record: who the plate was for, and that their documents were seen.
+  ["plates_made", "customer", "VARCHAR(120) NULL"],
+  ["plates_made", "address", "VARCHAR(255) NULL"],
+  ["plates_made", "docs_seen", "TINYINT NOT NULL DEFAULT 0"],
+  ["plates_made", "copies", "TINYINT NOT NULL DEFAULT 1"],
   ["orders", "discount_code", "VARCHAR(40) NULL"],
   ["orders", "discount", "INT NOT NULL DEFAULT 0"],
   // Advert cookies from checkout, kept only if the customer accepted them.

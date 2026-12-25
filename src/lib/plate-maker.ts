@@ -18,12 +18,24 @@ export async function legalFontName() {
   return rows[0]?.name ?? null;
 }
 
-export type MadePlate = { id: number; reg: string; kind: string; size: string; side: string; order_ref: string | null; made_at: Date };
-export async function logPlate(p: { reg: string; kind: string; size: string; side: string; orderRef: string }) {
-  await execute("INSERT INTO plates_made (reg, kind, size, side, order_ref) VALUES (?, ?, ?, ?, ?)", [
-    p.reg.slice(0, 20), p.kind.slice(0, 10), p.size.slice(0, 40), p.side.slice(0, 10), p.orderRef.slice(0, 30) || null,
+export type MadePlate = {
+  id: number; reg: string; kind: string; size: string; order_ref: string | null; made_at: Date;
+  customer: string | null; address: string | null; docs_seen: number; copies: number;
+};
+export async function logPlate(p: { reg: string; kind: string; size: string; orderRef: string; customer: string; address: string; docs: boolean; copies: number }) {
+  await execute("INSERT INTO plates_made (reg, kind, size, side, order_ref, customer, address, docs_seen, copies) VALUES (?, ?, ?, '', ?, ?, ?, ?, ?)", [
+    p.reg.slice(0, 20), p.kind.slice(0, 10), p.size.slice(0, 40), p.orderRef.slice(0, 30) || null,
+    p.customer.slice(0, 120) || null, p.address.slice(0, 255) || null, p.docs ? 1 : 0, Math.min(Math.max(Math.round(p.copies) || 1, 1), 20),
   ]);
 }
-export async function listMadePlates() {
-  return query<MadePlate>("SELECT id, reg, kind, size, side, order_ref, made_at FROM plates_made ORDER BY id DESC LIMIT 200").catch(() => []);
+// Newest first; a search looks at the plate, the customer and the order number.
+export async function listMadePlates(search = "") {
+  const q = search.trim().slice(0, 60);
+  const like = `%${q.replace(/[%_\\]/g, "")}%`;
+  return query<MadePlate>(
+    `SELECT id, reg, kind, size, order_ref, made_at, customer, address, docs_seen, copies FROM plates_made
+     ${q ? "WHERE reg LIKE ? OR REPLACE(reg, ' ', '') LIKE ? OR customer LIKE ? OR order_ref LIKE ?" : ""}
+     ORDER BY id DESC LIMIT 300`,
+    q ? [like, like, like, like] : [],
+  ).catch(() => []);
 }

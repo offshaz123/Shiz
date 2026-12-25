@@ -8,7 +8,10 @@ export async function POST(req: Request) {
   const reg = String(b.reg ?? "").trim();
   if (!reg) return Response.json({ error: "No registration." }, { status: 400 });
   try {
-    await logPlate({ reg, kind: String(b.kind ?? ""), size: String(b.size ?? ""), side: String(b.side ?? ""), orderRef: String(b.orderRef ?? "") });
+    await logPlate({
+      reg, kind: String(b.kind ?? ""), size: String(b.size ?? ""), orderRef: String(b.orderRef ?? ""),
+      customer: String(b.customer ?? ""), address: String(b.address ?? ""), docs: b.docs === true, copies: Number(b.copies) || 1,
+    });
     return Response.json({ ok: true });
   } catch (err) {
     console.error("Logging a made plate failed", err);
