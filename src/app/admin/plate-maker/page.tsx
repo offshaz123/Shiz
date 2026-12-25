@@ -17,21 +17,19 @@ export default async function PlateMakerPage(props: PageProps<"/admin/plate-make
   // Opened from an order: that plate is filled in.
   const order = str("ref") ? await getOrder(str("ref")).catch(() => null) : null;
   const item = order?.items[Number(str("i")) || 0];
-  const side = str("side") === "front" ? "front" : "rear";
   const [fontName, made] = await Promise.all([legalFontName(), listMadePlates()]);
   return (
     <AdminShell active="maker">
       <h2 className="font-display text-2xl font-bold">Plate maker</h2>
-      <p className="mb-4 text-sm text-muted">Type a plate, or open one from an order with &quot;Make plate&quot;. It prints at the real size in black only.</p>
+      <p className="mb-4 text-sm text-muted">Type a plate, or open one from an order with &quot;Make plate&quot;. It prints at the real size in black only, so the same print works on white or yellow.</p>
       <PlateMaker
-        key={`${order?.ref ?? ""}-${str("i")}-${side}`}
+        key={`${order?.ref ?? ""}-${str("i")}`}
         fontName={fontName}
         start={{
           reg: item?.reg ?? "",
           size: item?.size ?? "standard",
           kind: item?.type === "show" ? "show" : "legal",
           border: item?.border === "black",
-          side,
           orderRef: order?.ref ?? "",
           font: item?.type === "show" && item.font ? showFontOf(item.font).name : "",
         }}
@@ -59,7 +57,7 @@ export default async function PlateMakerPage(props: PageProps<"/admin/plate-make
             {made.map((m) => (
               <tr key={m.id} className="border-b border-line last:border-0">
                 <td className="p-3 tabular-nums">{m.id}</td>
-                <td className="p-3 font-bold">{m.reg} <span className="font-normal text-muted">({m.side})</span></td>
+                <td className="p-3 font-bold">{m.reg}</td>
                 <td className="p-3">{m.kind === "show" ? "Show plate" : "Road legal"}</td>
                 <td className="p-3">{m.size}</td>
                 <td className="p-3">{m.order_ref ? <Link className="underline" href={`/admin/orders/${m.order_ref}`}>{m.order_ref}</Link> : "Typed in"}</td>

@@ -7,7 +7,7 @@ import { formatReg, isValidReg, sizes } from "@/lib/plates";
 
 // Admin → Plate maker: lays a plate out at its real size in millimetres and
 // sends it to the plate printer. Only black is printed (the plate itself is
-// the yellow or white); the colour on screen is just to show which side it is.
+// the yellow or white), so front and rear print the same.
 
 type Settings = {
   line1: string;
@@ -27,7 +27,7 @@ const KEY = "pu-plate-maker";
 const LEGAL = "PlatedUpLegal";
 const FALLBACK = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 
-export type MakerStart = { reg: string; size: string; kind: "legal" | "show"; border: boolean; side: "front" | "rear"; orderRef: string; font: string };
+export type MakerStart = { reg: string; size: string; kind: "legal" | "show"; border: boolean; orderRef: string; font: string };
 
 // How big the ink of each character is in a font, measured at 100px.
 function measure(family: string, weight: string, text: string) {
@@ -48,7 +48,6 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
   const [sizeId, setSizeId] = useState(start.size);
   const [kind, setKind] = useState(start.kind);
   const [border, setBorder] = useState(start.border);
-  const [side, setSide] = useState(start.side);
   const [mirror, setMirror] = useState(false);
   // Which printer: the plate printer (Godex roll) or the HP on an A4 sheet. Empty means pick by plate size.
   const [printerPick, setPrinterPick] = useState<"" | "roll" | "sheet">("");
@@ -157,6 +156,8 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, text, family, weight, size, legal, border, W, H, fontReady]);
 
+  // A road-legal plate must be a real registration, laid out the legal way.
+  const notReg = legal && !!text && !isValidReg(reg);
   const tooWide = legal && glyphs.length > 0 && (glyphs[0].x < 11 - 0.01);
   // Two-line plates (motorbike, 4x4) go on the HP; long plates on the plate printer.
   const sheet = (printerPick || (size.lines === 2 ? "sheet" : "roll")) === "sheet";
@@ -172,7 +173,7 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
     await fetch("/api/admin/plate-log", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reg: text, kind, size: `${W} x ${H}mm`, side, orderRef: start.orderRef }),
+      body: JSON.stringify({ reg: text, kind, size: `${W} x ${H}mm`, side: "", orderRef: start.orderRef }),
     }).catch(() => {});
     window.print();
   };
@@ -182,7 +183,7 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
   // Drawn twice: once on the page, and once on its own for the printer.
   const plate = (forPrint: boolean) => (
         <svg id={forPrint ? undefined : "print-plate"} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={`${pw}mm`} height={`${ph}mm`} preserveAspectRatio="none" style={forPrint ? { display: "block" } : { maxWidth: "100%", height: "auto", display: "block" }}>
-          <rect className="screen-only" width={W} height={H} rx="7" fill={side === "front" ? "#fff" : "#f7c600"} />
+          <rect className="screen-only" width={W} height={H} rx="7" fill="#fff" stroke="#bbb" strokeWidth="1" />
           <g transform={mirror ? `translate(${W} 0) scale(-1 1)` : undefined} fill="#000">
             {border && <rect x="5" y="5" width={W - 10} height={H - 10} rx="5" fill="none" stroke="#000" strokeWidth="2" />}
             {glyphs.map((g, i) => (
@@ -258,16 +259,6 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
             ))}
           </div>
         </div>
-        <div className="text-sm">
-          <span className="mb-1 block font-semibold">Side</span>
-          <div className="grid grid-cols-2 gap-2">
-            {(["front", "rear"] as const).map((k) => (
-              <button key={k} type="button" aria-pressed={side === k} onClick={() => setSide(k)} className={`h-10 rounded-lg border-2 font-semibold ${side === k ? "border-[#b8901f] bg-gold-soft" : "border-line bg-white"}`}>
-                {k === "front" ? "Front (white)" : "Rear (yellow)"}
-              </button>
-            ))}
-          </div>
-        </div>
         <div className="flex flex-wrap items-end gap-4 text-sm">
           <label className="flex items-center gap-2 font-semibold">
             <input type="checkbox" className="h-5 w-5" checked={border} onChange={(e) => setBorder(e.target.checked)} /> Black border
@@ -301,10 +292,21 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
       <div className="mt-2 overflow-x-auto rounded-2xl border border-line bg-surface-2 p-4">
         {plate(false)}
       </div>
+      {legal && !!text && !notReg && !tooWide && (
+        <p className="mt-2 text-sm font-semibold text-[#1f7a3d]">✓ Legal layout: {size.charH}mm characters, {size.gap}mm apart, 33mm between the two groups, no changes to spacing.</p>
+      )}
+      {notReg && (
+        <div role="alert" className="mt-2 rounded-xl border-2 border-[#b42318] bg-[#fdecec] p-3 text-sm text-[#7a1a12]">
+          <strong>⚠ This is not road legal.</strong> &quot;{text}&quot; is not a real UK registration, so it can&apos;t be made as a road-legal plate. Check the registration, or make it as a show plate.
+          <button type="button" className="ml-2 rounded-lg border border-[#b42318] bg-white px-3 py-1 font-semibold" onClick={() => setKind("show")}>
+            Make it a show plate
+          </button>
+        </div>
+      )}
       {tooWide && <p role="alert" className="mt-2 text-sm font-semibold text-[#b42318]">⚠ This registration is too long to keep the 11mm side margin on this plate size.</p>}
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-gold" onClick={print} disabled={!text || !legalFontOk}>
+        <button type="button" className="btn btn-gold" onClick={print} disabled={!text || !legalFontOk || notReg || tooWide}>
           🖨 Print plate
         </button>
         <span className="text-sm font-semibold">
