@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { plateLines } from "@/lib/plate-layout";
 import { formatReg, isValidReg } from "@/lib/plates";
+import { showFonts } from "@/lib/show-fonts";
 
 // Admin → Plate maker: lays a plate out at its real size in millimetres and
 // sends it to the printer. Only black is printed (the plate itself is the
@@ -74,17 +75,19 @@ type Design = {
 };
 const BLANK: Design = {
   reg: "", kind: "legal", sizeId: "520x111", cw: 520, ch: 111, chars: "auto", lines: 0, raiseBy: 0, shiftTop: 0, shiftBottom: 0, lineGapAdj: 0,
-  mirror: false, border: false, borderSize: 2, borderMargin: 3, showFont: "Arial", bold: true, italic: false, flag: false, flagW: 41, ident: "",
+  mirror: false, border: false, borderSize: 2, borderMargin: 3, showFont: "plate", bold: true, italic: false, flag: false, flagW: 41, ident: "",
   textOn: true, line1: "PLATEDUP.CO.UK", line2: "RM12 4TN", line2Pos: "next", h1: 5, h2: 3.5, raise1: 3, raise2: 3,
   logo: "", logoH: 10, logoRaise: 2, logoPos: "left", bsau: true, bsauPrefix: "", textX: 0, bsauX: 0, bsauRaise: 3,
 };
 // The shop's own wording and sizes are remembered for the next plate.
-const SHOP_KEYS = ["line1", "line2", "line2Pos", "h1", "h2", "raise1", "raise2", "bsau", "bsauPrefix", "textX", "bsauX", "bsauRaise", "textOn", "borderSize", "borderMargin", "showFont", "bold", "logo", "logoH", "logoRaise", "logoPos"] as const;
+const SHOP_KEYS = ["line1", "line2", "line2Pos", "h1", "h2", "raise1", "raise2", "bsau", "bsauPrefix", "textX", "bsauX", "bsauRaise", "textOn", "borderSize", "borderMargin", "logo", "logoH", "logoRaise", "logoPos"] as const;
 
 type Printer = { gLeft: number; gTop: number; gW: number; gH: number; gFeed: number; gRotate: boolean; hLeft: number; hTop: number };
 // The Godex numbers are the ones from the shop's old Printer Setup box.
 const PRINTER: Printer = { gLeft: 0, gTop: 0, gW: -10, gH: 0, gFeed: 0, gRotate: false, hLeft: 0, hTop: 0 };
 
+// Fonts for show plates: the plate font first, then the fonts customers can pick on the website.
+const SHOW_FONT_NAMES = showFonts.filter((x) => x.id !== "plate").map((x) => x.name);
 const KEY = "pu-plate-maker";
 const SAVED_KEY = "pu-plate-saved";
 const LEGAL = "PlatedUpLegal";
@@ -240,7 +243,12 @@ export function PlateMaker({ start, fontName, bikeFontName = null, children, ope
       /* eslint-disable react-hooks/set-state-in-effect -- reading saved settings after hydration */
       // "Uniplate" was the old software's name on the mark; it is no longer added by default.
       if (kept?.shop?.bsauPrefix === "Uniplate") kept.shop.bsauPrefix = "";
-      if (kept?.shop) setD((v) => ({ ...v, ...kept.shop, showFont: start.font || kept.shop?.showFont || v.showFont }));
+      // Older saves remembered a show plate font; every new plate now starts on the plate font.
+      if (kept?.shop) {
+        delete kept.shop.showFont;
+        delete kept.shop.bold;
+        setD((v) => ({ ...v, ...kept.shop }));
+      }
       if (kept?.printer) setPr((v) => ({ ...v, ...kept.printer }));
       setSaved(JSON.parse(localStorage.getItem(SAVED_KEY) ?? "{}") as Record<string, Design>);
       setMounted(true);
@@ -249,7 +257,7 @@ export function PlateMaker({ start, fontName, bikeFontName = null, children, ope
       setMounted(true);
     }
     loaded.current = true;
-  }, [start.font]);
+  }, []);
   useEffect(() => {
     if (!loaded.current) return;
     try {
@@ -318,9 +326,11 @@ export function PlateMaker({ start, fontName, bikeFontName = null, children, ope
   const fontReady = useBikeFont || carReady;
   // The name of the font file this plate is drawn with, shown on the main screen.
   const fontInUse = useBikeFont ? uploadedBike : uploaded;
-  const family = legal ? (useBikeFont ? LEGAL_BIKE : carReady ? LEGAL : FALLBACK) : `"${d.showFont.replace(/"/g, "")}", ${FALLBACK}`;
-  const weight = legal ? (fontReady ? "400" : "600") : d.bold ? "700" : "400";
-  const slant = !legal && d.italic ? "italic" : "normal";
+  // Show plates use the plate font too, unless another font is picked.
+  const showPlateFont = !legal && d.showFont === "plate";
+  const family = legal ? (useBikeFont ? LEGAL_BIKE : carReady ? LEGAL : FALLBACK) : showPlateFont ? (carReady ? LEGAL : FALLBACK) : `"${d.showFont.replace(/"/g, "")}", ${FALLBACK}`;
+  const weight = legal ? (fontReady ? "400" : "600") : showPlateFont ? (carReady ? "400" : "600") : d.bold ? "700" : "400";
+  const slant = !legal && !showPlateFont && d.italic ? "italic" : "normal";
   const left = d.flag ? d.flagW : 0;
 
   // Each character: where it goes and how big.
@@ -388,7 +398,7 @@ export function PlateMaker({ start, fontName, bikeFontName = null, children, ope
     return { glyphs: out, minX, maxX, minY, maxY, hWidth };
     // fontReady is here so the layout is measured again once the font has loaded.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, text, family, weight, slant, legal, lineCount, bike, W, H, left, d.raiseBy, d.shiftTop, d.shiftBottom, d.lineGapAdj, d.border, d.borderMargin, d.borderSize, fontReady]);
+  }, [mounted, carReady, text, family, weight, slant, legal, lineCount, bike, W, H, left, d.raiseBy, d.shiftTop, d.shiftBottom, d.lineGapAdj, d.border, d.borderMargin, d.borderSize, fontReady]);
 
   // What stops a road-legal plate being printed.
   const problems: string[] = [];
@@ -590,8 +600,31 @@ export function PlateMaker({ start, fontName, bikeFontName = null, children, ope
             </div>
           ) : (
             <>
-              <Txt label="Font (on this computer)" value={d.showFont} set={(showFont) => up({ showFont })} placeholder="Arial" />
-              <div className="col-span-2 flex gap-3 pb-1.5"><Tick label="Bold" checked={d.bold} set={(bold) => up({ bold })} /><Tick label="Italic" checked={d.italic} set={(italic) => up({ italic })} /></div>
+              <label className="col-span-4 text-xs">
+                <span className="block font-semibold">Font</span>
+                <select
+                  className="field w-full"
+                  style={small}
+                  value={d.showFont === "plate" || SHOW_FONT_NAMES.includes(d.showFont) ? d.showFont : "__other"}
+                  onChange={(e) => up({ showFont: e.target.value === "__other" ? "" : e.target.value })}
+                >
+                  <option value="plate">Plate font (Charles Wright){uploaded ? "" : " - not uploaded yet"}</option>
+                  {SHOW_FONT_NAMES.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                  <option value="__other">Other font on this computer…</option>
+                </select>
+              </label>
+              {d.showFont !== "plate" && !SHOW_FONT_NAMES.includes(d.showFont) && (
+                <Txt wide label="Type the font's name exactly" value={d.showFont} set={(showFont) => up({ showFont })} placeholder="e.g. Impact" />
+              )}
+              {d.showFont === "plate" ? (
+                <p className={`col-span-4 text-xs font-bold ${carReady ? "text-[#1f7a3d]" : "text-[#b42318]"}`}>
+                  {carReady ? `✓ Font: ${(uploaded ?? "").replace(/ \d+$/, "")}` : uploaded ? "Loading the plate font…" : "✕ Plate font not uploaded yet: a look-alike is shown"}
+                </p>
+              ) : (
+                <div className="col-span-4 flex gap-3"><Tick label="Bold" checked={d.bold} set={(bold) => up({ bold })} /><Tick label="Italic" checked={d.italic} set={(italic) => up({ italic })} /></div>
+              )}
             </>
           )}
         </Panel>

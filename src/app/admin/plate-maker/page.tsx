@@ -36,7 +36,7 @@ export default async function PlateMakerPage(props: PageProps<"/admin/plate-make
           kind: item?.type === "show" ? "show" : "legal",
           border: item?.border === "black",
           orderRef: order?.ref ?? "",
-          font: item?.type === "show" && item.font ? showFontOf(item.font).name : "",
+          font: item?.type === "show" && item.font && item.font !== "plate" ? showFontOf(item.font).name : "",
           customer: order?.customer_name ?? "",
           address: order ? [order.address1, order.town, order.postcode].filter(Boolean).join(", ") : "",
         }}
