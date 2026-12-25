@@ -23,11 +23,11 @@ export default async function PlateMakerPage(props: PageProps<"/admin/plate-make
   const [fontName, made] = await Promise.all([legalFontName(), listMadePlates(q)]);
   return (
     <AdminShell active="maker">
-      <h2 className="font-display text-2xl font-bold">Plate maker</h2>
-      <p className="mb-4 text-sm text-muted">Type a plate, or open one from an order with &quot;Make plate&quot;. It prints at the real size in black only, so the same print works on white or yellow.</p>
+      <h2 className="mb-2 font-display text-xl font-bold">Plate maker</h2>
       <PlateMaker
         key={`${order?.ref ?? ""}-${str("i")}`}
         fontName={fontName}
+        openRecord={!!q || str("record") === "1"}
         start={{
           reg: item?.reg ?? "",
           w: size?.width ?? 520,
@@ -39,13 +39,14 @@ export default async function PlateMakerPage(props: PageProps<"/admin/plate-make
           customer: order?.customer_name ?? "",
           address: order ? [order.address1, order.town, order.postcode].filter(Boolean).join(", ") : "",
         }}
-      />
-      <h3 className="mt-8 font-display text-xl font-bold">Plates printed (your record)</h3>
+      >
+      <h3 className="font-display text-xl font-bold">Plates printed (your record)</h3>
       <p className="text-sm text-muted">Every plate sent to the printer from here, newest first.</p>
       <form className="mt-2 flex flex-wrap gap-2" action="/admin/plate-maker">
+        <input type="hidden" name="record" value="1" />
         <input name="q" defaultValue={q} placeholder="Find a plate, customer or order number" className="field h-10 w-full max-w-sm" />
         <button className="btn btn-white min-h-10 border border-line px-4 text-sm">Find</button>
-        {q && <Link href="/admin/plate-maker" className="self-center text-sm underline">Show all</Link>}
+        {q && <Link href="/admin/plate-maker?record=1" className="self-center text-sm underline">Show all</Link>}
       </form>
       <div className="mt-2 overflow-x-auto rounded-2xl border border-line bg-white">
         <table className="w-full min-w-[760px] text-sm">
@@ -82,6 +83,7 @@ export default async function PlateMakerPage(props: PageProps<"/admin/plate-make
           </tbody>
         </table>
       </div>
+      </PlateMaker>
     </AdminShell>
   );
 }

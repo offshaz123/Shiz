@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { GROUP_GAP, plateLines } from "@/lib/plate-layout";
 import { formatReg, isValidReg } from "@/lib/plates";
@@ -11,10 +12,10 @@ import { formatReg, isValidReg } from "@/lib/plates";
 
 const SIZES: { id: string; name: string; w: number; h: number }[] = [
   { id: "520x111", name: "520 x 111mm Standard", w: 520, h: 111 },
-  { id: "279x203", name: "279 x 203mm Square 4x4 (11 x 8in)", w: 279, h: 203 },
-  { id: "229x178", name: "229 x 178mm Motorbike (9 x 7in)", w: 229, h: 178 },
-  { id: "284x210", name: "284 x 210mm Square", w: 284, h: 210 },
-  { id: "235x178", name: "235 x 178mm Motorcycle", w: 235, h: 178 },
+  { id: "279x203", name: "279 x 203mm Square 4x4 (website size, 11 x 8in)", w: 279, h: 203 },
+  { id: "229x178", name: "229 x 178mm Motorbike (website size, 9 x 7in)", w: 229, h: 178 },
+  { id: "284x210", name: "284 x 210mm Square (truck / lorry)", w: 284, h: 210 },
+  { id: "235x178", name: "235 x 178mm Motorbike", w: 235, h: 178 },
   { id: "639x175", name: "639 x 175mm", w: 639, h: 175 },
   { id: "533x152", name: "533 x 152mm", w: 533, h: 152 },
   { id: "533x125", name: "533 x 125mm", w: 533, h: 125 },
@@ -22,7 +23,7 @@ const SIZES: { id: string; name: string; w: number; h: number }[] = [
   { id: "520x127", name: "520 x 127mm", w: 520, h: 127 },
   { id: "520x120", name: "520 x 120mm", w: 520, h: 120 },
   { id: "330x203", name: "330 x 203mm", w: 330, h: 203 },
-  { id: "330x178", name: "330 x 178mm", w: 330, h: 178 },
+  { id: "330x178", name: "330 x 178mm 4x4 / Japanese import", w: 330, h: 178 },
   { id: "313x178", name: "313 x 178mm", w: 313, h: 178 },
   { id: "450x111", name: "450 x 111mm Short", w: 450, h: 111 },
   { id: "390x111", name: "390 x 111mm Short", w: 390, h: 111 },
@@ -71,7 +72,7 @@ type Design = {
 const BLANK: Design = {
   reg: "", kind: "legal", sizeId: "520x111", cw: 520, ch: 111, chars: "auto", lines: 0, raiseBy: 0, shiftTop: 0, shiftBottom: 0, lineGapAdj: 0,
   mirror: false, border: false, borderSize: 2, borderMargin: 3, showFont: "Arial", bold: true, italic: false, flag: false, flagW: 41, ident: "",
-  textOn: true, line1: "PLATEDUP.CO.UK", line2: "RM12 4TN", line2Pos: "next", h1: 4, h2: 3, raise1: 3, raise2: 3,
+  textOn: true, line1: "PLATEDUP.CO.UK", line2: "RM12 4TN", line2Pos: "next", h1: 5, h2: 3.5, raise1: 3, raise2: 3,
   logo: "", logoH: 10, logoRaise: 2, logoPos: "left", bsau: true, bsauPrefix: "Uniplate",
 };
 // The shop's own wording and sizes are remembered for the next plate.
@@ -105,37 +106,37 @@ function measure(font: string, text: string) {
 const on = "border-[#b8901f] bg-gold-soft";
 const off = "border-line bg-white";
 
-function Num({ label, value, set, step = 0.5, hint }: { label: string; value: number; set: (n: number) => void; step?: number; hint?: string }) {
+const small = { height: 28, padding: "0 6px", fontSize: 13 } as const;
+function Num({ label, value, set, step = 0.5 }: { label: string; value: number; set: (n: number) => void; step?: number }) {
   return (
-    <label className="text-sm">
-      <span className="mb-1 block font-semibold">{label}</span>
-      <input type="number" step={step} className="field h-10 w-full" value={value} onChange={(e) => set(Number(e.target.value) || 0)} />
-      {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
+    <label className="text-xs">
+      <span className="block truncate font-semibold">{label}</span>
+      <input type="number" step={step} className="field w-full" style={small} value={value} onChange={(e) => set(Number(e.target.value) || 0)} />
     </label>
   );
 }
-function Txt({ label, value, set, placeholder }: { label: string; value: string; set: (s: string) => void; placeholder?: string }) {
+function Txt({ label, value, set, placeholder, wide }: { label: string; value: string; set: (s: string) => void; placeholder?: string; wide?: boolean }) {
   return (
-    <label className="text-sm">
-      <span className="mb-1 block font-semibold">{label}</span>
-      <input className="field h-10 w-full" value={value} placeholder={placeholder} onChange={(e) => set(e.target.value)} />
+    <label className={`text-xs ${wide ? "col-span-4" : "col-span-2"}`}>
+      <span className="block font-semibold">{label}</span>
+      <input className="field w-full" style={small} value={value} placeholder={placeholder} onChange={(e) => set(e.target.value)} />
     </label>
   );
 }
-function Tick({ label, checked, set, disabled }: { label: string; checked: boolean; set: (b: boolean) => void; disabled?: boolean }) {
+function Tick({ label, checked, set, wide }: { label: string; checked: boolean; set: (b: boolean) => void; wide?: boolean }) {
   return (
-    <label className={`flex items-center gap-2 text-sm font-semibold ${disabled ? "opacity-50" : ""}`}>
-      <input type="checkbox" className="h-5 w-5" checked={checked} disabled={disabled} onChange={(e) => set(e.target.checked)} /> {label}
+    <label className={`flex items-center gap-1.5 text-xs font-semibold ${wide ? "col-span-4" : "col-span-2"}`}>
+      <input type="checkbox" className="h-4 w-4 shrink-0" checked={checked} onChange={(e) => set(e.target.checked)} /> {label}
     </label>
   );
 }
-function Seg<T extends string | number>({ label, value, set, options }: { label: string; value: T; set: (v: T) => void; options: readonly (readonly [T, string])[] }) {
+function Seg<T extends string | number>({ label, value, set, options, wide }: { label: string; value: T; set: (v: T) => void; options: readonly (readonly [T, string])[]; wide?: boolean }) {
   return (
-    <div className="text-sm">
-      <span className="mb-1 block font-semibold">{label}</span>
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div className={`text-xs ${wide ? "col-span-4" : "col-span-2"}`}>
+      <span className="block font-semibold">{label}</span>
+      <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
         {options.map(([v, name]) => (
-          <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => set(v)} className={`min-h-10 rounded-lg border-2 px-2 font-semibold ${value === v ? on : off}`}>
+          <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => set(v)} className={`h-7 rounded-md border-2 px-1 font-semibold ${value === v ? on : off}`}>
             {name}
           </button>
         ))}
@@ -143,19 +144,17 @@ function Seg<T extends string | number>({ label, value, set, options }: { label:
     </div>
   );
 }
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-4">
-      <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-bold">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm text-white">{n}</span>
-        {title}
-      </h3>
-      {children}
-    </section>
+    <fieldset className="rounded-xl border border-line bg-white px-2 pb-2">
+      <legend className="px-1 text-sm font-bold">{title}</legend>
+      <div className="grid grid-cols-4 items-end gap-x-2 gap-y-1">{children}</div>
+    </fieldset>
   );
 }
+const tool = "inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-3 text-sm font-semibold hover:border-[#b8901f] disabled:opacity-40";
 
-export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: string | null }) {
+export function PlateMaker({ start, fontName, children, openRecord }: { start: MakerStart; fontName: string | null; children?: React.ReactNode; openRecord?: boolean }) {
   const startSize = SIZES.find((x) => x.w === start.w && x.h === start.h)?.id ?? "custom";
   const [d, setD] = useState<Design>({
     ...BLANK, reg: start.reg, kind: start.kind, border: start.border, sizeId: startSize, cw: start.w, ch: start.h, showFont: start.font || BLANK.showFont,
@@ -174,6 +173,13 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
   const [msg, setMsg] = useState("");
   const [mounted, setMounted] = useState(false);
   const loaded = useRef(false);
+  const setupBox = useRef<HTMLDialogElement>(null);
+  const savedBox = useRef<HTMLDialogElement>(null);
+  const recordBox = useRef<HTMLDialogElement>(null);
+  // After a search in the record, the page reloads: open the record again.
+  useEffect(() => {
+    if (openRecord) recordBox.current?.showModal();
+  }, [openRecord]);
   const up = (patch: Partial<Design>) => setD((v) => ({ ...v, ...patch }));
   const upP = (patch: Partial<Printer>) => setPr((v) => ({ ...v, ...patch }));
 
@@ -296,7 +302,7 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
     if (!d.textOn || !d.line1.trim() || !d.line2.trim()) problems.push("Your name and postcode must be printed at the bottom.");
     if (!d.bsau) problems.push("The BS AU 145e mark must be printed.");
     if (d.mirror) problems.push("A mirrored plate is not road legal.");
-    if (!uploaded) problems.push("Upload your road-legal font first (in Printer set-up, below).");
+    if (!uploaded) problems.push("Upload your road-legal font first (press Printer set-up).");
     if (!customer.trim()) problems.push("Type the customer's name for your records.");
     if (!start.orderRef && !docs) problems.push("Tick that you have seen the customer's ID and proof for the registration.");
   }
@@ -363,7 +369,7 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
           {d.logo && d.logoPos !== "right" && <image href={d.logo} x={cx - 75 - logoW} y={H - d.logoRaise - d.logoH} width={logoW} height={d.logoH} preserveAspectRatio="xMidYMid meet" />}
           {d.logo && d.logoPos !== "left" && <image href={d.logo} x={cx + 75} y={H - d.logoRaise - d.logoH} width={logoW} height={d.logoH} preserveAspectRatio="xMidYMid meet" />}
           {legal && d.bsau && (
-            <text x={W - 14} y={H - Math.max(3, inside)} textAnchor="end" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="4.2">
+            <text x={W - 14} y={H - Math.max(3, inside)} textAnchor="end" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="4.6">
               {d.bsauPrefix} BS AU 145e
             </text>
           )}
@@ -403,7 +409,7 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
   };
 
   return (
-    <div>
+    <div className="fixed inset-0 z-50 overflow-auto bg-surface p-2">
       <style>{`#print-root { display: none } @media print { @page { size: ${pageW}mm ${pageH}mm; margin: 0 } html, body { margin: 0 !important; padding: 0 !important; background: #fff !important } body > *:not(#print-root) { display: none !important } #print-root { display: block } #print-root .pp { position: relative; width: ${pageW}mm; height: ${pageH - 0.3}mm; overflow: hidden; break-after: page } #print-root .pp:last-child { break-after: auto } }`}</style>
       {mounted &&
         createPortal(
@@ -415,154 +421,91 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
           document.body,
         )}
 
-      {/* The plate stays in view while the options are changed. */}
-      <div className="sticky top-0 z-10 -mx-1 rounded-2xl border border-line bg-surface-2 p-3 shadow-sm">
-        <p className="mb-2 text-sm font-semibold">
-          Plate preview · prints {W} x {H}mm · black only
-        </p>
-        <div className="mx-auto" style={{ maxWidth: H > 130 ? 380 : 760 }}>{plate(false)}</div>
-        {legal && text && problems.length === 0 && (
-          <p className="mt-2 text-sm font-semibold text-[#1f7a3d]">
-            ✓ Road legal layout: {dims.charH}mm characters, {dims.gap}mm apart, 33mm between the two groups.
-          </p>
-        )}
-        {problems.length > 0 && (
-          <div role="alert" className="mt-2 rounded-xl border-2 border-[#b42318] bg-[#fdecec] p-3 text-sm text-[#7a1a12]">
-            <strong>⚠ This can&apos;t be printed as a road-legal plate yet:</strong>
-            <ul className="ml-5 list-disc">
-              {problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-            {!isValidReg(d.reg) && (
-              <button type="button" className="mt-2 rounded-lg border border-[#b42318] bg-white px-3 py-1 font-semibold" onClick={() => up({ kind: "show" })}>
-                Make it a show plate
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Step n={1} title="The plate">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm sm:col-span-2">
-              <span className="mb-1 block font-semibold">{legal ? "Registration" : "Show plate text"}</span>
-              <input className="field h-12 w-full text-xl font-bold uppercase tracking-widest" value={d.reg} onChange={(e) => up({ reg: e.target.value.toUpperCase() })} maxLength={16} />
-            </label>
-            <Seg label="Type" value={d.kind} set={(kind) => up({ kind })} options={[["legal", "Road legal"], ["show", "Show plate"]] as const} />
-            <label className="text-sm">
-              <span className="mb-1 block font-semibold">Plate size</span>
-              <select className="field h-10 w-full" value={d.sizeId} onChange={(e) => { up({ sizeId: e.target.value }); setPrinterPick(""); }}>
-                {SIZES.map((x) => (
-                  <option key={x.id} value={x.id}>{x.name}</option>
-                ))}
-              </select>
-            </label>
-            {d.sizeId === "custom" && (
-              <>
-                <Num label="Width (mm)" value={d.cw} set={(cw) => up({ cw })} step={1} />
-                <Num label="Height (mm)" value={d.ch} set={(ch) => up({ ch })} step={1} />
-              </>
-            )}
-            {!legal && (
-              <>
-                <Txt label="Font (any font on this computer)" value={d.showFont} set={(showFont) => up({ showFont })} placeholder="Arial" />
-                <div className="flex items-end gap-4 pb-2">
-                  <Tick label="Bold" checked={d.bold} set={(bold) => up({ bold })} />
-                  <Tick label="Italic" checked={d.italic} set={(italic) => up({ italic })} />
-                </div>
-              </>
-            )}
-            {legal && <p className="text-xs text-muted sm:col-span-2">Road-legal plates always use your road-legal font and the legal spacing. These can&apos;t be changed.</p>}
-          </div>
-        </Step>
-
-        <Step n={2} title="Extras">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Tick label="Black border" checked={d.border} set={(border) => up({ border })} />
-            <Tick label="Leave space for a flag (left side)" checked={d.flag} set={(flag) => up({ flag })} />
-            {d.border && (
-              <>
-                <Num label="Border thickness (mm)" value={d.borderSize} set={(borderSize) => up({ borderSize: Math.max(0.5, borderSize) })} />
-                <Num label="Border distance from edge (mm)" value={d.borderMargin} set={(borderMargin) => up({ borderMargin: Math.max(0, borderMargin) })} />
-              </>
-            )}
-            {d.flag && (
-              <>
-                <Num label="Flag space width (mm)" value={d.flagW} set={(flagW) => up({ flagW: Math.max(10, flagW) })} step={1} />
-                <Txt label="Letters under the flag (e.g. UK)" value={d.ident} set={(ident) => up({ ident: ident.toUpperCase().slice(0, 4) })} />
-              </>
-            )}
-            <div className="sm:col-span-2">
-              <Tick label="Print wording at the bottom" checked={d.textOn} set={(textOn) => up({ textOn })} />
-            </div>
-            {d.textOn && (
-              <>
-                <Txt label="Line 1 (your name)" value={d.line1} set={(line1) => up({ line1 })} />
-                <Txt label="Line 2 (your postcode)" value={d.line2} set={(line2) => up({ line2 })} />
-              </>
-            )}
-            {legal && <Tick label="Print BS AU 145e mark" checked={d.bsau} set={(bsau) => up({ bsau })} />}
-          </div>
-        </Step>
-
-        <Step n={3} title="Customer record">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Txt label="Customer name" value={customer} set={setCustomer} />
-            <Txt label="Address or postcode" value={address} set={setAddress} />
-            {start.orderRef ? (
-              <p className="text-sm text-muted sm:col-span-2">For order {start.orderRef}. The customer&apos;s documents are kept with the order.</p>
-            ) : (
-              <div className="sm:col-span-2">
-                <Tick label="I have seen the customer's ID and their proof for this registration" checked={docs} set={setDocs} />
-              </div>
-            )}
-          </div>
-        </Step>
-
-        <Step n={4} title="Print">
-          <Seg label="Printer" value={sheet ? "sheet" : "roll"} set={(v) => setPrinterPick(v)} options={[["roll", "Godex (plate roll)"], ["sheet", "HP (A4 sheet)"]] as const} />
-          <p className="mt-2 text-sm">
-            {sheet ? "In the print box choose the HP printer, A4, landscape, scale 100%, margins none. The HP must be set to Heavy paper (steps are in Printer set-up below)." : "In the print box choose the Godex printer, scale 100%, margins none."}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button type="button" className="btn btn-gold" onClick={() => print(1)} disabled={!canPrint}>🖨 Print plate</button>
-            <button type="button" className="btn btn-white border border-line" onClick={() => print(2)} disabled={!canPrint}>🖨🖨 Print pair</button>
-            <button type="button" className="text-sm font-semibold underline" onClick={() => { setD((v) => ({ ...v, reg: "" })); setCustomer(""); setAddress(""); setDocs(false); }}>
-              New plate
+      {/* Top bar, like the old software. */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2 p-2">
+        <Link className={tool} href="/admin">← Admin</Link>
+        <strong className="px-1 font-display text-base">Plate maker</strong>
+        <button type="button" className={tool} onClick={() => { setD((v) => ({ ...v, reg: "" })); setCustomer(""); setAddress(""); setDocs(false); }}>📄 New plate</button>
+        <button type="button" className={tool} onClick={() => savedBox.current?.showModal()}>💾 Saved plates ({Object.keys(saved).length})</button>
+        <button type="button" className={`${tool} border-[#b8901f] bg-gold-soft`} onClick={() => print(1)} disabled={!canPrint}>🖨 Print plate</button>
+        <button type="button" className={tool} onClick={() => print(2)} disabled={!canPrint}>🖨🖨 Print pair</button>
+        <button type="button" className={tool} onClick={() => setupBox.current?.showModal()}>🛠 Printer set-up</button>
+        <button type="button" className={tool} onClick={() => recordBox.current?.showModal()}>🗄 Record</button>
+        <div className="ml-auto flex items-center gap-1 text-xs font-semibold">
+          Printer:
+          {([["roll", "Godex"], ["sheet", "HP (A4)"]] as const).map(([k, name]) => (
+            <button key={k} type="button" aria-pressed={sheet === (k === "sheet")} onClick={() => setPrinterPick(k)} className={`h-9 rounded-lg border-2 px-3 ${sheet === (k === "sheet") ? on : off}`}>
+              {name}
             </button>
-          </div>
-          <p role="status" className="mt-2 text-sm font-semibold text-[#b42318]">{msg}</p>
-        </Step>
+          ))}
+        </div>
       </div>
 
-      <details className="mt-4 rounded-2xl border border-line bg-white p-4">
-        <summary className="cursor-pointer font-display text-lg font-bold">More plate settings</summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-          <Num label="Raise registration by (mm)" value={d.raiseBy} set={(raiseBy) => up({ raiseBy })} />
-          <Seg label="Lines" value={d.lines} set={(lines) => up({ lines })} options={[[0, "Auto"], [1, "One"], [2, "Two"]] as const} />
-          <Seg label="Character size" value={d.chars} set={(chars) => up({ chars })} options={[["auto", "Auto"], ["car", "Car"], ["bike", "Bike"]] as const} />
-          <div className="flex items-end pb-2"><Tick label="Mirror plate" checked={d.mirror} set={(mirror) => up({ mirror })} /></div>
-          {lineCount === 2 && (
+      <div className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+        <Panel title="Registration">
+          <label className="col-span-4 text-xs">
+            <span className="block font-semibold">{legal ? "Registration no." : "Show plate text"}</span>
+            <input className="field w-full text-lg font-bold uppercase tracking-widest" style={{ height: 36, padding: "0 8px" }} value={d.reg} onChange={(e) => up({ reg: e.target.value.toUpperCase() })} maxLength={16} />
+          </label>
+          <Seg label="Type" value={d.kind} set={(kind) => up({ kind })} options={[["legal", "Road legal"], ["show", "Show plate"]] as const} />
+          <Seg label="Characters" value={d.chars} set={(chars) => up({ chars })} options={[["auto", "Auto"], ["car", "Car"], ["bike", "Bike"]] as const} />
+          <label className="col-span-4 text-xs">
+            <span className="block font-semibold">Plate size</span>
+            <select className="field w-full" style={small} value={d.sizeId} onChange={(e) => { up({ sizeId: e.target.value }); setPrinterPick(""); }}>
+              {SIZES.map((x) => (
+                <option key={x.id} value={x.id}>{x.name}</option>
+              ))}
+            </select>
+          </label>
+          {d.sizeId === "custom" && (
             <>
-              <Num label="Shift top line up (mm)" value={d.shiftTop} set={(shiftTop) => up({ shiftTop })} />
-              <Num label="Shift bottom line up (mm)" value={d.shiftBottom} set={(shiftBottom) => up({ shiftBottom })} />
-              {!legal && <Num label="Line gap adjust (mm)" value={d.lineGapAdj} set={(lineGapAdj) => up({ lineGapAdj })} />}
+              <Num label="Width (mm)" value={d.cw} set={(cw) => up({ cw })} step={1} />
+              <Num label="Height (mm)" value={d.ch} set={(ch) => up({ ch })} step={1} />
             </>
           )}
-          <Num label="Line 1 height (mm)" value={d.h1} set={(h1) => up({ h1: Math.max(1, h1) })} />
-          <Num label="Line 1 raise (mm)" value={d.raise1} set={(raise1) => up({ raise1 })} />
-          <Num label="Line 2 height (mm)" value={d.h2} set={(h2) => up({ h2: Math.max(1, h2) })} />
-          <Num label="Line 2 raise (mm)" value={d.raise2} set={(raise2) => up({ raise2 })} />
+          {legal ? (
+            <p className="col-span-4 text-xs text-muted">Font and spacing are fixed to the legal ones.</p>
+          ) : (
+            <>
+              <Txt label="Font (on this computer)" value={d.showFont} set={(showFont) => up({ showFont })} placeholder="Arial" />
+              <div className="col-span-2 flex gap-3 pb-1.5"><Tick label="Bold" checked={d.bold} set={(bold) => up({ bold })} /><Tick label="Italic" checked={d.italic} set={(italic) => up({ italic })} /></div>
+            </>
+          )}
+          
+        </Panel>
+
+        <Panel title="Layout, border and flag">
+          <Seg wide label="Lines" value={d.lines} set={(lines) => up({ lines })} options={[[0, "Auto"], [1, "One"], [2, "Two"]] as const} />
+          <Num label="Raise by" value={d.raiseBy} set={(raiseBy) => up({ raiseBy })} />
+          <Num label="Line gap" value={legal ? 0 : d.lineGapAdj} set={(lineGapAdj) => !legal && up({ lineGapAdj })} />
+          <Num label="Top line up" value={d.shiftTop} set={(shiftTop) => up({ shiftTop })} />
+          <Num label="Btm line up" value={d.shiftBottom} set={(shiftBottom) => up({ shiftBottom })} />
+          <Tick label="Border" checked={d.border} set={(border) => up({ border })} />
+          <Tick label="Mirror plate" checked={d.mirror} set={(mirror) => up({ mirror })} />
+          <Num label="Border mm" value={d.borderSize} set={(borderSize) => up({ borderSize: Math.max(0.5, borderSize) })} />
+          <Num label="Margin mm" value={d.borderMargin} set={(borderMargin) => up({ borderMargin: Math.max(0, borderMargin) })} />
+          <Num label="Flag width" value={d.flagW} set={(flagW) => up({ flagW: Math.max(10, flagW) })} step={1} />
+          <div className="col-span-1" />
+          <Tick label="Space for a flag (left)" checked={d.flag} set={(flag) => up({ flag })} />
+          <Txt label="Identifier (e.g. UK)" value={d.ident} set={(ident) => up({ ident: ident.toUpperCase().slice(0, 4) })} />
+        </Panel>
+
+        <Panel title="Personalisation">
+          <Tick label="Text" checked={d.textOn} set={(textOn) => up({ textOn })} />
           <Seg label="Line 2 goes" value={d.line2Pos} set={(line2Pos) => up({ line2Pos })} options={[["next", "Next to"], ["above", "Above"]] as const} />
-          <Txt label="BS AU prefix" value={d.bsauPrefix} set={(bsauPrefix) => up({ bsauPrefix })} />
-        </div>
-        <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2 md:grid-cols-4">
-          <label className="text-sm md:col-span-2">
-            <span className="mb-1 block font-semibold">Logo (black picture, prints by the bottom wording)</span>
+          <Txt label="Line 1" value={d.line1} set={(line1) => up({ line1 })} />
+          <Num label="Height" value={d.h1} set={(h1) => up({ h1: Math.max(1, h1) })} />
+          <Num label="Raise" value={d.raise1} set={(raise1) => up({ raise1 })} />
+          <Txt label="Line 2" value={d.line2} set={(line2) => up({ line2 })} />
+          <Num label="Height" value={d.h2} set={(h2) => up({ h2: Math.max(1, h2) })} />
+          <Num label="Raise" value={d.raise2} set={(raise2) => up({ raise2 })} />
+          <Tick label="Print BSAU" checked={d.bsau} set={(bsau) => up({ bsau })} />
+          <Txt label="BSAU prefix" value={d.bsauPrefix} set={(bsauPrefix) => up({ bsauPrefix })} />
+          <label className="col-span-4 text-xs">
+            <span className="block font-semibold">Logo {d.logo && <button type="button" className="ml-1 underline" onClick={() => up({ logo: "" })}>remove</button>}</span>
             <input
               type="file"
+              className="w-full text-xs"
               accept="image/png,image/jpeg,image/svg+xml"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -573,48 +516,80 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
                 rd.readAsDataURL(f);
               }}
             />
-            {d.logo && <button type="button" className="ml-2 underline" onClick={() => up({ logo: "" })}>Remove logo</button>}
           </label>
-          {d.logo && (
-            <>
-              <Num label="Logo height (mm)" value={d.logoH} set={(logoH) => up({ logoH: Math.max(2, logoH) })} />
-              <Num label="Logo raise (mm)" value={d.logoRaise} set={(logoRaise) => up({ logoRaise })} />
-              <Seg label="Logo position" value={d.logoPos} set={(logoPos) => up({ logoPos })} options={[["left", "Left of text"], ["right", "Right"], ["both", "Both sides"]] as const} />
-            </>
-          )}
-        </div>
-      </details>
+          <Num label="Logo ht" value={d.logoH} set={(logoH) => up({ logoH: Math.max(2, logoH) })} />
+          <Num label="Raise" value={d.logoRaise} set={(logoRaise) => up({ logoRaise })} />
+          <Seg label="Logo position" value={d.logoPos} set={(logoPos) => up({ logoPos })} options={[["left", "Left"], ["right", "Right"], ["both", "Both"]] as const} />
+        </Panel>
 
-      <details className="mt-4 rounded-2xl border border-line bg-white p-4">
-        <summary className="cursor-pointer font-display text-lg font-bold">Printer set-up</summary>
-        <p className="mt-3 rounded-lg bg-[#fdf8e7] p-3 text-sm">
-          <strong>Where to find your numbers:</strong> open your old plate software and press <strong>Printer Setup</strong> on the top bar. Copy the numbers from that box into the Godex boxes here. Set them once and this computer remembers them.
-        </p>
-        <h4 className="mt-4 font-semibold">Godex (plate roll)</h4>
-        <div className="mt-2 grid gap-4 sm:grid-cols-2 md:grid-cols-5">
-          <Num label="Left margin adjust (mm)" value={pr.gLeft} set={(gLeft) => upP({ gLeft })} />
-          <Num label="Top margin adjust (mm)" value={pr.gTop} set={(gTop) => upP({ gTop })} />
-          <Num label="Width adjust (mm)" value={pr.gW} set={(gW) => upP({ gW })} hint="Copied from your old set-up (-10)" />
-          <Num label="Height adjust (mm)" value={pr.gH} set={(gH) => upP({ gH })} />
-          <Num label="Extra paper feed (mm)" value={pr.gFeed} set={(gFeed) => upP({ gFeed: Math.max(0, gFeed) })} />
+        <Panel title="Customer record and checks">
+          <Txt wide label="Customer name" value={customer} set={setCustomer} />
+          <Txt wide label="Address or postcode" value={address} set={setAddress} />
+          {start.orderRef ? (
+            <p className="col-span-4 text-xs text-muted">For order {start.orderRef}. The documents are kept with the order.</p>
+          ) : (
+            <Tick wide label="I have seen the customer's ID and proof for this registration" checked={docs} set={setDocs} />
+          )}
+          <div className="col-span-4 text-xs">
+            {!text && <p className="text-muted">Type a plate to start.</p>}
+            {!legal && text && <p className="font-semibold">Show plate: not for road use. Ready to print.</p>}
+            {legal && text && problems.length === 0 && (
+              <p className="font-semibold text-[#1f7a3d]">✓ Road legal layout: {dims.charH}mm characters, {dims.gap}mm apart, 33mm between the two groups.</p>
+            )}
+            {problems.length > 0 && (
+              <div role="alert" className="rounded-lg border-2 border-[#b42318] bg-[#fdecec] p-2 text-[#7a1a12]">
+                <strong>⚠ Not ready to print as road legal:</strong>
+                <ul className="ml-4 list-disc">
+                  {problems.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+                {!isValidReg(d.reg) && (
+                  <button type="button" className="mt-1 rounded-md border border-[#b42318] bg-white px-2 py-1 font-semibold" onClick={() => up({ kind: "show" })}>
+                    Make it a show plate
+                  </button>
+                )}
+              </div>
+            )}
+            <p className="mt-2">
+              {sheet ? "Print box: choose the HP, A4, landscape, scale 100%, margins none." : "Print box: choose the Godex, scale 100%, margins none."}
+            </p>
+            <p role="status" className="font-semibold text-[#b42318]">{msg}</p>
+          </div>
+        </Panel>
+      </div>
+
+      <div className="mt-2 rounded-xl border border-line bg-surface-2 p-2">
+        <p className="mb-1 text-xs font-semibold">Plate preview · prints {W} x {H}mm · black only</p>
+        <div className="mx-auto" style={{ maxWidth: Math.round((W / H) * (H > 130 ? 190 : 150)) }}>{plate(false)}</div>
+      </div>
+
+      <dialog ref={setupBox} className="m-auto w-[min(640px,94vw)] rounded-2xl border border-line p-5 backdrop:bg-black/40">
+        <h3 className="font-display text-xl font-bold">Printer set-up</h3>
+        <p className="mt-2 rounded-lg bg-[#fdf8e7] p-2 text-xs">These numbers are copied from <strong>Printer Setup</strong> in your old plate software. This computer remembers them.</p>
+        <h4 className="mt-3 text-sm font-bold">Godex (plate roll, by USB)</h4>
+        <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <Num label="Left margin" value={pr.gLeft} set={(gLeft) => upP({ gLeft })} />
+          <Num label="Top margin" value={pr.gTop} set={(gTop) => upP({ gTop })} />
+          <Num label="Width adjust" value={pr.gW} set={(gW) => upP({ gW })} />
+          <Num label="Height adjust" value={pr.gH} set={(gH) => upP({ gH })} />
+          <Num label="Extra paper feed" value={pr.gFeed} set={(gFeed) => upP({ gFeed: Math.max(0, gFeed) })} />
         </div>
-        <div className="mt-3"><Tick label="Turn the page sideways (only if the plate prints the wrong way round)" checked={pr.gRotate} set={(gRotate) => upP({ gRotate })} /></div>
-        <h4 className="mt-4 font-semibold">HP (A4 sheet)</h4>
-        <ol className="mt-2 list-decimal space-y-1 rounded-lg bg-surface p-3 pl-8 text-sm">
+        <div className="mt-2"><Tick label="Turn the page sideways (only if the plate prints the wrong way round)" checked={pr.gRotate} set={(gRotate) => upP({ gRotate })} /></div>
+        <h4 className="mt-3 text-sm font-bold">HP LaserJet (A4 sheet)</h4>
+        <ol className="mt-1 list-decimal space-y-0.5 rounded-lg bg-surface p-2 pl-7 text-xs">
           <li>Open <strong>Control Panel</strong>, then <strong>View devices and printers</strong>.</li>
           <li>Right-click the <strong>HP LaserJet</strong> and choose <strong>Printing preferences</strong>.</li>
           <li>On <strong>Printing Shortcuts</strong>, set the paper type to <strong>Heavy</strong>.</li>
           <li>On <strong>Layout</strong>, set the orientation to <strong>Landscape</strong>.</li>
           <li>Press <strong>Apply</strong>, then <strong>OK</strong>.</li>
         </ol>
-        <div className="mt-2 grid gap-4 sm:grid-cols-2 md:grid-cols-5">
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
           <Num label="Move right (mm)" value={pr.hLeft} set={(hLeft) => upP({ hLeft })} />
           <Num label="Move down (mm)" value={pr.hTop} set={(hTop) => upP({ hTop })} />
         </div>
-        <button type="button" className="btn btn-white mt-4 min-h-10 border border-line px-4 text-sm" onClick={printTest}>Print test card</button>
-        <p className="mt-1 text-xs text-muted">The test card prints a box the size of the plate with marks every 10mm. Measure it with a ruler.</p>
         <form
-          className="mt-5 border-t border-line pt-4 text-sm"
+          className="mt-3 border-t border-line pt-3 text-xs"
           onSubmit={async (e) => {
             e.preventDefault();
             setMsg("Uploading…");
@@ -627,34 +602,43 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
             } else setMsg(data?.error ?? "Couldn't upload the font.");
           }}
         >
-          <p className="font-semibold">Road-legal plate font</p>
+          <p className="text-sm font-bold">Road-legal plate font</p>
           <p className="text-muted">{uploaded ? `In use: ${uploaded.replace(/ \d+$/, "")}` : "None uploaded yet."} Upload the font file you are licensed to use for UK plates (.ttf or .otf).</p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-2">
             <input type="file" name="font" accept=".ttf,.otf,.woff,.woff2" required />
-            <button className="btn btn-white min-h-10 border border-line px-4 text-sm">Upload font</button>
+            <button className={tool}>Upload font</button>
           </div>
         </form>
-      </details>
-
-      <details className="mt-4 rounded-2xl border border-line bg-white p-4">
-        <summary className="cursor-pointer font-display text-lg font-bold">Saved plates ({Object.keys(saved).length})</summary>
-        <div className="mt-3 flex flex-wrap items-end gap-2">
-          <Txt label="Save this plate as" value={saveName} set={setSaveName} placeholder="e.g. Show plate template" />
-          <button type="button" className="btn btn-white min-h-10 border border-line px-4 text-sm" disabled={!saveName.trim()} onClick={() => { keepSaved({ ...saved, [saveName.trim().slice(0, 40)]: d }); setSaveName(""); }}>
-            Save plate
-          </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={tool} onClick={() => { setupBox.current?.close(); printTest(); }}>Print test card</button>
+          <button type="button" className={`${tool} ml-auto border-[#b8901f] bg-gold-soft`} onClick={() => setupBox.current?.close()}>OK</button>
         </div>
-        <ul className="mt-3 divide-y divide-line text-sm">
+      </dialog>
+
+      <dialog ref={recordBox} className="m-auto max-h-[90vh] w-[min(1000px,96vw)] overflow-auto rounded-2xl border border-line p-5 backdrop:bg-black/40">
+        <div className="mb-2 text-right"><button type="button" className={tool} onClick={() => recordBox.current?.close()}>Close</button></div>
+        {children}
+      </dialog>
+
+      <dialog ref={savedBox} className="m-auto w-[min(520px,94vw)] rounded-2xl border border-line p-5 backdrop:bg-black/40">
+        <h3 className="font-display text-xl font-bold">Saved plates</h3>
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          <Txt label="Save this plate as" value={saveName} set={setSaveName} placeholder="e.g. Show plate template" />
+          <button type="button" className={tool} disabled={!saveName.trim()} onClick={() => { keepSaved({ ...saved, [saveName.trim().slice(0, 40)]: d }); setSaveName(""); }}>Save plate</button>
+        </div>
+        <ul className="mt-3 max-h-64 divide-y divide-line overflow-y-auto text-sm">
+          {Object.keys(saved).length === 0 && <li className="py-2 text-muted">Nothing saved yet.</li>}
           {Object.entries(saved).map(([name, design]) => (
             <li key={name} className="flex flex-wrap items-center gap-3 py-2">
               <span className="font-semibold">{name}</span>
               <span className="text-muted">{design.reg}</span>
-              <button type="button" className="underline" onClick={() => setD({ ...BLANK, ...design })}>Open</button>
+              <button type="button" className="ml-auto underline" onClick={() => { setD({ ...BLANK, ...design }); savedBox.current?.close(); }}>Open</button>
               <button type="button" className="underline" onClick={() => keepSaved(Object.fromEntries(Object.entries(saved).filter(([k]) => k !== name)))}>Delete</button>
             </li>
           ))}
         </ul>
-      </details>
+        <div className="mt-3 text-right"><button type="button" className={tool} onClick={() => savedBox.current?.close()}>Close</button></div>
+      </dialog>
     </div>
   );
 }
