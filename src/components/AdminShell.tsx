@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { StatusBar } from "./StatusBar";
 import { LogoutButton } from "./LogoutButton";
 
-export function AdminShell({ active, children }: { active: "orders" | "documents" | "board" | "baskets" | "customers" | "discounts" | "reviews" | "money" | "insights" | "prices" | "costs" | "notifications" | "listings"; children: React.ReactNode }) {
+export function AdminShell({ active, children }: { active: "orders" | "maker" | "documents" | "board" | "baskets" | "customers" | "discounts" | "reviews" | "money" | "insights" | "prices" | "costs" | "notifications" | "listings"; children: React.ReactNode }) {
   const tab = (on: boolean) =>
     `rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${on ? "gold-bg shadow-sm" : "bg-white text-ink hover:bg-surface-2"}`;
   return (
@@ -20,6 +20,9 @@ export function AdminShell({ active, children }: { active: "orders" | "documents
             </Link>
             <Link href="/admin/board" className={tab(active === "board")}>
               Board
+            </Link>
+            <Link href="/admin/plate-maker" className={tab(active === "maker")}>
+              Plate maker
             </Link>
             <Link href="/admin/documents" className={tab(active === "documents")}>
               Documents

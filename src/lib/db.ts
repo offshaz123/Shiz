@@ -247,6 +247,24 @@ const schema = [
     count INT NOT NULL DEFAULT 0,
     PRIMARY KEY (day, reason)
   )`,
+  // Admin → Plate maker: the shop's road-legal font file (one row) and a
+  // record of every plate sent to the printer.
+  `CREATE TABLE IF NOT EXISTS plate_font (
+    id TINYINT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    data MEDIUMBLOB NOT NULL,
+    saved_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS plates_made (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reg VARCHAR(20) NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    size VARCHAR(40) NOT NULL,
+    side VARCHAR(10) NOT NULL,
+    order_ref VARCHAR(30) NULL,
+    made_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (order_ref)
+  ) CHARACTER SET utf8mb4`,
   // Private registrations people want to sell or have valued (lib/listings).
   // Only ones the shop marks "listed" show on the website.
   `CREATE TABLE IF NOT EXISTS plate_listings (

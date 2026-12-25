@@ -101,6 +101,18 @@ export default async function AdminOrderPage(props: PageProps<"/admin/orders/[re
                       {i.qty > 1 && ` × ${i.qty}`}
                     </p>
                     <p className="text-sm text-muted">{describe(i)}</p>
+                    <p className="mt-2 flex flex-wrap gap-2">
+                      {i.which !== "rear" && (
+                        <Link href={`/admin/plate-maker?ref=${order.ref}&i=${idx}&side=front`} className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold hover:border-[#b8901f]">
+                          🖨 Make front plate
+                        </Link>
+                      )}
+                      {i.which !== "front" && (
+                        <Link href={`/admin/plate-maker?ref=${order.ref}&i=${idx}&side=rear`} className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold hover:border-[#b8901f]">
+                          🖨 Make rear plate
+                        </Link>
+                      )}
+                    </p>
                   </div>
                   <p className="font-semibold">{money(unitPrice(i) * i.qty)}</p>
                 </li>
