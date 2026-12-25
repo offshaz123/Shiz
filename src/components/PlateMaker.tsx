@@ -78,9 +78,9 @@ const BLANK: Design = {
 // The shop's own wording and sizes are remembered for the next plate.
 const SHOP_KEYS = ["line1", "line2", "line2Pos", "h1", "h2", "raise1", "raise2", "bsau", "bsauPrefix", "textOn", "borderSize", "borderMargin", "showFont", "bold", "logo", "logoH", "logoRaise", "logoPos"] as const;
 
-type Printer = { gLeft: number; gTop: number; gW: number; gH: number; gFeed: number; gRotate: boolean; hLeft: number; hTop: number };
+type Printer = { gLeft: number; gTop: number; gW: number; gH: number; gFeed: number; gRotate: boolean; hLeft: number; hTop: number; hW: number; hH: number };
 // The Godex numbers are the ones from the shop's old Printer Setup box.
-const PRINTER: Printer = { gLeft: 0, gTop: 0, gW: -10, gH: 0, gFeed: 0, gRotate: false, hLeft: 0, hTop: 0 };
+const PRINTER: Printer = { gLeft: 0, gTop: 0, gW: -10, gH: 0, gFeed: 0, gRotate: false, hLeft: 0, hTop: 0, hW: 0, hH: 0 };
 
 const KEY = "pu-plate-maker";
 const SAVED_KEY = "pu-plate-saved";
@@ -176,6 +176,13 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
   const setupBox = useRef<HTMLDialogElement>(null);
   const savedBox = useRef<HTMLDialogElement>(null);
   const recordBox = useRef<HTMLDialogElement>(null);
+  const otherBox = useRef<HTMLDialogElement>(null);
+  // Printer set-up can be cancelled: the numbers go back to what they were.
+  const before = useRef<Printer>(PRINTER);
+  const openSetup = () => {
+    before.current = pr;
+    setupBox.current?.showModal();
+  };
   // After a search in the record, the page reloads: open the record again.
   useEffect(() => {
     if (openRecord) recordBox.current?.showModal();
@@ -302,7 +309,7 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
     if (!d.textOn || !d.line1.trim() || !d.line2.trim()) problems.push("Your name and postcode must be printed at the bottom.");
     if (!d.bsau) problems.push("The BS AU 145e mark must be printed.");
     if (d.mirror) problems.push("A mirrored plate is not road legal.");
-    if (!uploaded) problems.push("Upload your road-legal font first (press Printer set-up).");
+    if (!uploaded) problems.push("Upload your road-legal font first (press Other settings).");
     if (!customer.trim()) problems.push("Type the customer's name for your records.");
     if (!start.orderRef && !docs) problems.push("Tick that you have seen the customer's ID and proof for the registration.");
   }
@@ -310,12 +317,12 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
 
   // Two-line plates that fit on A4 go on the HP; the rest on the plate printer.
   const sheet = (printerPick || (W <= 290 && H <= 205 && H > 130 ? "sheet" : "roll")) === "sheet";
-  const pw = sheet ? W : W + pr.gW;
-  const ph = sheet ? H : H + pr.gH;
+  const pw = sheet ? W + pr.hW : W + pr.gW;
+  const ph = sheet ? H + pr.hH : H + pr.gH;
   const pageW = sheet ? 297 : pr.gRotate ? ph + pr.gFeed : pw;
   const pageH = sheet ? 210 : pr.gRotate ? pw : ph + pr.gFeed;
-  const offX = sheet ? (297 - W) / 2 + pr.hLeft : pr.gLeft;
-  const offY = sheet ? (210 - H) / 2 + pr.hTop : pr.gTop;
+  const offX = sheet ? (297 - pw) / 2 + pr.hLeft : pr.gLeft;
+  const offY = sheet ? (210 - ph) / 2 + pr.hTop : pr.gTop;
 
   // The small wording sits inside the border when there is one.
   const inside = d.border ? d.borderMargin + d.borderSize + 1.5 : 0;
@@ -429,7 +436,8 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
         <button type="button" className={tool} onClick={() => savedBox.current?.showModal()}>💾 Saved plates ({Object.keys(saved).length})</button>
         <button type="button" className={`${tool} border-[#b8901f] bg-gold-soft`} onClick={() => print(1)} disabled={!canPrint}>🖨 Print plate</button>
         <button type="button" className={tool} onClick={() => print(2)} disabled={!canPrint}>🖨🖨 Print pair</button>
-        <button type="button" className={tool} onClick={() => setupBox.current?.showModal()}>🛠 Printer set-up</button>
+        <button type="button" className={tool} onClick={openSetup}>🛠 Printer set-up</button>
+        <button type="button" className={tool} onClick={() => otherBox.current?.showModal()}>⚙ Other settings</button>
         <button type="button" className={tool} onClick={() => recordBox.current?.showModal()}>🗄 Record</button>
         <div className="ml-auto flex items-center gap-1 text-xs font-semibold">
           Printer:
@@ -447,8 +455,7 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
             <span className="block font-semibold">{legal ? "Registration no." : "Show plate text"}</span>
             <input className="field w-full text-lg font-bold uppercase tracking-widest" style={{ height: 36, padding: "0 8px" }} value={d.reg} onChange={(e) => up({ reg: e.target.value.toUpperCase() })} maxLength={16} />
           </label>
-          <Seg label="Type" value={d.kind} set={(kind) => up({ kind })} options={[["legal", "Road legal"], ["show", "Show plate"]] as const} />
-          <Seg label="Characters" value={d.chars} set={(chars) => up({ chars })} options={[["auto", "Auto"], ["car", "Car"], ["bike", "Bike"]] as const} />
+          <Seg wide label="Type" value={d.kind} set={(kind) => up({ kind })} options={[["legal", "Road legal"], ["show", "Show plate"]] as const} />
           <label className="col-span-4 text-xs">
             <span className="block font-semibold">Plate size</span>
             <select className="field w-full" style={small} value={d.sizeId} onChange={(e) => { up({ sizeId: e.target.value }); setPrinterPick(""); }}>
@@ -459,8 +466,8 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
           </label>
           {d.sizeId === "custom" && (
             <>
-              <Num label="Width (mm)" value={d.cw} set={(cw) => up({ cw })} step={1} />
-              <Num label="Height (mm)" value={d.ch} set={(ch) => up({ ch })} step={1} />
+              <div className="col-span-2"><Num label="Width (mm)" value={d.cw} set={(cw) => up({ cw })} step={1} /></div>
+              <div className="col-span-2"><Num label="Height (mm)" value={d.ch} set={(ch) => up({ ch })} step={1} /></div>
             </>
           )}
           {legal ? (
@@ -471,55 +478,27 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
               <div className="col-span-2 flex gap-3 pb-1.5"><Tick label="Bold" checked={d.bold} set={(bold) => up({ bold })} /><Tick label="Italic" checked={d.italic} set={(italic) => up({ italic })} /></div>
             </>
           )}
-          
         </Panel>
 
-        <Panel title="Layout, border and flag">
-          <Seg wide label="Lines" value={d.lines} set={(lines) => up({ lines })} options={[[0, "Auto"], [1, "One"], [2, "Two"]] as const} />
-          <Num label="Raise by" value={d.raiseBy} set={(raiseBy) => up({ raiseBy })} />
-          <Num label="Line gap" value={legal ? 0 : d.lineGapAdj} set={(lineGapAdj) => !legal && up({ lineGapAdj })} />
-          <Num label="Top line up" value={d.shiftTop} set={(shiftTop) => up({ shiftTop })} />
-          <Num label="Btm line up" value={d.shiftBottom} set={(shiftBottom) => up({ shiftBottom })} />
+        <Panel title="Border and flag">
           <Tick label="Border" checked={d.border} set={(border) => up({ border })} />
-          <Tick label="Mirror plate" checked={d.mirror} set={(mirror) => up({ mirror })} />
-          <Num label="Border mm" value={d.borderSize} set={(borderSize) => up({ borderSize: Math.max(0.5, borderSize) })} />
+          <Num label="Size mm" value={d.borderSize} set={(borderSize) => up({ borderSize: Math.max(0.5, borderSize) })} />
           <Num label="Margin mm" value={d.borderMargin} set={(borderMargin) => up({ borderMargin: Math.max(0, borderMargin) })} />
-          <Num label="Flag width" value={d.flagW} set={(flagW) => up({ flagW: Math.max(10, flagW) })} step={1} />
-          <div className="col-span-1" />
-          <Tick label="Space for a flag (left)" checked={d.flag} set={(flag) => up({ flag })} />
+          <Tick label="Space for a flag" checked={d.flag} set={(flag) => up({ flag })} />
+          <Num label="Width mm" value={d.flagW} set={(flagW) => up({ flagW: Math.max(10, flagW) })} step={1} />
+          <div />
           <Txt label="Identifier (e.g. UK)" value={d.ident} set={(ident) => up({ ident: ident.toUpperCase().slice(0, 4) })} />
+          <Tick label="Mirror plate" checked={d.mirror} set={(mirror) => up({ mirror })} />
         </Panel>
 
         <Panel title="Personalisation">
           <Tick label="Text" checked={d.textOn} set={(textOn) => up({ textOn })} />
-          <Seg label="Line 2 goes" value={d.line2Pos} set={(line2Pos) => up({ line2Pos })} options={[["next", "Next to"], ["above", "Above"]] as const} />
-          <Txt label="Line 1" value={d.line1} set={(line1) => up({ line1 })} />
-          <Num label="Height" value={d.h1} set={(h1) => up({ h1: Math.max(1, h1) })} />
-          <Num label="Raise" value={d.raise1} set={(raise1) => up({ raise1 })} />
-          <Txt label="Line 2" value={d.line2} set={(line2) => up({ line2 })} />
-          <Num label="Height" value={d.h2} set={(h2) => up({ h2: Math.max(1, h2) })} />
-          <Num label="Raise" value={d.raise2} set={(raise2) => up({ raise2 })} />
           <Tick label="Print BSAU" checked={d.bsau} set={(bsau) => up({ bsau })} />
-          <Txt label="BSAU prefix" value={d.bsauPrefix} set={(bsauPrefix) => up({ bsauPrefix })} />
-          <label className="col-span-4 text-xs">
-            <span className="block font-semibold">Logo {d.logo && <button type="button" className="ml-1 underline" onClick={() => up({ logo: "" })}>remove</button>}</span>
-            <input
-              type="file"
-              className="w-full text-xs"
-              accept="image/png,image/jpeg,image/svg+xml"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                if (f.size > 300_000) return setMsg("That logo is too big. Use a picture under 300 KB.");
-                const rd = new FileReader();
-                rd.onload = () => up({ logo: String(rd.result) });
-                rd.readAsDataURL(f);
-              }}
-            />
-          </label>
-          <Num label="Logo ht" value={d.logoH} set={(logoH) => up({ logoH: Math.max(2, logoH) })} />
-          <Num label="Raise" value={d.logoRaise} set={(logoRaise) => up({ logoRaise })} />
-          <Seg label="Logo position" value={d.logoPos} set={(logoPos) => up({ logoPos })} options={[["left", "Left"], ["right", "Right"], ["both", "Both"]] as const} />
+          <Txt label="Line 1" value={d.line1} set={(line1) => up({ line1 })} />
+          <div className="col-span-2"><Num label="Raise (mm)" value={d.raise1} set={(raise1) => up({ raise1 })} /></div>
+          <Txt label="Line 2" value={d.line2} set={(line2) => up({ line2 })} />
+          <div className="col-span-2"><Num label="Raise (mm)" value={d.raise2} set={(raise2) => up({ raise2 })} /></div>
+          <Seg wide label="Line 2 goes" value={d.line2Pos} set={(line2Pos) => up({ line2Pos })} options={[["next", "Next to"], ["above", "Above"]] as const} />
         </Panel>
 
         <Panel title="Customer record and checks">
@@ -564,29 +543,67 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
         <div className="mx-auto" style={{ maxWidth: Math.round((W / H) * (H > 130 ? 190 : 150)) }}>{plate(false)}</div>
       </div>
 
-      <dialog ref={setupBox} className="m-auto w-[min(640px,94vw)] rounded-2xl border border-line p-5 backdrop:bg-black/40">
+      <dialog ref={setupBox} className="m-auto w-[min(440px,94vw)] rounded-2xl border border-line p-5 backdrop:bg-black/40">
         <h3 className="font-display text-xl font-bold">Printer set-up</h3>
-        <p className="mt-2 rounded-lg bg-[#fdf8e7] p-2 text-xs">These numbers are copied from <strong>Printer Setup</strong> in your old plate software. This computer remembers them.</p>
-        <h4 className="mt-3 text-sm font-bold">Godex (plate roll, by USB)</h4>
-        <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-5">
-          <Num label="Left margin" value={pr.gLeft} set={(gLeft) => upP({ gLeft })} />
-          <Num label="Top margin" value={pr.gTop} set={(gTop) => upP({ gTop })} />
-          <Num label="Width adjust" value={pr.gW} set={(gW) => upP({ gW })} />
-          <Num label="Height adjust" value={pr.gH} set={(gH) => upP({ gH })} />
-          <Num label="Extra paper feed" value={pr.gFeed} set={(gFeed) => upP({ gFeed: Math.max(0, gFeed) })} />
+        <div className="mt-3 grid grid-cols-[1fr_110px] items-center gap-x-3 gap-y-2 text-sm">
+          <span className="font-semibold">Printer</span>
+          <select className="field col-span-2 w-full" style={small} value={sheet ? "sheet" : "roll"} onChange={(e) => setPrinterPick(e.target.value as "roll" | "sheet")}>
+            <option value="roll">Godex G500</option>
+            <option value="sheet">HP LaserJet (A4)</option>
+          </select>
+          <span className="col-span-2 text-xs text-muted">Current plate size: {W}mm x {H}mm</span>
+          {(sheet
+            ? ([["Left margin fine adjustment (mm)", "hLeft"], ["Top margin fine adjustment (mm)", "hTop"], ["Width fine adjustment (mm)", "hW"], ["Height fine adjustment (mm)", "hH"]] as const)
+            : ([["Left margin fine adjustment (mm)", "gLeft"], ["Top margin fine adjustment (mm)", "gTop"], ["Width fine adjustment (mm)", "gW"], ["Height fine adjustment (mm)", "gH"], ["Extra paper feed (mm)", "gFeed"]] as const)
+          ).map(([label, k]) => (
+            <label key={k} className="contents">
+              <span>{label}</span>
+              <input type="number" step="0.5" className="field w-full" style={small} value={pr[k]} onChange={(e) => upP({ [k]: Number(e.target.value) || 0 })} />
+            </label>
+          ))}
         </div>
-        <div className="mt-2"><Tick label="Turn the page sideways (only if the plate prints the wrong way round)" checked={pr.gRotate} set={(gRotate) => upP({ gRotate })} /></div>
-        <h4 className="mt-3 text-sm font-bold">HP LaserJet (A4 sheet)</h4>
-        <ol className="mt-1 list-decimal space-y-0.5 rounded-lg bg-surface p-2 pl-7 text-xs">
-          <li>Open <strong>Control Panel</strong>, then <strong>View devices and printers</strong>.</li>
-          <li>Right-click the <strong>HP LaserJet</strong> and choose <strong>Printing preferences</strong>.</li>
-          <li>On <strong>Printing Shortcuts</strong>, set the paper type to <strong>Heavy</strong>.</li>
-          <li>On <strong>Layout</strong>, set the orientation to <strong>Landscape</strong>.</li>
-          <li>Press <strong>Apply</strong>, then <strong>OK</strong>.</li>
-        </ol>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
-          <Num label="Move right (mm)" value={pr.hLeft} set={(hLeft) => upP({ hLeft })} />
-          <Num label="Move down (mm)" value={pr.hTop} set={(hTop) => upP({ hTop })} />
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={tool} onClick={() => { setupBox.current?.close(); printTest(); }}>Print test card</button>
+          <button type="button" className={`${tool} ml-auto border-[#b8901f] bg-gold-soft px-6`} onClick={() => setupBox.current?.close()}>OK</button>
+          <button type="button" className={tool} onClick={() => { setPr(before.current); setupBox.current?.close(); }}>Cancel</button>
+        </div>
+      </dialog>
+
+      <dialog ref={otherBox} className="m-auto max-h-[92vh] w-[min(640px,94vw)] overflow-auto rounded-2xl border border-line p-5 backdrop:bg-black/40">
+        <h3 className="font-display text-xl font-bold">Other settings</h3>
+        <h4 className="mt-3 text-sm font-bold">Layout</h4>
+        <div className="mt-1 grid grid-cols-4 items-end gap-2">
+          <Seg label="Lines" value={d.lines} set={(lines) => up({ lines })} options={[[0, "Auto"], [1, "One"], [2, "Two"]] as const} />
+          <Seg label="Characters" value={d.chars} set={(chars) => up({ chars })} options={[["auto", "Auto"], ["car", "Car"], ["bike", "Bike"]] as const} />
+          <Num label="Raise reg by" value={d.raiseBy} set={(raiseBy) => up({ raiseBy })} />
+          <Num label="Top line up" value={d.shiftTop} set={(shiftTop) => up({ shiftTop })} />
+          <Num label="Bottom line up" value={d.shiftBottom} set={(shiftBottom) => up({ shiftBottom })} />
+          <Num label="Line gap adjust" value={legal ? 0 : d.lineGapAdj} set={(lineGapAdj) => !legal && up({ lineGapAdj })} />
+        </div>
+        <h4 className="mt-3 text-sm font-bold">Bottom wording and logo</h4>
+        <div className="mt-1 grid grid-cols-4 items-end gap-2">
+          <Num label="Line 1 height" value={d.h1} set={(h1) => up({ h1: Math.max(1, h1) })} />
+          <Num label="Line 2 height" value={d.h2} set={(h2) => up({ h2: Math.max(1, h2) })} />
+          <Txt label="BSAU text prefix" value={d.bsauPrefix} set={(bsauPrefix) => up({ bsauPrefix })} />
+          <label className="col-span-4 text-xs">
+            <span className="block font-semibold">Logo {d.logo && <button type="button" className="ml-1 underline" onClick={() => up({ logo: "" })}>remove</button>}</span>
+            <input
+              type="file"
+              className="w-full text-xs"
+              accept="image/png,image/jpeg,image/svg+xml"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                if (f.size > 300_000) return setMsg("That logo is too big. Use a picture under 300 KB.");
+                const rd = new FileReader();
+                rd.onload = () => up({ logo: String(rd.result) });
+                rd.readAsDataURL(f);
+              }}
+            />
+          </label>
+          <Num label="Logo height" value={d.logoH} set={(logoH) => up({ logoH: Math.max(2, logoH) })} />
+          <Num label="Logo raise" value={d.logoRaise} set={(logoRaise) => up({ logoRaise })} />
+          <Seg label="Logo position" value={d.logoPos} set={(logoPos) => up({ logoPos })} options={[["left", "Left"], ["right", "Right"], ["both", "Both"]] as const} />
         </div>
         <form
           className="mt-3 border-t border-line pt-3 text-xs"
@@ -609,10 +626,18 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
             <button className={tool}>Upload font</button>
           </div>
         </form>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className={tool} onClick={() => { setupBox.current?.close(); printTest(); }}>Print test card</button>
-          <button type="button" className={`${tool} ml-auto border-[#b8901f] bg-gold-soft`} onClick={() => setupBox.current?.close()}>OK</button>
+        <div className="mt-3 border-t border-line pt-3">
+          <p className="text-sm font-bold">HP LaserJet: set it up for plates</p>
+          <ol className="mt-1 list-decimal space-y-0.5 pl-6 text-xs">
+            <li>Open <strong>Control Panel</strong>, then <strong>View devices and printers</strong>.</li>
+            <li>Right-click the <strong>HP LaserJet</strong> and choose <strong>Printing preferences</strong>.</li>
+            <li>On <strong>Printing Shortcuts</strong>, set the paper type to <strong>Heavy</strong>.</li>
+            <li>On <strong>Layout</strong>, set the orientation to <strong>Landscape</strong>.</li>
+            <li>Press <strong>Apply</strong>, then <strong>OK</strong>.</li>
+          </ol>
+          <div className="mt-2"><Tick wide label="Godex: turn the page sideways (only if the plate prints the wrong way round)" checked={pr.gRotate} set={(gRotate) => upP({ gRotate })} /></div>
         </div>
+        <div className="mt-3 text-right"><button type="button" className={`${tool} border-[#b8901f] bg-gold-soft px-6`} onClick={() => otherBox.current?.close()}>OK</button></div>
       </dialog>
 
       <dialog ref={recordBox} className="m-auto max-h-[90vh] w-[min(1000px,96vw)] overflow-auto rounded-2xl border border-line p-5 backdrop:bg-black/40">
