@@ -50,6 +50,8 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
   const [border, setBorder] = useState(start.border);
   const [side, setSide] = useState(start.side);
   const [mirror, setMirror] = useState(false);
+  // Which printer: the plate printer (Godex roll) or the HP on an A4 sheet. Empty means pick by plate size.
+  const [printerPick, setPrinterPick] = useState<"" | "roll" | "sheet">("");
   const [s, setS] = useState<Settings>({ ...DEFAULTS, showFont: start.font || DEFAULTS.showFont });
   const [fontReady, setFontReady] = useState(false);
   const [uploaded, setUploaded] = useState(fontName);
@@ -156,9 +158,14 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
   }, [mounted, text, family, weight, size, legal, border, W, H, fontReady]);
 
   const tooWide = legal && glyphs.length > 0 && (glyphs[0].x < 11 - 0.01);
-  const pw = W + s.widthAdj;
-  const ph = H + s.heightAdj;
-  const page = s.rotate ? `${ph}mm ${pw}mm` : `${pw}mm ${ph}mm`;
+  // Two-line plates (motorbike, 4x4) go on the HP; long plates on the plate printer.
+  const sheet = (printerPick || (size.lines === 2 ? "sheet" : "roll")) === "sheet";
+  // The fine adjustments are for the plate printer only; the HP prints in the middle of an A4 sheet.
+  const pw = sheet ? W : W + s.widthAdj;
+  const ph = sheet ? H : H + s.heightAdj;
+  const page = sheet ? "297mm 210mm" : s.rotate ? `${ph}mm ${pw}mm` : `${pw}mm ${ph}mm`;
+  const offX = sheet ? (297 - W) / 2 : s.left;
+  const offY = sheet ? (210 - H) / 2 : s.top;
 
   const print = async () => {
     setMsg("");
@@ -213,7 +220,7 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
 
   return (
     <div>
-      <style>{`#print-root { display: none } @media print { @page { size: ${page}; margin: 0 } html, body { margin: 0 !important; padding: 0 !important; background: #fff !important } body > *:not(#print-root) { display: none !important } #print-root { display: block; position: absolute; left: ${s.left}mm; top: ${s.top}mm } #print-root .screen-only { display: none } }`}</style>
+      <style>{`#print-root { display: none } @media print { @page { size: ${page}; margin: 0 } html, body { margin: 0 !important; padding: 0 !important; background: #fff !important } body > *:not(#print-root) { display: none !important } #print-root { display: block; position: absolute; left: ${offX}mm; top: ${offY}mm } #print-root .screen-only { display: none } }`}</style>
 
       {mounted && createPortal(<div id="print-root">{plate(true)}</div>, document.body)}
 
@@ -230,7 +237,10 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
         </label>
         <label className="text-sm">
           <span className="mb-1 block font-semibold">Plate size</span>
-          <select className="field h-12 w-full" value={sizeId} onChange={(e) => setSizeId(e.target.value as typeof sizeId)}>
+          <select className="field h-12 w-full" value={sizeId} onChange={(e) => {
+            setSizeId(e.target.value as typeof sizeId);
+            setPrinterPick("");
+          }}>
             {sizes.filter((x) => !x.hex).map((x) => (
               <option key={x.id} value={x.id}>
                 {x.width}mm x {x.height}mm {x.short}
@@ -266,6 +276,16 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
             <input type="checkbox" className="h-5 w-5" checked={mirror} onChange={(e) => setMirror(e.target.checked)} /> Mirror plate
           </label>
         </div>
+        <div className="text-sm">
+          <span className="mb-1 block font-semibold">Printer</span>
+          <div className="grid grid-cols-2 gap-2">
+            {([["roll", "Godex (plate roll)"], ["sheet", "HP (A4 sheet)"]] as const).map(([k, name]) => (
+              <button key={k} type="button" aria-pressed={sheet === (k === "sheet")} onClick={() => setPrinterPick(k)} className={`h-10 rounded-lg border-2 font-semibold ${sheet === (k === "sheet") ? "border-[#b8901f] bg-gold-soft" : "border-line bg-white"}`}>
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
         {!legal && (
           <label className="text-sm">
             <span className="mb-1 block font-semibold">Font (a font on this computer)</span>
@@ -287,6 +307,9 @@ export function PlateMaker({ start, fontName }: { start: MakerStart; fontName: s
         <button type="button" className="btn btn-gold" onClick={print} disabled={!text || !legalFontOk}>
           🖨 Print plate
         </button>
+        <span className="text-sm font-semibold">
+          {sheet ? "In the print box choose the HP printer, A4, landscape, scale 100%." : "In the print box choose the Godex printer, scale 100%."}
+        </span>
         {start.orderRef && <span className="text-sm text-muted">For order {start.orderRef}</span>}
         <span role="status" className="text-sm font-semibold text-[#b42318]">{msg}</span>
       </div>
