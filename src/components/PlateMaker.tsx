@@ -68,15 +68,18 @@ type Design = {
   logoPos: "left" | "right" | "both";
   bsau: boolean;
   bsauPrefix: string;
+  textX: number;
+  bsauX: number;
+  bsauRaise: number;
 };
 const BLANK: Design = {
   reg: "", kind: "legal", sizeId: "520x111", cw: 520, ch: 111, chars: "auto", lines: 0, raiseBy: 0, shiftTop: 0, shiftBottom: 0, lineGapAdj: 0,
   mirror: false, border: false, borderSize: 2, borderMargin: 3, showFont: "Arial", bold: true, italic: false, flag: false, flagW: 41, ident: "",
   textOn: true, line1: "PLATEDUP.CO.UK", line2: "RM12 4TN", line2Pos: "next", h1: 5, h2: 3.5, raise1: 3, raise2: 3,
-  logo: "", logoH: 10, logoRaise: 2, logoPos: "left", bsau: true, bsauPrefix: "Uniplate",
+  logo: "", logoH: 10, logoRaise: 2, logoPos: "left", bsau: true, bsauPrefix: "Uniplate", textX: 0, bsauX: 0, bsauRaise: 3,
 };
 // The shop's own wording and sizes are remembered for the next plate.
-const SHOP_KEYS = ["line1", "line2", "line2Pos", "h1", "h2", "raise1", "raise2", "bsau", "bsauPrefix", "textOn", "borderSize", "borderMargin", "showFont", "bold", "logo", "logoH", "logoRaise", "logoPos"] as const;
+const SHOP_KEYS = ["line1", "line2", "line2Pos", "h1", "h2", "raise1", "raise2", "bsau", "bsauPrefix", "textX", "bsauX", "bsauRaise", "textOn", "borderSize", "borderMargin", "showFont", "bold", "logo", "logoH", "logoRaise", "logoPos"] as const;
 
 type Printer = { gLeft: number; gTop: number; gW: number; gH: number; gFeed: number; gRotate: boolean; hLeft: number; hTop: number; hW: number; hH: number };
 // The Godex numbers are the ones from the shop's old Printer Setup box.
@@ -107,7 +110,7 @@ const on = "border-[#b8901f] bg-gold-soft";
 const off = "border-line bg-white";
 
 const small = { height: 28, padding: "0 6px", fontSize: 13 } as const;
-function Num({ label, value, set, step = 0.5 }: { label: string; value: number; set: (n: number) => void; step?: number }) {
+function Num({ label, value, set, step = 1 }: { label: string; value: number; set: (n: number) => void; step?: number }) {
   return (
     <label className="text-xs">
       <span className="block truncate font-semibold">{label}</span>
@@ -328,7 +331,8 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
   const inside = d.border ? d.borderMargin + d.borderSize + 1.5 : 0;
   const y1 = H - Math.max(d.raise1, inside);
   const y2 = d.line2Pos === "above" ? y1 - d.h1 - 1 : H - Math.max(d.raise2, inside);
-  const cx = left + (W - left) / 2;
+  const cx = left + (W - left) / 2 + d.textX;
+  const yB = H - Math.max(d.bsauRaise, inside);
   const logoW = d.logoH * 2;
 
   const plate = (forPrint: boolean, key?: number) => (
@@ -376,12 +380,12 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
           {d.logo && d.logoPos !== "right" && <image href={d.logo} x={cx - 75 - logoW} y={H - d.logoRaise - d.logoH} width={logoW} height={d.logoH} preserveAspectRatio="xMidYMid meet" />}
           {d.logo && d.logoPos !== "left" && <image href={d.logo} x={cx + 75} y={H - d.logoRaise - d.logoH} width={logoW} height={d.logoH} preserveAspectRatio="xMidYMid meet" />}
           {legal && d.bsau && (
-            <text x={W - 14} y={H - Math.max(3, inside)} textAnchor="end" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="4.6">
+            <text x={W - 14 + d.bsauX} y={yB} textAnchor="end" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="4.6">
               {d.bsauPrefix} BS AU 145e
             </text>
           )}
           {!legal && (
-            <text x={W - 14} y={H - Math.max(3, inside)} textAnchor="end" fontFamily="Arial, sans-serif" fontSize="3.5">
+            <text x={W - 14 + d.bsauX} y={yB} textAnchor="end" fontFamily="Arial, sans-serif" fontSize="3.5">
               SHOW PLATE · NOT FOR ROAD USE
             </text>
           )}
@@ -491,14 +495,21 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
           <Tick label="Mirror plate" checked={d.mirror} set={(mirror) => up({ mirror })} />
         </Panel>
 
-        <Panel title="Personalisation">
+        <Panel title="Personalisation (bottom wording)">
           <Tick label="Text" checked={d.textOn} set={(textOn) => up({ textOn })} />
-          <Tick label="Print BSAU" checked={d.bsau} set={(bsau) => up({ bsau })} />
+          <Seg label="Line 2 goes" value={d.line2Pos} set={(line2Pos) => up({ line2Pos })} options={[["next", "Next to"], ["above", "Above"]] as const} />
           <Txt label="Line 1" value={d.line1} set={(line1) => up({ line1 })} />
-          <div className="col-span-2"><Num label="Raise (mm)" value={d.raise1} set={(raise1) => up({ raise1 })} /></div>
+          <Num label="Up ↑ mm" value={d.raise1} set={(raise1) => up({ raise1 })} />
+          <Num label="Right → mm" value={d.textX} set={(textX) => up({ textX })} />
           <Txt label="Line 2" value={d.line2} set={(line2) => up({ line2 })} />
-          <div className="col-span-2"><Num label="Raise (mm)" value={d.raise2} set={(raise2) => up({ raise2 })} /></div>
-          <Seg wide label="Line 2 goes" value={d.line2Pos} set={(line2Pos) => up({ line2Pos })} options={[["next", "Next to"], ["above", "Above"]] as const} />
+          <Num label="Up ↑ mm" value={d.raise2} set={(raise2) => up({ raise2 })} />
+          <div />
+          <Tick label="Print BSAU" checked={d.bsau} set={(bsau) => up({ bsau })} />
+          <Num label="Up ↑ mm" value={d.bsauRaise} set={(bsauRaise) => up({ bsauRaise })} />
+          <Num label="Right → mm" value={d.bsauX} set={(bsauX) => up({ bsauX })} />
+          <button type="button" className="col-span-4 justify-self-start text-xs font-semibold underline" onClick={() => up({ raise1: 3, raise2: 3, textX: 0, bsauRaise: 3, bsauX: 0, h1: 5, h2: 3.5, line2Pos: "next" })}>
+            Put wording back to standard
+          </button>
         </Panel>
 
         <Panel title="Customer record and checks">
