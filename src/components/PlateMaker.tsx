@@ -316,6 +316,8 @@ export function PlateMaker({ start, fontName, bikeFontName = null, children, ope
   // Motorbike-size characters use the motorbike font when there is one.
   const useBikeFont = bike && bikeReady;
   const fontReady = useBikeFont || carReady;
+  // The name of the font file this plate is drawn with, shown on the main screen.
+  const fontInUse = useBikeFont ? uploadedBike : uploaded;
   const family = legal ? (useBikeFont ? LEGAL_BIKE : carReady ? LEGAL : FALLBACK) : `"${d.showFont.replace(/"/g, "")}", ${FALLBACK}`;
   const weight = legal ? (fontReady ? "400" : "600") : d.bold ? "700" : "400";
   const slant = !legal && d.italic ? "italic" : "normal";
@@ -576,7 +578,16 @@ export function PlateMaker({ start, fontName, bikeFontName = null, children, ope
             </>
           )}
           {legal ? (
-            <p className="col-span-4 text-xs text-muted">Font and spacing are fixed to the legal ones.</p>
+            <div className="col-span-4 text-xs">
+              {fontInUse && fontReady ? (
+                <p className="font-bold text-[#1f7a3d]">✓ Font: {fontInUse.replace(/ \d+$/, "")}{useBikeFont ? " (motorbike)" : ""}</p>
+              ) : fontInUse ? (
+                <p className="font-semibold text-muted">Loading font: {fontInUse.replace(/ \d+$/, "")}…</p>
+              ) : (
+                <p className="font-bold text-[#b42318]">✕ No road-legal font uploaded yet</p>
+              )}
+              <p className="text-muted">Saved on the site until you change it. Spacing is fixed to the legal sizes.</p>
+            </div>
           ) : (
             <>
               <Txt label="Font (on this computer)" value={d.showFont} set={(showFont) => up({ showFont })} placeholder="Arial" />
