@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { PlateMaker } from "@/components/PlateMaker";
 import { fmtDateTime, requireAdmin } from "@/lib/admin";
 import { getOrder } from "@/lib/orders";
-import { legalFontName, listMadePlates } from "@/lib/plate-maker";
+import { legalFontNames, listMadePlates } from "@/lib/plate-maker";
 import { sizeOf } from "@/lib/plates";
 import { showFontOf } from "@/lib/show-fonts";
 
@@ -20,13 +20,14 @@ export default async function PlateMakerPage(props: PageProps<"/admin/plate-make
   const item = order?.items[Number(str("i")) || 0];
   const size = item ? sizeOf(item) : null;
   const q = str("q");
-  const [fontName, made] = await Promise.all([legalFontName(), listMadePlates(q)]);
+  const [fonts, made] = await Promise.all([legalFontNames(), listMadePlates(q)]);
   return (
     <AdminShell active="maker">
       <h2 className="mb-2 font-display text-xl font-bold">Plate maker</h2>
       <PlateMaker
         key={`${order?.ref ?? ""}-${str("i")}`}
-        fontName={fontName}
+        fontName={fonts.car}
+        bikeFontName={fonts.bike}
         openRecord={!!q || str("record") === "1"}
         start={{
           reg: item?.reg ?? "",

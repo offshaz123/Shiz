@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
-import { GROUP_GAP, plateLines } from "@/lib/plate-layout";
+import { plateLines } from "@/lib/plate-layout";
 import { formatReg, isValidReg } from "@/lib/plates";
 
 // Admin → Plate maker: lays a plate out at its real size in millimetres and
@@ -76,34 +76,71 @@ const BLANK: Design = {
   reg: "", kind: "legal", sizeId: "520x111", cw: 520, ch: 111, chars: "auto", lines: 0, raiseBy: 0, shiftTop: 0, shiftBottom: 0, lineGapAdj: 0,
   mirror: false, border: false, borderSize: 2, borderMargin: 3, showFont: "Arial", bold: true, italic: false, flag: false, flagW: 41, ident: "",
   textOn: true, line1: "PLATEDUP.CO.UK", line2: "RM12 4TN", line2Pos: "next", h1: 5, h2: 3.5, raise1: 3, raise2: 3,
-  logo: "", logoH: 10, logoRaise: 2, logoPos: "left", bsau: true, bsauPrefix: "Uniplate", textX: 0, bsauX: 0, bsauRaise: 3,
+  logo: "", logoH: 10, logoRaise: 2, logoPos: "left", bsau: true, bsauPrefix: "", textX: 0, bsauX: 0, bsauRaise: 3,
 };
 // The shop's own wording and sizes are remembered for the next plate.
 const SHOP_KEYS = ["line1", "line2", "line2Pos", "h1", "h2", "raise1", "raise2", "bsau", "bsauPrefix", "textX", "bsauX", "bsauRaise", "textOn", "borderSize", "borderMargin", "showFont", "bold", "logo", "logoH", "logoRaise", "logoPos"] as const;
 
-type Printer = { gLeft: number; gTop: number; gW: number; gH: number; gFeed: number; gRotate: boolean; hLeft: number; hTop: number; hW: number; hH: number };
+type Printer = { gLeft: number; gTop: number; gW: number; gH: number; gFeed: number; gRotate: boolean; hLeft: number; hTop: number };
 // The Godex numbers are the ones from the shop's old Printer Setup box.
-const PRINTER: Printer = { gLeft: 0, gTop: 0, gW: -10, gH: 0, gFeed: 0, gRotate: false, hLeft: 0, hTop: 0, hW: 0, hH: 0 };
+const PRINTER: Printer = { gLeft: 0, gTop: 0, gW: -10, gH: 0, gFeed: 0, gRotate: false, hLeft: 0, hTop: 0 };
 
 const KEY = "pu-plate-maker";
 const SAVED_KEY = "pu-plate-saved";
 const LEGAL = "PlatedUpLegal";
+const LEGAL_BIKE = "PlatedUpLegalBike";
 const FALLBACK = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 
 export type MakerStart = { reg: string; w: number; h: number; kind: "legal" | "show"; border: boolean; orderRef: string; font: string; customer: string; address: string };
 
-// How big the ink of each character is in a font, measured at 100px.
-function measure(font: string, text: string) {
-  const ctx = document.createElement("canvas").getContext("2d");
+// How big the ink of each character really is in a font. Each character is
+// drawn large and its black pixels are measured, because the browser's own
+// text measurements are a few percent out, which is too much for a legal plate.
+// Results are per 100 units of font size.
+type Ink = { l: number; r: number; top: number; adv: number };
+const inkCache = new Map<string, Ink>();
+function inkOf(font: string, ch: string): Ink | null {
+  const key = `${font}|${ch}`;
+  const hit = inkCache.get(key);
+  if (hit) return hit;
+  const SIZE = 600;
+  const OX = 300;
+  const OY = 900;
+  const cv = document.createElement("canvas");
+  cv.width = 1500;
+  cv.height = 1200;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
   if (!ctx) return null;
-  ctx.font = `${font.replace("SIZE", "100px")}`;
-  const cap = ctx.measureText("H").actualBoundingBoxAscent || 70;
-  const chars = new Map<string, { l: number; r: number; adv: number }>();
-  for (const ch of new Set([...text])) {
-    const m = ctx.measureText(ch);
-    chars.set(ch, { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, adv: m.width });
+  ctx.font = font.replace("SIZE", `${SIZE}px`);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#000";
+  ctx.fillText(ch, OX, OY);
+  const adv = ctx.measureText(ch).width;
+  const px = ctx.getImageData(0, 0, cv.width, cv.height).data;
+  let minX = cv.width;
+  let maxX = -1;
+  let minY = cv.height;
+  for (let y = 0; y < cv.height; y++)
+    for (let x = 0; x < cv.width; x++)
+      if (px[(y * cv.width + x) * 4 + 3] > 127) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+      }
+  const k = 100 / SIZE;
+  const ink: Ink = maxX < 0 ? { l: 0, r: adv * k, top: 0, adv: adv * k } : { l: (OX - minX) * k, r: (maxX + 1 - OX) * k, top: (OY - minY) * k, adv: adv * k };
+  inkCache.set(key, ink);
+  return ink;
+}
+function measure(font: string, text: string) {
+  const h = inkOf(font, "H");
+  if (!h) return null;
+  const chars = new Map<string, Ink>();
+  for (const ch of new Set([...text, "H"])) {
+    const m = inkOf(font, ch);
+    if (m) chars.set(ch, m);
   }
-  return { cap, chars };
+  return { cap: h.top || 70, chars };
 }
 
 const on = "border-[#b8901f] bg-gold-soft";
@@ -157,7 +194,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 const tool = "inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-3 text-sm font-semibold hover:border-[#b8901f] disabled:opacity-40";
 
-export function PlateMaker({ start, fontName, children, openRecord }: { start: MakerStart; fontName: string | null; children?: React.ReactNode; openRecord?: boolean }) {
+export function PlateMaker({ start, fontName, bikeFontName = null, children, openRecord }: { start: MakerStart; fontName: string | null; bikeFontName?: string | null; children?: React.ReactNode; openRecord?: boolean }) {
   const startSize = SIZES.find((x) => x.w === start.w && x.h === start.h)?.id ?? "custom";
   const [d, setD] = useState<Design>({
     ...BLANK, reg: start.reg, kind: start.kind, border: start.border, sizeId: startSize, cw: start.w, ch: start.h, showFont: start.font || BLANK.showFont,
@@ -171,8 +208,10 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
   const [testCard, setTestCard] = useState(false);
   const [saved, setSaved] = useState<Record<string, Design>>({});
   const [saveName, setSaveName] = useState("");
-  const [fontReady, setFontReady] = useState(false);
+  const [carReady, setCarReady] = useState(false);
+  const [bikeReady, setBikeReady] = useState(false);
   const [uploaded, setUploaded] = useState(fontName);
+  const [uploadedBike, setUploadedBike] = useState(bikeFontName);
   const [msg, setMsg] = useState("");
   const [fontMsg, setFontMsg] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -199,6 +238,8 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
     try {
       const kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as { shop?: Partial<Design>; printer?: Partial<Printer> } | null;
       /* eslint-disable react-hooks/set-state-in-effect -- reading saved settings after hydration */
+      // "Uniplate" was the old software's name on the mark; it is no longer added by default.
+      if (kept?.shop?.bsauPrefix === "Uniplate") kept.shop.bsauPrefix = "";
       if (kept?.shop) setD((v) => ({ ...v, ...kept.shop, showFont: start.font || kept.shop?.showFont || v.showFont }));
       if (kept?.printer) setPr((v) => ({ ...v, ...kept.printer }));
       setSaved(JSON.parse(localStorage.getItem(SAVED_KEY) ?? "{}") as Record<string, Design>);
@@ -217,17 +258,18 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
     } catch {}
   }, [d, pr]);
 
-  // The road-legal font file the shop uploaded.
+  // The road-legal font files the shop uploaded: one for cars, one for motorbike-size characters.
   useEffect(() => {
     if (!uploaded) return;
     let stop = false;
-    fetch("/api/admin/plate-font")
+    fetch("/api/admin/plate-font?kind=car")
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
       .then((buf) => new FontFace(LEGAL, buf).load())
       .then((f) => {
         if (stop) return;
         document.fonts.add(f);
-        setFontReady(true);
+        inkCache.clear();
+        setCarReady(true);
       })
       .catch(() => {
         setMsg("The road-legal font couldn't be loaded. Refresh the page.");
@@ -237,24 +279,51 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
       stop = true;
     };
   }, [uploaded]);
+  useEffect(() => {
+    if (!uploadedBike) return;
+    let stop = false;
+    fetch("/api/admin/plate-font?kind=bike")
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((buf) => new FontFace(LEGAL_BIKE, buf).load())
+      .then((f) => {
+        if (stop) return;
+        document.fonts.add(f);
+        inkCache.clear();
+        setBikeReady(true);
+      })
+      .catch(() => setFontMsg("⚠ The motorbike font was saved but couldn't be loaded. It may not be a usable font file."));
+    return () => {
+      stop = true;
+    };
+  }, [uploadedBike]);
 
   const legal = d.kind === "legal";
   const size = SIZES.find((x) => x.id === d.sizeId) ?? SIZES[0];
   const W = d.sizeId === "custom" ? Math.max(50, d.cw) : size.w;
   const H = d.sizeId === "custom" ? Math.max(30, d.ch) : size.h;
-  const lineCount: 1 | 2 = d.lines || (H >= 150 ? 2 : 1);
-  // Motorbike plates use smaller characters: 64mm tall, 44mm wide, 10mm apart.
-  const bike = d.chars === "bike" || (d.chars === "auto" && W <= 240);
-  const dims = bike ? { charH: 64, charW: 44, gap: 10, lineGap: 13 } : { charH: 79, charW: 50, gap: 11, lineGap: 19 };
+  // Square plates (up to 340mm wide) take two lines; long ones take one.
+  const lineCount: 1 | 2 = d.lines || (W <= 340 && H >= 150 ? 2 : 1);
+  // The legal sizes (Road Vehicles (Display of Registration Marks) Regulations 2001, Schedule 3):
+  // cars 79mm tall, 50 wide, 11 apart, 33 between groups, 19 between lines;
+  // motorbikes 64 tall, 44 wide, 10 apart, 30 between groups, 13 between lines. 11mm margin all round.
+  const CAR = { charH: 79, charW: 50, gap: 11, groupGap: 33, lineGap: 19 };
+  const BIKE = { charH: 64, charW: 44, gap: 10, groupGap: 30, lineGap: 13 };
+  // The smaller characters are for motorbikes, and for plates too small for car characters (imports).
+  const carFits = lineCount === 1 ? H >= CAR.charH + 22 : H >= CAR.charH * 2 + CAR.lineGap + 22 && W >= CAR.charW * 4 + CAR.gap * 3 + 22;
+  const bike = d.chars === "bike" || (d.chars === "auto" && !carFits);
+  const dims = bike ? BIKE : CAR;
   const text = legal && isValidReg(d.reg) ? formatReg(d.reg) : d.reg.toUpperCase().trim();
-  const family = legal ? (fontReady ? LEGAL : FALLBACK) : `"${d.showFont.replace(/"/g, "")}", ${FALLBACK}`;
+  // Motorbike-size characters use the motorbike font when there is one.
+  const useBikeFont = bike && bikeReady;
+  const fontReady = useBikeFont || carReady;
+  const family = legal ? (useBikeFont ? LEGAL_BIKE : carReady ? LEGAL : FALLBACK) : `"${d.showFont.replace(/"/g, "")}", ${FALLBACK}`;
   const weight = legal ? (fontReady ? "400" : "600") : d.bold ? "700" : "400";
   const slant = !legal && d.italic ? "italic" : "normal";
   const left = d.flag ? d.flagW : 0;
 
   // Each character: where it goes and how big.
   const laid = useMemo(() => {
-    const none = { glyphs: [] as { ch: string; x: number; y: number; fs: number; sx: number }[], minX: 0, maxX: 0 };
+    const none = { glyphs: [] as { ch: string; x: number; y: number; fs: number; sx: number }[], minX: 0, maxX: 0, minY: 0, maxY: 0, hWidth: 0 };
     if (!mounted || !text) return none;
     const m = measure(`${slant} ${weight} SIZE ${family}`, text);
     if (!m) return none;
@@ -267,29 +336,40 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
     const out = none.glyphs.slice();
     let minX = W;
     let maxX = 0;
+    let minY = H;
+    let maxY = 0;
+    // How wide the font draws an H at the legal height: it should be the legal character width.
+    const hInk = m.chars.get("H");
+    const hWidth = hInk ? ((hInk.l + hInk.r) * dims.charH) / m.cap : 0;
     lines.forEach((line, li) => {
       const base = y0 + capH + li * (capH + gapY) - (lines.length > 1 ? (li === 0 ? d.shiftTop : d.shiftBottom) : 0);
       if (legal) {
-        // Legal layout: fixed character spaces, fixed gaps, 33mm between groups.
+        // Legal layout: fixed character widths (1 and I are narrow), fixed gaps between them.
         const fs = (capH * 100) / m.cap;
-        const cells: { ch: string; x: number }[] = [];
+        const cells: { ch: string; x: number; w: number }[] = [];
         let x = 0;
         line.split(/\s+/).filter(Boolean).forEach((group, gi) => {
           [...group].forEach((ch, ci) => {
             if (ci > 0) x += dims.gap;
-            else if (gi > 0) x += GROUP_GAP;
-            cells.push({ ch, x });
-            x += dims.charW;
+            else if (gi > 0) x += dims.groupGap;
+            const g = m.chars.get(ch) ?? { l: 0, r: 50, top: 70, adv: 50 };
+            const ink = ((g.l + g.r) * fs) / 100;
+            const w = ch === "1" || ch === "I" ? Math.min(dims.charW, ink) : dims.charW;
+            cells.push({ ch, x, w });
+            x += w;
           });
         });
         const startX = left + (areaW - x) / 2;
         minX = Math.min(minX, startX);
         maxX = Math.max(maxX, startX + x);
+        minY = Math.min(minY, base - capH);
+        maxY = Math.max(maxY, base);
         for (const c of cells) {
-          const g = m.chars.get(c.ch) ?? { l: 0, r: 50, adv: 50 };
+          const g = m.chars.get(c.ch) ?? { l: 0, r: 50, top: 70, adv: 50 };
           const ink = ((g.l + g.r) * fs) / 100;
-          const sx = Math.min(1, dims.charW / ink);
-          out.push({ ch: c.ch, x: startX + c.x + (dims.charW - ink * sx) / 2 + ((g.l * fs) / 100) * sx, y: base, fs, sx });
+          // A character is never stretched; it is only narrowed if the font draws it too wide.
+          const sx = Math.min(1, c.w / ink);
+          out.push({ ch: c.ch, x: startX + c.x + (c.w - ink * sx) / 2 + ((g.l * fs) / 100) * sx, y: base, fs, sx });
         }
       } else {
         // Show plates: the customer's own spacing, as big as fits.
@@ -303,31 +383,48 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
         }
       }
     });
-    return { glyphs: out, minX, maxX };
+    return { glyphs: out, minX, maxX, minY, maxY, hWidth };
     // fontReady is here so the layout is measured again once the font has loaded.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, text, family, weight, slant, legal, lineCount, bike, W, H, left, d.raiseBy, d.shiftTop, d.shiftBottom, d.lineGapAdj, d.border, d.borderMargin, d.borderSize, fontReady]);
 
   // What stops a road-legal plate being printed.
   const problems: string[] = [];
+  // Things to check that do not stop the print.
+  const notes: string[] = [];
   if (legal && text) {
     if (!isValidReg(d.reg)) problems.push(`"${text}" is not a real UK registration.`);
-    else if (laid.glyphs.length && (laid.minX < left + 11 - 0.01 || laid.maxX > W - 11 + 0.01)) problems.push("The registration is too long for this plate size (it needs 11mm clear at each side).");
+    else if (laid.glyphs.length) {
+      if (laid.minX < left + 11 - 0.01 || laid.maxX > W - 11 + 0.01) problems.push("The registration is too wide for this plate size (it needs 11mm clear at each side).");
+      if (laid.minY < 11 - 0.01 || laid.maxY > H - 11 + 0.01) problems.push("The registration is too tall for this plate size (it needs 11mm clear top and bottom).");
+      if (fontReady && Math.abs(laid.hWidth - dims.charW) > 1.5)
+        problems.push(bike
+          ? `This font draws characters ${laid.hWidth.toFixed(1)}mm wide at motorbike size; the law needs 44mm. Motorbike-size plates need the motorbike plate font.`
+          : `This font draws characters ${laid.hWidth.toFixed(1)}mm wide; the law needs 50mm. It is not the right font for UK plates.`);
+    }
+    if (d.border && d.borderMargin + d.borderSize > 10) problems.push("The border is too close to the characters. Keep it within 10mm of the edge.");
+    if (d.flag && d.flagW > 50) problems.push("The flag space can be 50mm wide at most.");
     if (!d.textOn || !d.line1.trim() || !d.line2.trim()) problems.push("Your name and postcode must be printed at the bottom.");
     if (!d.bsau) problems.push("The BS AU 145e mark must be printed.");
     if (d.mirror) problems.push("A mirrored plate is not road legal.");
     if (!uploaded) problems.push("Upload your road-legal font first (press Other settings).");
+    if (!d.bsauPrefix.trim()) notes.push("The law wants the plate maker's name or mark next to BS AU 145e. If your plate blanks have a maker's name, add it in Other settings.");
     if (!customer.trim()) problems.push("Type the customer's name for your records.");
     if (!start.orderRef && !docs) problems.push("Tick that you have seen the customer's ID and proof for the registration.");
   }
   const canPrint = !!text && problems.length === 0 && (!legal || fontReady);
 
   // Two-line plates that fit on A4 go on the HP; the rest on the plate printer.
-  const sheet = (printerPick || (W <= 290 && H <= 205 && H > 130 ? "sheet" : "roll")) === "sheet";
-  const pw = sheet ? W + pr.hW : W + pr.gW;
-  const ph = sheet ? H + pr.hH : H + pr.gH;
-  const pageW = sheet ? 297 : pr.gRotate ? ph + pr.gFeed : pw;
-  const pageH = sheet ? 210 : pr.gRotate ? pw : ph + pr.gFeed;
+  const sheet = (printerPick || (lineCount === 2 || H > 130 ? (W <= 340 ? "sheet" : "roll") : "roll")) === "sheet";
+  // The plate is always printed at its true size. The Godex width and height numbers change the
+  // page size only (like "custom page sizing" in the old software), never the plate.
+  const pw = W;
+  const ph = H;
+  const rollW = Math.max(20, W + pr.gW);
+  const rollH = Math.max(20, H + pr.gH);
+  const pageW = sheet ? 297 : pr.gRotate ? rollH + pr.gFeed : rollW;
+  const pageH = sheet ? 210 : pr.gRotate ? rollW : rollH + pr.gFeed;
+  const tooBigForSheet = sheet && (W > 297 || H > 210);
   const offX = sheet ? (297 - pw) / 2 + pr.hLeft : pr.gLeft;
   const offY = sheet ? (210 - ph) / 2 + pr.hTop : pr.gTop;
 
@@ -350,7 +447,7 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
             <path key={i} d={`M${(i + 1) * 10} 0 v${(i + 1) % 5 === 0 ? 8 : 4}`} />
           ))}
           <text x={W / 2 + 4} y={H / 2 - 4} fill="#000" stroke="none" fontFamily="Arial, sans-serif" fontSize="8">
-            Test card: the box should measure {W} x {H}mm. Marks along the top are 10mm apart.
+            Test card for a {W} x {H}mm plate. Marks along the top are 10mm apart: measure 10 of them, they should be 100mm.
           </text>
         </g>
       ) : (
@@ -385,7 +482,7 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
           {d.logo && d.logoPos !== "left" && <image href={d.logo} x={cx + 75} y={H - d.logoRaise - d.logoH} width={logoW} height={d.logoH} preserveAspectRatio="xMidYMid meet" />}
           {legal && d.bsau && (
             <text x={W - 14 + d.bsauX} y={yB} textAnchor="end" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="4.6">
-              {d.bsauPrefix} BS AU 145e
+              {`${d.bsauPrefix} BS AU 145e`.trim()}
             </text>
           )}
           {!legal && (
@@ -489,14 +586,10 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
         </Panel>
 
         <Panel title="Border and flag">
-          <Tick label="Border" checked={d.border} set={(border) => up({ border })} />
-          <Num label="Size mm" value={d.borderSize} set={(borderSize) => up({ borderSize: Math.max(0.5, borderSize) })} />
-          <Num label="Margin mm" value={d.borderMargin} set={(borderMargin) => up({ borderMargin: Math.max(0, borderMargin) })} />
-          <Tick label="Space for a flag" checked={d.flag} set={(flag) => up({ flag })} />
-          <Num label="Width mm" value={d.flagW} set={(flagW) => up({ flagW: Math.max(10, flagW) })} step={1} />
-          <div />
-          <Txt label="Identifier (e.g. UK)" value={d.ident} set={(ident) => up({ ident: ident.toUpperCase().slice(0, 4) })} />
-          <Tick label="Mirror plate" checked={d.mirror} set={(mirror) => up({ mirror })} />
+          <Tick wide label="Border" checked={d.border} set={(border) => up({ border })} />
+          <Tick wide label="Space for a flag (left side)" checked={d.flag} set={(flag) => up({ flag })} />
+          <Txt wide label="Letters under the flag (e.g. UK)" value={d.ident} set={(ident) => up({ ident: ident.toUpperCase().slice(0, 4) })} />
+          <Tick wide label="Mirror plate" checked={d.mirror} set={(mirror) => up({ mirror })} />
         </Panel>
 
         <Panel title="Personalisation (bottom wording)">
@@ -528,7 +621,7 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
             {!text && <p className="text-muted">Type a plate to start.</p>}
             {!legal && text && <p className="font-semibold">Show plate: not for road use. Ready to print.</p>}
             {legal && text && problems.length === 0 && (
-              <p className="font-semibold text-[#1f7a3d]">✓ Road legal layout: {dims.charH}mm characters, {dims.gap}mm apart, 33mm between the two groups.</p>
+              <p className="font-semibold text-[#1f7a3d]">✓ Road legal layout: {dims.charH}mm characters, {dims.gap}mm apart, {dims.groupGap}mm between the two groups.</p>
             )}
             {problems.length > 0 && (
               <div role="alert" className="rounded-lg border-2 border-[#b42318] bg-[#fdecec] p-2 text-[#7a1a12]">
@@ -545,6 +638,10 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
                 )}
               </div>
             )}
+            {tooBigForSheet && <p className="mt-1 font-semibold text-[#b42318]">⚠ This plate is bigger than an A4 sheet. Only the middle 297 x 210mm will print.</p>}
+            {legal && problems.length === 0 && notes.map((n) => (
+              <p key={n} className="mt-1 text-[#8a5a00]">ⓘ {n}</p>
+            ))}
             <p className="mt-2">
               {sheet ? "Print box: choose the HP, A4, landscape, scale 100%, margins none." : "Print box: choose the Godex, scale 100%, margins none."}
             </p>
@@ -566,9 +663,9 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
             <option value="roll">Godex G500</option>
             <option value="sheet">HP LaserJet (A4)</option>
           </select>
-          <span className="col-span-2 text-xs text-muted">Current plate size: {W}mm x {H}mm</span>
+          <span className="col-span-2 text-xs text-muted">Current plate size: {W}mm x {H}mm. The plate always prints at its true size; width and height change the page size only.</span>
           {(sheet
-            ? ([["Left margin fine adjustment (mm)", "hLeft"], ["Top margin fine adjustment (mm)", "hTop"], ["Width fine adjustment (mm)", "hW"], ["Height fine adjustment (mm)", "hH"]] as const)
+            ? ([["Left margin fine adjustment (mm)", "hLeft"], ["Top margin fine adjustment (mm)", "hTop"]] as const)
             : ([["Left margin fine adjustment (mm)", "gLeft"], ["Top margin fine adjustment (mm)", "gTop"], ["Width fine adjustment (mm)", "gW"], ["Height fine adjustment (mm)", "gH"], ["Extra paper feed (mm)", "gFeed"]] as const)
           ).map(([label, k]) => (
             <label key={k} className="contents">
@@ -594,6 +691,9 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
           <Num label="Top line up" value={d.shiftTop} set={(shiftTop) => up({ shiftTop })} />
           <Num label="Bottom line up" value={d.shiftBottom} set={(shiftBottom) => up({ shiftBottom })} />
           <Num label="Line gap adjust" value={legal ? 0 : d.lineGapAdj} set={(lineGapAdj) => !legal && up({ lineGapAdj })} />
+          <Num label="Border size mm" value={d.borderSize} set={(borderSize) => up({ borderSize: Math.max(0.5, borderSize) })} step={0.5} />
+          <Num label="Border margin mm" value={d.borderMargin} set={(borderMargin) => up({ borderMargin: Math.max(0, borderMargin) })} />
+          <Num label="Flag width mm" value={d.flagW} set={(flagW) => up({ flagW: Math.max(10, flagW) })} />
         </div>
         <h4 className="mt-3 text-sm font-bold">Bottom wording and logo</h4>
         <div className="mt-1 grid grid-cols-4 items-end gap-2">
@@ -628,15 +728,26 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
             const res = await fetch("/api/admin/plate-font", { method: "POST", body: new FormData(e.currentTarget) }).catch(() => null);
             const data = (await res?.json().catch(() => ({}))) as { error?: string; name?: string };
             if (res?.ok && data.name) {
-              setFontReady(false);
-              setUploaded(`${data.name} ${Date.now()}`);
+              if (new FormData(e.currentTarget).get("kind") === "bike") {
+                setBikeReady(false);
+                setUploadedBike(`${data.name} ${Date.now()}`);
+              } else {
+                setCarReady(false);
+                setUploaded(`${data.name} ${Date.now()}`);
+              }
               setFontMsg(`✓ Uploaded: ${data.name}. Press OK and the plate will use it.`);
             } else setFontMsg(`⚠ Not uploaded. ${data?.error ?? (res ? `The site answered with error ${res.status}.` : "The site could not be reached.")}`);
           }}
         >
           <p className="text-sm font-bold">Road-legal plate font</p>
-          <p className="text-muted">{uploaded ? `In use: ${uploaded.replace(/ \d+$/, "")}` : "None uploaded yet."} Upload the font file you are licensed to use for UK plates (.ttf or .otf).</p>
+          <p className="text-muted">
+            Car font: <strong>{uploaded ? uploaded.replace(/ \d+$/, "") : "none yet"}</strong> · Motorbike font: <strong>{uploadedBike ? uploadedBike.replace(/ \d+$/, "") : "none yet"}</strong>. Upload the font files you are licensed to use for UK plates (.ttf or .otf).
+          </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
+            <select name="kind" className="field" style={small} defaultValue="car">
+              <option value="car">Car font</option>
+              <option value="bike">Motorbike font</option>
+            </select>
             <input type="file" name="font" accept=".ttf,.otf,.woff,.woff2" required />
             <button className={`${tool} border-[#b8901f] bg-gold-soft`}>Upload font</button>
           </div>
