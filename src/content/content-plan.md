@@ -742,9 +742,11 @@ against published titles, descriptions and headings with the multiline-aware che
 - [ ] Is Your Meta Pixel Actually Connected? A Setup Check — target: "Facebook pixel not
       tracking leads", "Meta pixel setup check small business" (VERIFY current Events Manager
       wording and the dataset naming on Meta's own pages before describing any screen.)
-- [ ] "Where Did You Hear About Us?" Tracking Enquiries Without Software — target: "how to track
-      where customers come from", "lead source tracking small business" (call tracking already
-      covers Google calls; this is the simple, every-channel version.)
+- [x] "Where Did You Hear About Us?" Tracking Enquiries Without Software — target: "how to track
+      where customers come from", "lead source tracking small business" (written 2026-12-25 as
+      where-did-that-customer-come-from. Points to the call tracking post rather than repeating
+      it. No figures at all; the only technical claim is that Meta and Google ads accept UTM tags
+      on the link, which both do.)
 - [ ] Testing a New Advert Without Breaking the One That Works — target: "how to test Facebook ad
       creative small budget", "A/B test Facebook ads small business" (VERIFY how Meta's own
       testing tool works now before naming it.)

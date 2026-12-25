@@ -16,6 +16,75 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "where-did-that-customer-come-from",
+    title: "Where Did That Customer Come From? Tracking Enquiries Without Software",
+    description:
+      "Most small businesses cannot say which marketing brings in the work, so the budget follows whatever feels busiest. A simple way to find out, starting this week.",
+    publishedAt: "2026-12-25",
+    keywords: [
+      "how to track where customers come from",
+      "lead source tracking small business",
+      "where did you hear about us",
+      "track enquiries small business UK",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Ask most small business owners where their work comes from and you get a confident answer that turns out to be a feeling. Facebook feels busy because the notifications never stop. The website feels quiet because nobody mentions it. Word of mouth gets the credit for everything else.",
+          "Then the marketing budget follows the feeling, and nobody knows whether it should. You do not need software to fix this. You need to write one thing down for every enquiry, and to make it easier to get the answer right.",
+        ],
+      },
+      {
+        heading: "Ask, but do not rely on the answer alone",
+        paragraphs: [
+          "The obvious starting point is to ask every new enquiry how they found you. Do it, every time, and write the answer down straight away rather than trying to remember it at the end of the week.",
+          "But treat the answer with some caution. People genuinely do not remember. \"Google\" can mean a search ad, your free Google listing, a review, or the map. \"Facebook\" can mean your advert, a friend sharing your post, or a local group where someone recommended you. And plenty of people saw you in two places before they rang, and will name whichever one comes to mind.",
+          "So ask a slightly better question. Instead of how did you hear about us, try what made you get in touch today. The answer is usually more specific, and the thing that tipped them over is the thing worth knowing.",
+        ],
+      },
+      {
+        heading: "Give each channel its own front door",
+        paragraphs: [
+          "The more reliable answer comes from making each channel arrive in a different way, so you can tell them apart without asking anyone anything.",
+        ],
+        bullets: [
+          "Tag your links. Add UTM tags to the end of every link you put in an advert, a social profile or an email, so your website analytics can show which one a visitor came through. Meta and Google both let you add these to an advert's link when you set it up.",
+          "Use a separate form or landing page for paid adverts, so an enquiry through it can only have come from the advert.",
+          "If phone calls matter, a tracking number for each channel tells you which one made the phone ring. We have covered how that works for Google Ads separately.",
+          "Use an offer or a name that only appears in one place. If the leaflet says to mention the leaflet, you will know.",
+        ],
+      },
+      {
+        heading: "One sheet, five columns",
+        paragraphs: [
+          "None of this is any use unless it ends up in one place. A spreadsheet is fine, as long as everyone who takes enquiries fills it in.",
+        ],
+        bullets: [
+          "The date the enquiry came in.",
+          "Who it was, and what they wanted.",
+          "Where they came from: what they said, and what the tag, form or number showed, if those disagree.",
+          "Whether it turned into a job.",
+          "What the job was worth.",
+        ],
+      },
+      {
+        heading: "What to do with it at the end of the month",
+        paragraphs: [
+          "Once a month, add up each channel: how many enquiries, how many became work, and what that work was worth. Put what you spent on each one next to it. This is the point where the feeling usually meets the numbers, and the two do not always agree.",
+          "Be patient with what it shows. One month is a small sample, and a channel that brings fewer enquiries can still be the one bringing the best jobs. The second and third months are where it gets useful, because a pattern that holds for three months is worth acting on.",
+          "And keep it going. The point is not one tidy report. It is being able to answer, at any time, which of the things you pay for is actually paying for itself.",
+        ],
+      },
+      {
+        heading: "Start with the next enquiry",
+        paragraphs: [
+          "You do not need to set all of this up before you begin. Start a sheet today, ask the question on the next call, and add the link tags the next time you change an advert. Within a few weeks you will know more about where your work comes from than most businesses ever find out.",
+          "If you would like help setting up the tracking properly on your adverts and website, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "why-your-business-emails-land-in-spam",
     title: "Why Your Business Emails Land in Spam",
     description:
