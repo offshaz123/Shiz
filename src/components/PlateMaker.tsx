@@ -174,6 +174,7 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
   const [fontReady, setFontReady] = useState(false);
   const [uploaded, setUploaded] = useState(fontName);
   const [msg, setMsg] = useState("");
+  const [fontMsg, setFontMsg] = useState("");
   const [mounted, setMounted] = useState(false);
   const loaded = useRef(false);
   const setupBox = useRef<HTMLDialogElement>(null);
@@ -228,7 +229,10 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
         document.fonts.add(f);
         setFontReady(true);
       })
-      .catch(() => setMsg("The road-legal font couldn't be loaded. Refresh the page."));
+      .catch(() => {
+        setMsg("The road-legal font couldn't be loaded. Refresh the page.");
+        setFontMsg("⚠ The font was saved but couldn't be loaded. It may not be a usable font file.");
+      });
     return () => {
       stop = true;
     };
@@ -620,22 +624,23 @@ export function PlateMaker({ start, fontName, children, openRecord }: { start: M
           className="mt-3 border-t border-line pt-3 text-xs"
           onSubmit={async (e) => {
             e.preventDefault();
-            setMsg("Uploading…");
+            setFontMsg("Uploading… please wait.");
             const res = await fetch("/api/admin/plate-font", { method: "POST", body: new FormData(e.currentTarget) }).catch(() => null);
             const data = (await res?.json().catch(() => ({}))) as { error?: string; name?: string };
             if (res?.ok && data.name) {
               setFontReady(false);
               setUploaded(`${data.name} ${Date.now()}`);
-              setMsg("");
-            } else setMsg(data?.error ?? "Couldn't upload the font.");
+              setFontMsg(`✓ Uploaded: ${data.name}. Press OK and the plate will use it.`);
+            } else setFontMsg(`⚠ Not uploaded. ${data?.error ?? (res ? `The site answered with error ${res.status}.` : "The site could not be reached.")}`);
           }}
         >
           <p className="text-sm font-bold">Road-legal plate font</p>
           <p className="text-muted">{uploaded ? `In use: ${uploaded.replace(/ \d+$/, "")}` : "None uploaded yet."} Upload the font file you are licensed to use for UK plates (.ttf or .otf).</p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <input type="file" name="font" accept=".ttf,.otf,.woff,.woff2" required />
-            <button className={tool}>Upload font</button>
+            <button className={`${tool} border-[#b8901f] bg-gold-soft`}>Upload font</button>
           </div>
+          <p role="status" className={`mt-1 text-sm font-bold ${fontMsg.startsWith("✓") ? "text-[#1f7a3d]" : "text-[#b42318]"}`}>{fontMsg}</p>
         </form>
         <div className="mt-3 border-t border-line pt-3">
           <p className="text-sm font-bold">HP LaserJet: set it up for plates</p>
