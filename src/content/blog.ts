@@ -16,6 +16,63 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "marketing-when-you-have-no-time-the-one-hour-week",
+    title: "Marketing When You Have No Time: The One-Hour Week",
+    description:
+      "No time is one of the commonest reasons marketing gets left. One hour a week, split four ways, covers what actually brings in work. Here is how to spend it.",
+    publishedAt: "2026-12-26",
+    keywords: [
+      "small business marketing no time",
+      "simple marketing routine small business",
+      "marketing plan for busy business owners",
+      "how much time to spend on marketing",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "For a lot of small businesses, the reason the marketing does not get done is not money. It is time. The work itself fills the week, the admin fills the evenings, and marketing becomes something that happens in a burst every few months when the diary looks thin.",
+          "The bursts are the problem. A quiet month is usually the result of marketing that stopped two months earlier, and by the time you notice, you are starting from cold. A small amount done every week beats a lot done occasionally, and an hour is enough if it goes on the right things.",
+        ],
+      },
+      {
+        heading: "Fifteen minutes: reviews",
+        paragraphs: [
+          "Start with the things other people are already reading. Reply to any new reviews on your Google listing and anywhere else customers leave them, good and bad. A short, specific thank-you is enough for a good one. We have written separately about how to answer a bad one.",
+          "Then ask. Think of the customers whose jobs went well this week and send each one a short message with a direct link to leave a review. Asking within a few days of the job, while they still remember it, is the single habit that does most to keep a listing looking alive.",
+        ],
+      },
+      {
+        heading: "Fifteen minutes: one good photo, posted twice",
+        paragraphs: [
+          "Pick the best piece of work you did this week and post one photograph of it, with a sentence about what the job was and where. Put it on your Google listing and on whichever social account your customers actually use.",
+          "One real photo of real work beats a week of filler posts. It does not need editing or a clever caption. It needs to be yours, recent, and clear enough that someone can see what you do. If you never remember to take the photo, that is the habit to fix first: one picture at the end of every job, before you pack up.",
+        ],
+      },
+      {
+        heading: "Fifteen minutes: follow up",
+        paragraphs: [
+          "This is where most of the money is, and it is the part most often skipped. Go through every quote you sent in the last fortnight that has not had an answer, and send a short, friendly follow-up. Plenty of people mean to reply and simply forget, and a polite nudge reaches them before a competitor does.",
+          "Then look further back. Who did you do work for six or twelve months ago that will need it again: a service, an inspection, a seasonal job? A short message to say you have availability coming up costs nothing and goes to people who already trust you.",
+        ],
+      },
+      {
+        heading: "Fifteen minutes: check the numbers",
+        paragraphs: [
+          "Finish by looking at what came in. How many enquiries this week, where they came from, and how many turned into work. If you are running adverts, check what they spent and whether that spend matches the enquiries you can actually trace to them.",
+          "You are not trying to produce a report. You are trying to notice early when something changes, so that a quiet spell shows up as a dip in enquiries this week rather than an empty diary next month.",
+        ],
+      },
+      {
+        heading: "What to drop to make room",
+        paragraphs: [
+          "An hour only works if it replaces things, not if it is piled on top. The usual candidates are the jobs that feel like marketing but rarely bring in work: posting every day because someone said you should, chasing followers, redesigning the logo, and answering every sales call from people offering to do your marketing for you.",
+          "Do the hour every week, at the same time if you can, and let the rest go. It will not feel like much on any given week. Over a year it is fifty-odd weeks of reviews answered, work shown, quotes chased and numbers watched, which is more than most of your competitors will manage.",
+          "If you would rather hand some of it over, we can help. Get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "where-did-that-customer-come-from",
     title: "Where Did That Customer Come From? Tracking Enquiries Without Software",
     description:

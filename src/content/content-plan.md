@@ -736,9 +736,12 @@ against published titles, descriptions and headings with the multiline-aware che
 - [ ] The Quiet Week After New Year: What to Do With It — target: "January marketing ideas small
       business UK", "slow season marketing small business" (seasonal; write in early January.
       Check against planning-a-marketing-budget-for-the-year-ahead, which is about money.)
-- [ ] Marketing When You Have No Time: The One-Hour Week — target: "small business marketing no
-      time", "simple marketing routine small business" (a survey says lack of time is a top
-      complaint; do not quote its figure unless the survey itself can be read.)
+- [x] Marketing When You Have No Time: The One-Hour Week — target: "small business marketing no
+      time", "simple marketing routine small business" (written 2026-12-26. Quotes no survey
+      figure and makes no "most common" claim of its own; it says only that time is one of the
+      commonest reasons, which no one disputes. Four
+      fifteen-minute blocks — reviews, one photo, follow-up, numbers — linking out to the bad
+      review, listing and tracking posts rather than repeating them.)
 - [ ] Is Your Meta Pixel Actually Connected? A Setup Check — target: "Facebook pixel not
       tracking leads", "Meta pixel setup check small business" (VERIFY current Events Manager
       wording and the dataset naming on Meta's own pages before describing any screen.)
