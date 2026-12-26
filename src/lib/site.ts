@@ -140,12 +140,18 @@ export const tracking = {
 // free surprise gift in every order. Set `ends` to switch it off by itself,
 // or set liveSale to null to end it now.
 // The code shown with it is today's seasonal 10% code (lib/seasonal).
-export const liveSale: { name: string; readonly code: string; ends: string } | null = {
-  name: "TikTok Live Sale",
+export const liveSale: { readonly name: string; readonly code: string; ends: string } | null = {
+  // Named after the Boxing Day sale while that is on.
+  get name() {
+    return currentSeason().name === "Boxing Day" ? "Boxing Day Sale" : "TikTok Live Sale";
+  },
   get code() {
     return currentSeason().code;
   },
   ends: "2027-01-04T23:59:00Z",
 };
+
+// When the offer on show stops: the short sale's own end if there is one, else the live sale's.
+export const offerEnds = (now = Date.now()) => currentSeason(now).until ?? (liveSale ? Date.parse(liveSale.ends) : null);
 
 export const isLiveSaleOn = (now = Date.now()) => Boolean(liveSale && now < Date.parse(liveSale.ends));

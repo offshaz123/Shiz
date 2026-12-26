@@ -11,12 +11,15 @@ import { FREE_DELIVERY_FROM, money } from "@/lib/plates";
 export function AnnouncementBar() {
   const [copied, setCopied] = useState(false);
   // The TikTok Live sale takes over the bar while it's on (lib/site liveSale).
+  const boxing = currentSeason().name === "Boxing Day";
   if (liveSale && isLiveSaleOn())
     return (
       <Link href="/live" className="gold-deep block whitespace-nowrap px-3 py-1.5 text-center text-xs font-bold sm:py-2 sm:text-sm">
-        <span className="sm:hidden">🎁 FREE show plate with any 3D/4D pair + {currentSeason().percent}% OFF ›</span>
+        <span className="sm:hidden">
+          {boxing ? `🎁 BOXING DAY SALE: ${currentSeason().percent}% OFF everything + FREE show plate ›` : `🎁 FREE show plate with any 3D/4D pair + ${currentSeason().percent}% OFF ›`}
+        </span>
         <span className="hidden sm:inline">
-          📺 {liveSale.name}: FREE show plate with any 3D or 4D pair · {currentSeason().percent}% OFF with {liveSale.code} · free surprise gift in every order ›
+          {boxing ? "🎁" : "📺"} {liveSale.name}: {currentSeason().percent}% OFF {boxing ? "everything " : ""}with {liveSale.code} · FREE show plate with any 3D or 4D pair · free surprise gift in every order ›
         </span>
       </Link>
     );

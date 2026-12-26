@@ -1,5 +1,5 @@
 import { OfferTicker } from "./OfferTicker";
-import { isLiveSaleOn, liveSale } from "@/lib/site";
+import { isLiveSaleOn, liveSale, offerEnds } from "@/lib/site";
 import { currentSeason } from "@/lib/seasonal";
 
 // The offers on the homepage: "You're getting" on the right (big screens),
@@ -7,17 +7,19 @@ import { currentSeason } from "@/lib/seasonal";
 function offers() {
   const sale = Boolean(liveSale && isLiveSaleOn());
   const code = currentSeason().code;
-  const ends = liveSale ? new Date(liveSale.ends).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }) : "";
+  const until = offerEnds();
+  // A sale that ends at midnight ends on the day before.
+  const ends = until ? new Date(until - 60_000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }) : "";
   const messages = [
-    sale && `📺 ${liveSale!.name} is ON`,
+    sale && `${currentSeason().name === "Boxing Day" ? "🎁" : "📺"} ${liveSale!.name} is ON`,
     sale && "🎁 FREE show plate with any 3D/4D pair",
-    `💷 ${currentSeason().percent}% OFF with ${code}`,
+    `💷 ${currentSeason().percent}% OFF ${currentSeason().name === "Boxing Day" ? "everything " : ""}with ${code}`,
     "🎉 Free surprise gift in every order",
     "🚚 Free delivery from £39.99",
   ].filter(Boolean) as string[];
   const getting = [
     sale && "FREE show plate with your name",
-    `${currentSeason().percent}% off with ${code}`,
+    `${currentSeason().percent}% off ${currentSeason().name === "Boxing Day" ? "everything " : ""}with ${code}`,
     "A free surprise gift",
     "Free tracked delivery from £39.99",
     "Same day dispatch before 2pm",

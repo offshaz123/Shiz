@@ -22,15 +22,21 @@ export function GET(req: Request) {
   const clean = url.searchParams.get("style") === "clean";
   const loud = url.searchParams.get("style") !== "calm";
   const pct = currentSeason().percent;
+  // The Boxing Day sale (lib/seasonal) puts its name on the banner while it runs.
+  const boxing = currentSeason().name === "Boxing Day";
+  const deal = boxing ? `BOXING DAY SALE: ${pct}% OFF EVERYTHING` : `${pct}% OFF NOW`;
   const cleanLines = [
+    boxing ? `🎁 BOXING DAY SALE: ${pct}% OFF everything` : "",
     sale ? "🎁 FREE show plate with any 3D or 4D pair" : "",
     "🔨 Making number plates LIVE",
     "✨ 3D gel · 4D · hex · show plates",
+    boxing ? "✨ FREE surprise gift in every parcel" : "",
     "💬 Comment your name to see it on a plate",
     "❓ Ask me anything about plates",
     "✅ DVLA registered number plate supplier",
   ].filter(Boolean);
   const lines = clean ? cleanLines : [
+    boxing ? `🎁 BOXING DAY SALE: <b>${pct}% OFF</b> everything` : "",
     sale ? "🎁 FREE show plate with any 3D or 4D pair" : "🎁 FREE surprise gift in every order",
     code ? `💷 ${currentSeason().percent}% OFF with code <b>${code}</b>` : "",
     `👉 Order at <b>${site.url.replace(/^https?:\/\//, "")}</b> · link in bio`,
@@ -40,8 +46,8 @@ export function GET(req: Request) {
   // ?part=strip: one thin moving line of text that fills the whole page, for
   // a second Link source (custom resolution 1080 × 150) placed lower down.
   if (url.searchParams.get("part") === "strip") {
-    const words = (clean ? [`🚨 ${pct}% OFF NOW`, ...cleanLines, "❤️ Tap the screen and follow for more"] : [
-      code ? `🚨 ${pct}% OFF NOW with code ${code}` : "",
+    const words = (clean ? [`🚨 ${deal}`, ...cleanLines, "❤️ Tap the screen and follow for more"] : [
+      code ? `🚨 ${deal} with code ${code}` : "",
       "🔥 3D gel · 4D · hex · road-legal &amp; show plates",
       sale ? "🎁 FREE show plate with any 3D/4D pair" : "",
       `👉 GO NOW: ${site.url.replace(/^https?:\/\//, "")} · link in bio`,
@@ -84,7 +90,7 @@ html,body{background:${bg};height:100%;font-family:"Arial Black",Arial,Helvetica
 @keyframes shine{60%,100%{transform:translateX(100%)}}
 </style></head><body>
 <div class="wrap${loud ? " loud" : ""}">
-  ${loud && code ? `<div class="alarm"><span class="siren">🚨</span><span>${pct}% OFF NOW<small>${alarmSub}</small></span><span class="siren">🚨</span></div>` : ""}
+  ${loud && code ? `<div class="alarm"><span class="siren">🚨</span><span>${deal}<small>${alarmSub}</small></span><span class="siren">🚨</span></div>` : ""}
   <div class="bar">${lines.map((l, i) => `<div class="msg${i === 0 ? " on" : ""}"><span>${l}</span></div>`).join("")}</div>
   <div class="top"><div class="live">● LIVE NOW</div><div class="logo">PLATEDUP</div><div class="count" id="cw">Ends in <b id="c"></b></div></div>
 </div>

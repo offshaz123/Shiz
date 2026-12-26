@@ -1,9 +1,10 @@
-// The code (10% off, 20% for New Year) that changes with the season, so there's always a fresh code to
+// The code (10% off, 20% for New Year, 25% for the Boxing Day sale) that changes with the season, so there's always a fresh code to
 // shout about (Christmas, New Year, Valentine's, Easter...). It works for
 // everyone (not first orders only) and needs nothing set up in the admin:
 // checkDiscount (lib/discounts) accepts whichever code is current today.
 
-export type Season = { code: string; name: string; percent: number };
+// `until` is when a short sale stops (only set for sales with a real end worth counting down to).
+export type Season = { code: string; name: string; percent: number; until?: number };
 
 const day = 24 * 60 * 60 * 1000;
 const utc = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d);
@@ -47,6 +48,8 @@ export function currentSeason(now = Date.now()): Season {
   const percent = 10;
   // New Year sale: 20% off.
   const newYear = 20;
+  // Boxing Day sale: 25% off everything, 26 to 31 December.
+  if (between(utc(y, 12, 26), utc(y, 12, 31))) return { code: "BOXING25", name: "Boxing Day", percent: 25, until: utc(y, 12, 31) + day };
   if (between(utc(y, 12, 20), utc(y, 12, 31))) return { code: `NEWYEAR${nextYY}`, name: "New Year", percent: newYear };
   if (between(utc(y, 1, 1), utc(y, 1, 15))) return { code: `NEWYEAR${yy}`, name: "New Year", percent: newYear };
   if (between(utc(y, 2, 1), utc(y, 2, 14))) return { code: `LOVE${yy}`, name: "Valentine's", percent };
