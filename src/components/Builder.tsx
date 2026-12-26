@@ -208,7 +208,9 @@ export function Builder({
     if (restore) {
       try {
         const d = sanitiseItem({ ...JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null"), id: "draft", qty: 1 });
-        if (d && d.reg.trim()) {
+        // Only a road-legal design is brought back: "Build Now" always opens on
+        // road legal, never on a show plate left over from an earlier visit.
+        if (d && d.reg.trim() && d.type !== "show") {
           const { id: _id, qty: _qty, ...saved } = d;
           void _id;
           void _qty;
@@ -435,16 +437,12 @@ export function Builder({
                             checked={c.type === t.id}
                             onChange={() => {
                               // Back to road legal: snap a real registration to the legal
-                              // spacing. Anything else is kept as typed (so switching back to
-                              // a show plate doesn't lose it) and they're asked for their reg.
+                              // spacing. Show plate words (e.g. "MR & MRS") are cleared, so
+                              // the box is empty and ready for the car's registration.
                               const real = isValidReg(c.reg);
-                              set(t.id === "legal" ? { type: t.id, reg: real ? formatReg(c.reg) : c.reg } : { type: t.id });
+                              set(t.id === "legal" ? { type: t.id, reg: real ? formatReg(c.reg) : "" } : { type: t.id });
                               setAutoShow(false);
-                              setRegError(
-                                t.id === "legal" && c.reg.trim() && !real
-                                  ? `"${c.reg.trim()}" isn't a UK registration. Type your car's registration, e.g. AB12 CDE`
-                                  : "",
-                              );
+                              setRegError("");
                             }}
                             className="absolute right-3 top-3 h-5 w-5 accent-[#8a6812]"
                           />
@@ -482,8 +480,8 @@ export function Builder({
                             className="btn btn-white mt-1 min-h-11 px-4 text-sm"
                             onClick={() => {
                               const real = isValidReg(c.reg);
-                              set({ type: "legal", reg: real ? formatReg(c.reg) : c.reg });
-                              setRegError(c.reg.trim() && !real ? `"${c.reg.trim()}" isn't a UK registration. Type your car's registration, e.g. AB12 CDE` : "");
+                              set({ type: "legal", reg: real ? formatReg(c.reg) : "" });
+                              setRegError("");
                             }}
                           >
                             Switch to Road Legal
