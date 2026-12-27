@@ -663,11 +663,14 @@ the home-services market.
       gap on 2026-12-06 and again on 2026-12-12 because BOTH checks used a regex that only
       matched a title sitting on the same line as its key. Thirteen posts have titles that wrap
       onto the next line and all thirteen were invisible. See the note at the foot of this file.
-- [ ] Meta & Instagram Ads for Dentists and Private Clinics — target: "Facebook ads for dentists
-      UK", "private clinic marketing UK" (CAREFUL: health is a restricted category. No
-      before-and-after imagery, nothing implying anything about the reader's appearance or
-      health. Write it as what the rules permit, which is genuinely useful and almost nobody
-      publishes.)
+- [x] Meta & Instagram Ads for Dentists and Private Clinics — target: "Facebook ads for dentists
+      UK", "private clinic marketing UK" (written 2026-12-27. Meta points checked against its
+      Personal Attributes and Health and Wellness policies on transparency.meta.com, including
+      the rule against asking for health information in lead forms. GDC points checked against
+      its Guidance on advertising and advertising checklist on gdc-uk.org: registration number
+      in advertising, qualification and country for named clinicians, the practice website
+      list, and the specialist-title rule. Says it is not legal advice and points at the GDC
+      page. Links to the health-beauty guide for before-and-after rather than repeating it.)
 - [x] Google Ads for Trades: What's Different From Meta — target: "Google Ads for tradesmen UK",
       "should a plumber use Google Ads" (written 2026-12-22. Deliberately does NOT re-argue
       meta-ads-vs-google-ads-which-is-right; it assumes the reader has chosen Google and covers
@@ -714,10 +717,11 @@ against published titles, descriptions and headings with the multiline-aware che
       with 0.1% advised, one-click unsubscribe — checked against Google's own Email sender
       guidelines and its FAQ, support.google.com/mail/answer/81126 and /14229414. Nothing on
       deliverability existed on the blog before.)
-- [ ] Facebook Ads Getting Clicks but No Enquiries: Look After the Click — target: "Facebook ads
-      clicks but no leads", "why are my Facebook ads not getting leads" (CAREFUL: overlaps
-      lead-forms-vs-website. Only the mismatch angle: the advert promises one thing and the page
-      shows another. No "spend at least X before judging" figures — vendor opinion only.)
+- [~] Facebook Ads Getting Clicks but No Enquiries: Look After the Click — ALREADY COVERED by
+      signs-your-landing-page-is-losing-leads, whose section "does the page keep the ad's
+      promise?" is exactly the mismatch angle. Missed on 2026-12-24 because the check searched
+      for "after the click" and "clicks but" rather than reading landing-page headings. Not a
+      new post; extend that one if anything.
 - [ ] Instagram Reels for Local Businesses: Judge Them on Enquiries, Not Views — target:
       "Instagram reels for local business UK", "do reels work for small business" (organic,
       not ads — reels-feed-or-stories is about ad placements. VERIFY any length rule, such as

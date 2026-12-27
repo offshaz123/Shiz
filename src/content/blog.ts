@@ -16,6 +16,65 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "meta-instagram-ads-for-dentists-and-private-clinics",
+    title: "Meta & Instagram Ads for Dentists and Private Clinics",
+    description:
+      "Dental ads answer to Meta's health rules and to the GDC. What the rules actually allow, what every ad and practice website needs, and what tends to work.",
+    publishedAt: "2026-12-27",
+    keywords: [
+      "Facebook ads for dentists UK",
+      "private clinic marketing UK",
+      "dental practice advertising rules UK",
+      "Instagram ads for dental practices",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Most advice about advertising a dental practice is either far too timid or quietly reckless. The timid version says healthcare is too regulated to bother. The reckless version shows you before-and-after smiles and urgent questions about the reader's teeth, and leaves you to find out which rules that breaks.",
+          "The truth is in between. There are two sets of rules to follow, Meta's and the General Dental Council's, and once you know them there is plenty of room to advertise well. This guide is for UK dental practices and similar private clinics. It is not legal advice, and the GDC's own guidance is the thing to check before anything goes live.",
+        ],
+      },
+      {
+        heading: "Meta's rules: talk about the treatment, not the person",
+        paragraphs: [
+          "Meta does not allow adverts that assert or imply anything about the viewer's health. That is the rule that catches most healthcare ads, and it turns on wording. An advert about a treatment is fine. An advert that asks the reader about their own teeth is not.",
+          "So \"Clear aligners now available in Leeds\" works, and \"Embarrassed by your crooked teeth?\" does not. The same goes for anything that suggests the reader should feel bad about how they look. We cover the detail, and the before-and-after problem, in our health and beauty guide, and it applies to dentistry in full.",
+          "One more that catches practices out: Meta does not let you ask for health information in its lead forms without its permission. A form that asks which treatment someone is interested in is one thing. A form that asks about their symptoms or medical history is another, and that conversation belongs on the phone or in the surgery.",
+        ],
+      },
+      {
+        heading: "The GDC's rules: what every advert and website needs",
+        paragraphs: [
+          "The GDC publishes guidance on advertising for dental professionals, and it is short and practical. The parts that matter most for adverts and websites:",
+        ],
+        bullets: [
+          "Your GDC registration number goes in your advertising material.",
+          "Anyone named on the website as providing care should have their professional qualification, the country it was gained in, and their GDC number shown.",
+          "The practice website should show the practice name and address, contact details, the GDC's contact details or a link to its site, your complaints procedure, and the date the site was last updated.",
+          "Information has to be accurate and current, and claims have to be backed up. Nothing that sets unrealistic expectations of results.",
+          "Do not call anyone a specialist unless they are on the GDC's specialist list for that field. Made-up titles like smile specialist are exactly the kind of thing the guidance warns against.",
+        ],
+      },
+      {
+        heading: "What actually works within the rules",
+        paragraphs: [
+          "The adverts that do well for practices are usually the plainest ones, because what patients want to know is plain. Are you taking new patients? What do you offer? Roughly what does it cost? How soon can I be seen?",
+          "If you have availability for new patients, that is often the strongest message you have, and it needs no claims at all. Say it clearly, say where you are, and make booking easy.",
+          "For treatments people research before they commit, such as implants, aligners or whitening, explain the process rather than promising the result. What happens at the consultation, how many visits it usually takes, what it costs or how pricing works, and whether finance is available. If you advertise finance, the consumer credit advertising rules apply too, so check those before mentioning it.",
+          "Show the practice and the people. Photos of the surgery, the team and the reception area do a lot to reassure an anxious patient, and they sit comfortably inside every rule above.",
+        ],
+      },
+      {
+        heading: "The bit that decides whether the ads pay",
+        paragraphs: [
+          "Practices often blame the adverts when the real gap is what happens after someone enquires. A message that waits until the next day for a reply, or a phone that rings out at lunchtime, loses patients the adverts have already paid for.",
+          "Decide who answers enquiries, how fast, and what they say. Track which enquiries become booked consultations and which consultations become treatment. That tells you which adverts are worth keeping far more reliably than anything in Ads Manager.",
+          "If you would like help putting a compliant campaign together for your practice, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "marketing-when-you-have-no-time-the-one-hour-week",
     title: "Marketing When You Have No Time: The One-Hour Week",
     description:
