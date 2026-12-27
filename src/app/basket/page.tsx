@@ -191,9 +191,10 @@ export default function BasketPage() {
         <p className="mt-2 text-xs text-muted">
           UK mainland price. At checkout you can also pick next day delivery ({money(delivery[1].price)}) or collect from Romford ({money(delivery[2].price)}).
         </p>
-        <p className="mt-3 rounded-xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-sm">
-          💷 <strong>{currentSeason().percent}% off</strong> with code <strong>{currentSeason().code}</strong>: one tap at checkout, no typing.
-        </p>
+        {/* People tap this box, so it goes to checkout with the code already on. */}
+        <Link href={`/checkout?code=${encodeURIComponent(currentSeason().code)}`} className="mt-3 block rounded-xl border border-[#cfe6d4] bg-[#f1faf3] p-3 text-sm">
+          💷 <strong>{currentSeason().percent}% off</strong> with code <strong>{currentSeason().code}</strong>: <span className="font-semibold underline">tap here to use it at checkout ›</span>
+        </Link>
         <KlarnaNote amount={subtotal} className="mt-4" />
         <Link href={`/checkout?code=${encodeURIComponent(currentSeason().code)}`} className="btn btn-gold mt-5 w-full">
           Checkout

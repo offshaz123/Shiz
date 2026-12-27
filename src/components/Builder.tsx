@@ -92,7 +92,7 @@ function FreeGift() {
       <span>
         {isLiveSaleOn() ? (
           <>
-            <strong>{liveSale?.name}:</strong> buy a <strong>3D or 4D pair</strong> and claim a <strong>FREE show plate</strong> with any name in your basket, plus 10% off with{" "}
+            <strong>{liveSale?.name}:</strong> buy a <strong>3D or 4D pair</strong> and claim a <strong>FREE show plate</strong> with any name in your basket, plus {currentSeason().percent}% off with{" "}
             <strong>{liveSale?.code}</strong> and a free surprise gift.
           </>
         ) : (
@@ -384,14 +384,16 @@ export function Builder({
         <h1 className="text-center font-display text-2xl font-bold sm:text-4xl">Build Your Number Plates</h1>
 
         {/* The offer, big and at the top, so nobody misses it. */}
-        <p className="gold-bg mx-auto mt-3 max-w-2xl rounded-xl px-4 py-3 text-center font-display text-lg font-bold leading-snug shadow-sm sm:text-2xl">
+        {/* It looks like a button, so while the sale is on it is one: it opens the styles. */}
+        <p className="gold-bg mx-auto mt-3 max-w-2xl rounded-xl text-center font-display text-lg font-bold leading-snug shadow-sm sm:text-2xl">
           {isLiveSaleOn() ? (
-            <>
+            <button type="button" className="block w-full rounded-xl px-4 py-3" onClick={() => setTab(1)}>
               🎁 Buy a 3D/4D pair, get a show plate <span className="underline decoration-2 underline-offset-4">FREE</span>
               <span className="mt-0.5 block font-sans text-sm font-semibold">Plus a surprise gift and {currentSeason().percent}% off with {liveSale?.code}</span>
-            </>
+              <span className="mt-0.5 block font-sans text-xs font-semibold underline">Tap to pick 3D gel or 4D ›</span>
+            </button>
           ) : (
-            "🎁 FREE surprise gift in every order"
+            <span className="block px-4 py-3">🎁 FREE surprise gift in every order</span>
           )}
         </p>
 
