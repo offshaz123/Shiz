@@ -737,9 +737,10 @@ against published titles, descriptions and headings with the multiline-aware che
 - [ ] One-Click Unsubscribe: What a Small Sender Actually Needs — target: "one click unsubscribe
       requirement", "unsubscribe link small business email" (VERIFY on Google's and Yahoo's own
       pages, and keep any UK PECR point short and pointed at proper advice.)
-- [ ] The Quiet Week After New Year: What to Do With It — target: "January marketing ideas small
-      business UK", "slow season marketing small business" (seasonal; write in early January.
-      Check against planning-a-marketing-budget-for-the-year-ahead, which is about money.)
+- [~] The Quiet Week After New Year: What to Do With It — ALREADY COVERED by
+      the-quiet-months-what-to-cut-and-what-to-keep, which has a whole "What the quiet weeks are
+      actually good for" section. Found on 2026-12-28 by listing every slug containing quiet,
+      slow, season, year or plan before writing. Not a new post.
 - [x] Marketing When You Have No Time: The One-Hour Week — target: "small business marketing no
       time", "simple marketing routine small business" (written 2026-12-26. Quotes no survey
       figure and makes no "most common" claim of its own; it says only that time is one of the
@@ -754,9 +755,13 @@ against published titles, descriptions and headings with the multiline-aware che
       where-did-that-customer-come-from. Points to the call tracking post rather than repeating
       it. No figures at all; the only technical claim is that Meta and Google ads accept UTM tags
       on the link, which both do.)
-- [ ] Testing a New Advert Without Breaking the One That Works — target: "how to test Facebook ad
-      creative small budget", "A/B test Facebook ads small business" (VERIFY how Meta's own
-      testing tool works now before naming it.)
+- [x] Testing a New Advert Without Breaking the One That Works — target: "how to test Facebook ad
+      creative small budget", "A/B test Facebook ads small business" (written 2026-12-28. Checked
+      on Meta's own help pages: a creative change is a significant edit that can restart
+      learning; the A/B test tool splits the audience into non-overlapping groups, picks a winner
+      on cost per result with a confidence level, advises at least two weeks and up to thirty
+      days, and warns small audiences can under-deliver. Deliberately says nothing about whether
+      ADDING an ad to a live ad set resets learning — Meta's pages found do not say.)
 - [ ] Carousels or Reels for a Service Business — target: "Instagram carousel vs reel small
       business" (CAREFUL: may fold into the Reels topic above; decide when writing that one.)
 

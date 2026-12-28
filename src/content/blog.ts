@@ -16,6 +16,72 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "testing-a-new-advert-without-breaking-the-one-that-works",
+    title: "Testing a New Advert Without Breaking the One That Works",
+    description:
+      "Editing a working Meta ad to try something new can reset it. How to test a new idea properly on a small budget, and how to tell whether it actually won.",
+    publishedAt: "2026-12-28",
+    keywords: [
+      "how to test Facebook ad creative small budget",
+      "A/B test Facebook ads small business",
+      "Meta ads A/B test",
+      "testing new Facebook ads without resetting learning",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "You have an advert that works. Enquiries come in at a cost you are happy with. Then you have an idea for a better headline, or a newer photo, and the obvious thing to do is open the advert and change it.",
+          "That is the most common way a working campaign gets broken. The idea might be good. The way it was tested was not.",
+        ],
+      },
+      {
+        heading: "Why editing the winner is the wrong move",
+        paragraphs: [
+          "Meta treats a change to an advert's creative as a significant edit, and a significant edit can send the ad set back into the learning phase. We have written about the learning phase separately, but the short version is that the system starts finding its feet again, and results are usually less steady while it does.",
+          "There is a second problem. If you change the winner and results get worse, you do not know whether the new version is weaker, whether the learning reset caused it, or whether it was just a slow week. You have swapped something that worked for something you cannot read.",
+          "So leave the working advert alone. Test the new idea next to it, not instead of it.",
+        ],
+      },
+      {
+        heading: "Meta's own tool for this",
+        paragraphs: [
+          "Ads Manager has a built-in A/B test. You duplicate a campaign, ad set or advert, change one thing, and Meta splits the audience into groups that do not overlap, so each person only sees one version. At the end it picks a winner by comparing the cost per result of each, and tells you how confident it is.",
+          "Meta's own advice is to run a test for at least two weeks and up to thirty days, and to wait for the final result before picking a winner. Early results tend to swing about.",
+          "The one catch for small accounts: splitting the audience also splits the delivery, and Meta notes that ad sets in a test can under-deliver if the audience is small. If your area is tight and your budget modest, keep the test to two versions rather than five.",
+        ],
+      },
+      {
+        heading: "Change one thing at a time",
+        paragraphs: [
+          "A test only tells you something if the two versions differ in one way. If the new advert has a different photo, a different headline and a different offer, and it wins, you have no idea which of the three did it, and you cannot use what you learned next time.",
+          "Pick the thing you are most curious about and change only that.",
+        ],
+        bullets: [
+          "The image or video. Usually the biggest lever, because it is what stops the scroll.",
+          "The opening line. The first sentence people see before they tap to read more.",
+          "The offer. A free quote, a fixed price, a seasonal deal, or nothing at all.",
+          "Where it sends people. A form, your website, or a message.",
+        ],
+      },
+      {
+        heading: "Judge it on the thing you pay for",
+        paragraphs: [
+          "It is tempting to call a winner on clicks or likes, because those numbers move first. They are not what you are buying. An advert that gets twice the clicks and the same number of enquiries has not won anything.",
+          "Judge on cost per enquiry, or whatever result the campaign is set to produce, and if you can, follow it one step further: which version's enquiries actually turned into work. A test that ends with a clear winner on paper but no difference in booked jobs is a tie.",
+          "And accept that many tests end with no clear winner. That is a result too. It tells you the thing you changed does not matter much, and the next test should change something bigger.",
+        ],
+      },
+      {
+        heading: "When there is a winner",
+        paragraphs: [
+          "Move the budget to the winning version and let the losing one go. Then write down what you tested and what happened, so that six months from now you are not testing the same idea again.",
+          "Keep a test running most of the time if the budget allows it. Every advert tires eventually, and the time to find its replacement is while it is still working, not after the enquiries have dried up.",
+          "If you would like a second opinion on what to test next, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "meta-instagram-ads-for-dentists-and-private-clinics",
     title: "Meta & Instagram Ads for Dentists and Private Clinics",
     description:
