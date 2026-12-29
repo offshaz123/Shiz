@@ -16,6 +16,77 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "google-local-services-ads-uk-trades",
+    title: "Google Local Services Ads for UK Trades: What They Are and Who Qualifies",
+    description:
+      "You pay for enquiries, not clicks, and your business is checked first. How Google Local Services Ads work in the UK, which trades qualify and what to expect.",
+    publishedAt: "2026-12-29",
+    keywords: [
+      "Google Local Services Ads UK",
+      "Google Verified badge UK",
+      "Google Guaranteed UK",
+      "pay per lead Google ads tradesmen",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Search for a plumber or an electrician on Google and you will sometimes see a block of local businesses with a badge next to their name, separate from the normal adverts. Those are Local Services Ads, and they work differently from ordinary Google Ads in two ways that matter to a trade: Google checks the business before it can show, and you pay when a customer gets in touch rather than when someone clicks.",
+          "Nothing about them appears anywhere else on our blog, so this is the plain explanation, based on what Google's UK help pages say today.",
+        ],
+      },
+      {
+        heading: "How you pay",
+        paragraphs: [
+          "Ordinary Google Ads charge for clicks, whether or not the person ever contacts you. Local Services Ads charge for leads. Google's wording is that you pay only for leads related to your business and the services you offer, and that a lead is a phone call or a message sent through the advert, or a booking where that is switched on.",
+          "That changes what you are buying. You are not paying to send people to your website and hoping some of them get in touch. You are paying for the contact itself. It does not make every lead a good one, and you still set a budget, but it removes the cost of browsers who look and leave.",
+          "Google's UK pages do not set out how disputes over a bad lead are handled. If that matters to you, ask before you start rather than assuming it works as it does elsewhere.",
+        ],
+      },
+      {
+        heading: "Which trades can use them",
+        paragraphs: [
+          "They are only available for certain kinds of business. Google's UK help page lists the home service categories it supports, including electricians, plumbers, roofers, heating and air conditioning, carpenters, cleaning and carpet cleaning, fencing, flooring, landscaping and lawn care, handymen, pest control, removals, tree services, window cleaning and repair, and appliance repair, among others.",
+          "Separately, Google is piloting some professional services, such as solicitors and estate agents, in Greater London only. If your trade is not on the list, Local Services Ads are not open to you yet, and normal Google Ads are the route.",
+        ],
+      },
+      {
+        heading: "The checks",
+        paragraphs: [
+          "Before a home service business can show with the badge, Google checks it. For the UK the list is short and sensible:",
+        ],
+        bullets: [
+          "A business check, to confirm the business is real and registered.",
+          "Public liability insurance.",
+          "A licence, where the law requires one for that trade.",
+          "A public, verified Google Business Profile linked to the account.",
+        ],
+      },
+      {
+        heading: "The badge, and how long it takes",
+        paragraphs: [
+          "Google says the process takes three to four weeks on average after you submit the documents. Once through, your listing carries what Google's UK help page currently calls the Google Verified badge. You may see it called Google Guaranteed or Google Screened in older articles and on some of Google's own pages; the names have changed over time and differ between countries.",
+          "Google also offers what it calls pre-badge ads, which let you start receiving leads before onboarding is finished. The catch is that those listings appear below businesses that have completed everything and have the badge.",
+        ],
+      },
+      {
+        heading: "What decides whether they work for you",
+        paragraphs: [
+          "Answering the phone. Google says plainly that if you regularly fail to answer calls or respond to messages, your ad ranking may be affected. A trade that is on a roof all day and returns calls in the evening will struggle here more than with almost any other kind of advertising, because the system notices.",
+          "Your Google Business Profile. It has to be verified to take part, and since the whole thing runs through it, the reviews and details on it are what the customer sees next to your name.",
+          "Being able to switch it off. You can pause the advert when you are too busy to take on new work, which is more useful than it sounds for a trade with a full diary.",
+        ],
+      },
+      {
+        heading: "Worth trying?",
+        paragraphs: [
+          "If your trade is on the list, you have the insurance and paperwork in order, and someone reliably answers the phone in working hours, they are worth setting up and testing alongside whatever else you run. Judge them as you would anything else: what each lead costs, and how many of those leads turn into paid work.",
+          "If any of those three is missing, fix that first. It will improve every other kind of advertising you do as well.",
+          "If you would like help working out whether they suit your business, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "testing-a-new-advert-without-breaking-the-one-that-works",
     title: "Testing a New Advert Without Breaking the One That Works",
     description:

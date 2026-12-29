@@ -686,10 +686,16 @@ the home-services market.
       paragraphs. This is the HOW: what to type, what never to type, and the fake-review case.
       Opens by linking back to that post rather than re-arguing it. Includes the data protection
       point about putting a customer's details in a public reply.)
-- [ ] Google Local Services Ads and the Google Guaranteed Badge — target: "Google Local Services
-      Ads UK", "Google Guaranteed UK" (VERIFY current UK availability and which trade categories
-      are eligible on Google's own help pages first. Nothing on the site mentions it at all, and
-      for a trade it sits above the normal ads.)
+- [x] Google Local Services Ads and the Google Guaranteed Badge — target: "Google Local Services
+      Ads UK", "Google Guaranteed UK" (written 2026-12-29 as google-local-services-ads-uk-trades.
+      Verified on Google's UK Local Services help pages, support.google.com/localservices
+      answers 6224841 and 12174778: the UK page calls the badge Google Verified; leads are calls,
+      messages and bookings; home service category list; professional services piloted in
+      Greater London only; checks are business check, public liability insurance, licence where
+      the law requires one, and a verified Business Profile; 3–4 weeks on average; pre-badge ads
+      show below badged providers; unanswered calls can hurt ranking. The pages do NOT say the
+      unit sits above search ads, and do NOT cover UK lead disputes, so the post claims neither
+      — the "sits above the normal ads" line in this note was an assumption.)
 - [x] Should You Bother With Microsoft Ads? — target: "Microsoft Ads worth it UK", "Bing ads
       small business" (written 2026-12-14. Verified the Google Import tool and its four gotchas
       against Microsoft own help pages rather than repeating the usual "cheaper clicks" line,
