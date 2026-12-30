@@ -16,6 +16,68 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "is-your-meta-pixel-actually-connected-a-setup-check",
+    title: "Is Your Meta Pixel Actually Connected? A Setup Check",
+    description:
+      "A pixel that is installed is not the same as a pixel that works. A twenty-minute check, using Meta's own tools, for the faults that quietly waste ad spend.",
+    publishedAt: "2026-12-30",
+    keywords: [
+      "Facebook pixel not tracking leads",
+      "Meta pixel setup check small business",
+      "how to check Meta pixel is working",
+      "Meta Events Manager test events",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "We have explained before why the Meta Pixel matters: it is how Meta learns which of your adverts produced real enquiries, and without it the system optimises for clicks. This post is the practical follow-up. Plenty of businesses have a pixel installed. Far fewer have one that reports the right thing, once, at the right moment.",
+          "None of the faults below stop your ads running, which is why they go unnoticed. They just make every pound work less hard. You can check all of them in about twenty minutes.",
+        ],
+      },
+      {
+        heading: "Two tools, both free",
+        paragraphs: [
+          "Meta gives you two ways to see what your pixel is doing.",
+        ],
+        bullets: [
+          "A Chrome extension that lists the pixels it finds on whatever page you are looking at, whether they loaded, and which events fired. It was long called the Meta Pixel Helper; Meta's developer documentation now calls it Meta Ads Data Advisor. Turn off any ad blocker on your own site while you use it, or it will see nothing.",
+          "The Test Events tab in Events Manager, which shows events arriving as you use your own website. Meta itself recommends this one for thorough troubleshooting, because the extension can miss some kinds of event.",
+        ],
+      },
+      {
+        heading: "Check one: does the enquiry actually register?",
+        paragraphs: [
+          "Open Test Events, then go to your website and fill in your own enquiry form as if you were a customer. Watch what arrives.",
+          "You are looking for a Lead event, or whichever event you have chosen to mean a new enquiry, appearing once, when the form is successfully submitted. Not when the page with the form on it loads, which counts every visitor as a lead and teaches Meta to find people who look at forms. Not twice, which inflates your results and muddles the learning.",
+          "Do the same for any other way people contact you that you want counted, such as tapping your phone number or opening WhatsApp.",
+        ],
+      },
+      {
+        heading: "Check two: is there more than one pixel?",
+        paragraphs: [
+          "A common fault is two pixels on one site, or one pixel added twice. It usually happens when a website platform or plugin adds the pixel automatically and someone has also pasted the code in by hand, or when a previous agency set up their own.",
+          "The extension will show every pixel it finds on a page. You want exactly one, and you want it to be the one your adverts are using. If you see an ID you do not recognise, find out whose it is before you remove anything.",
+        ],
+      },
+      {
+        heading: "Check three: is it on every page, and is it yours?",
+        paragraphs: [
+          "Click through your main pages with the extension on: the home page, each service page, the contact page and the thank-you page. A pixel missing from the page people land on after enquiring is the classic reason an account shows clicks and no results.",
+          "Then check who owns it. In Meta's business settings, the pixel should belong to your own business account, not to a freelancer's or an agency's. If it belongs to someone else and you part ways, the history and the audiences it has built can go with them.",
+        ],
+      },
+      {
+        heading: "Check four: are the adverts using it?",
+        paragraphs: [
+          "A working pixel helps nobody if the campaign is not told to use it. In Ads Manager, open the campaign and check two things at ad set level: that it is set to optimise for the event that means an enquiry, and that the right pixel is selected.",
+          "Finally, look at Events Manager's overview for the last week. Meta says events normally appear there within about twenty minutes of being sent, so if your Lead count is zero while your inbox says otherwise, one of the checks above has failed.",
+          "And remember your cookie banner. If it is working properly, the pixel should not fire until a visitor agrees, so testing as a visitor who has declined will rightly show nothing.",
+          "If you would like us to run these checks on your account, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "google-local-services-ads-uk-trades",
     title: "Google Local Services Ads for UK Trades: What They Are and Who Qualifies",
     description:

@@ -753,9 +753,13 @@ against published titles, descriptions and headings with the multiline-aware che
       commonest reasons, which no one disputes. Four
       fifteen-minute blocks — reviews, one photo, follow-up, numbers — linking out to the bad
       review, listing and tracking posts rather than repeating them.)
-- [ ] Is Your Meta Pixel Actually Connected? A Setup Check — target: "Facebook pixel not
-      tracking leads", "Meta pixel setup check small business" (VERIFY current Events Manager
-      wording and the dataset naming on Meta's own pages before describing any screen.)
+- [x] Is Your Meta Pixel Actually Connected? A Setup Check — target: "Facebook pixel not
+      tracking leads", "Meta pixel setup check small business" (written 2026-12-30. Checked on
+      Meta's developer and business help pages: the Chrome extension is now documented as Meta
+      Ads Data Advisor, formerly Meta Pixel Helper, and misses some events; Meta recommends the
+      Test Events tool for thorough troubleshooting; events normally appear in Events Manager
+      within about twenty minutes. Describes no exact screen layout. Builds on
+      what-the-meta-pixel-actually-does rather than re-explaining the pixel.)
 - [x] "Where Did You Hear About Us?" Tracking Enquiries Without Software — target: "how to track
       where customers come from", "lead source tracking small business" (written 2026-12-25 as
       where-did-that-customer-come-from. Points to the call tracking post rather than repeating
