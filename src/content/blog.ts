@@ -16,6 +16,69 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "what-google-postmaster-tools-tells-you-about-your-email",
+    title: "What Google Postmaster Tools Tells You About Your Email",
+    description:
+      "Google's free tool shows how Gmail sees the email your business sends: whether it is set up correctly and how often people mark it as spam. How to read it.",
+    publishedAt: "2026-12-31",
+    keywords: [
+      "Google Postmaster Tools small business",
+      "check email domain reputation",
+      "Gmail spam rate check",
+      "is my business email going to spam Gmail",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "We wrote last week about why business email ends up in spam, and the three records that prove an email is really yours. The obvious next question is how you find out whether any of it is working without waiting for a customer to tell you they never got your quote.",
+          "For email going to Gmail addresses, Google gives you a direct answer, free, in a tool called Postmaster Tools. It shows how Gmail sees the email sent from your domain. It is not hard to set up, and the main screen is short.",
+        ],
+      },
+      {
+        heading: "Setting it up",
+        paragraphs: [
+          "Sign in with a Google account, add the domain your business email comes from, and prove you own it by adding a short text record to the domain's DNS, the same place your email records live. Once Google has seen that record, the domain shows as verified.",
+          "Two things to know before you look for results. Postmaster Tools only reports on email sent to personal Gmail accounts, not to Outlook, Yahoo or anyone else. And it reports by main domain, so email from a subdomain is counted together with the main one.",
+        ],
+      },
+      {
+        heading: "The compliance status screen",
+        paragraphs: [
+          "This is the part worth checking. Google's help page says it covers whether your email meets Gmail's requirements for all senders, including:",
+        ],
+        bullets: [
+          "Authentication: whether your email passes SPF and DKIM.",
+          "DNS records: whether the records Gmail expects are in place.",
+          "Message formatting: whether your emails are built the way the standards require.",
+          "Encryption: whether your email is sent over an encrypted connection.",
+          "User-reported spam rate: how often Gmail users mark your email as spam.",
+        ],
+      },
+      {
+        heading: "The number that matters most",
+        paragraphs: [
+          "Of all of those, the spam rate is the one to watch, because it is the one that reflects how people feel about what you send. Google's guidance is to keep it below 0.1% and never let it reach 0.3%. To put that in proportion, 0.3% is three complaints in every thousand emails.",
+          "If it does climb, Google says it can take up to seven days for the rate to come back to a normal level once the cause has stopped. That is a week of your quotes and invoices being treated with more suspicion than they deserve, which is why it is worth knowing early.",
+          "The data is not live. Google says the dashboard is typically updated within 24 hours, and sometimes takes longer, so a problem today shows up tomorrow at the earliest.",
+        ],
+      },
+      {
+        heading: "If it says there is not enough data",
+        paragraphs: [
+          "Plenty of small businesses set it up and find the screens mostly empty. That usually means Gmail has not seen enough email from your domain to say anything with confidence, not that something has failed. A business sending a handful of quotes a day may never see much here, and that is fine.",
+          "In that case the setup checks are still worth doing another way: send yourself an email to a Gmail address, open it, and use the option to show the original message, which tells you whether SPF, DKIM and DMARC passed for that email.",
+        ],
+      },
+      {
+        heading: "A once-a-month habit",
+        paragraphs: [
+          "If you send any volume at all to customers, such as newsletters, reminders or booking confirmations, add Postmaster Tools to the monthly check of your numbers. A clean compliance status and a spam rate near zero means your email is reaching people. Anything else is worth fixing before it affects the emails your customers are waiting for.",
+          "If you would like a hand setting it up or reading what it shows, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "is-your-meta-pixel-actually-connected-a-setup-check",
     title: "Is Your Meta Pixel Actually Connected? A Setup Check",
     description:

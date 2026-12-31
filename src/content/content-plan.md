@@ -536,7 +536,10 @@ optional — several of these topics are unwritable until somebody checks Google
 - [ ] When Google's AI Answers a Customer's Question For You — target: "Ask Maps Google Business
       Profile", "AI answers Google listing" (VERIFY on Google's own Business Profile help pages
       first. Third-party blogs disagree on whether the old Q&A section is gone and when it went.
-      Do not state a date or a feature name that cannot be found on a Google page.)
+      Do not state a date or a feature name that cannot be found on a Google page.
+      RECHECKED 2026-12-31: still no Google help page confirming Q&A's removal or describing Ask
+      Maps for businesses; only community threads and a one-line mention of Ask Maps in Google's
+      2026 recap. Still not writable.)
 - [x] Keeping a Google Listing Active: What Counts and What Doesn't — target: "Google Business
       Profile activity", "how often to post Google Business Profile" (written 2026-12-06. Says
       outright that Google publishes no such rule and that the claim traces back to one agency's
@@ -732,9 +735,13 @@ against published titles, descriptions and headings with the multiline-aware che
       "Instagram reels for local business UK", "do reels work for small business" (organic,
       not ads — reels-feed-or-stories is about ad placements. VERIFY any length rule, such as
       the reported three-minute limit and recommendation cut-off, on Instagram's own help pages.)
-- [ ] What Google Postmaster Tools Tells You About Your Email — target: "Google Postmaster Tools
-      small business", "check email domain reputation" (VERIFY what the current version shows;
-      Google has redesigned it before.)
+- [x] What Google Postmaster Tools Tells You About Your Email — target: "Google Postmaster Tools
+      small business", "check email domain reputation" (written 2026-12-31. Checked against
+      Google's Postmaster Tools dashboards help page and sender guidelines: compliance status
+      covers authentication, DNS records, formatting, encryption and user-reported spam rate;
+      personal Gmail only; rolls up to the primary domain; typically updated within 24 hours;
+      spam rate under 0.1%, never 0.3%; up to seven days to recover. The "not enough data"
+      point comes from community threads, so the post says "usually" and gives no figure.)
 - [ ] Keeping Bulk Email Away From the Address Your Invoices Use — target: "separate domain for
       marketing email", "protect business email reputation" (CAREFUL: written for newsletters
       and marketing to people who signed up. Must not read as a guide to evading spam filters.
