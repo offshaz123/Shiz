@@ -16,6 +16,68 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "instagram-reels-for-local-businesses-judge-them-on-enquiries",
+    title: "Instagram Reels for Local Businesses: Judge Them on Enquiries, Not Views",
+    description:
+      "A reel with ten thousand views and no enquiries has not worked. How a local business should make reels, read the numbers Instagram gives, and judge them.",
+    publishedAt: "2027-01-01",
+    keywords: [
+      "Instagram reels for local business UK",
+      "do reels work for small business",
+      "Instagram reels insights small business",
+      "Instagram trial reels",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Reels are where Instagram shows your content to people who do not already follow you, which is why every guide tells small businesses to make them. What most of those guides measure is views. For a business that serves one town, views are the wrong thing to count.",
+          "A reel that goes round the world and brings in nothing has cost you an afternoon. A reel seen by four hundred people in your area, three of whom message you, has done its job. This post is about making and judging reels for the second outcome.",
+        ],
+      },
+      {
+        heading: "Why views mislead a local business",
+        paragraphs: [
+          "Instagram's insights count views as the number of times your reel was played or displayed. That includes people scrolling past in another country, people who watched for a second, and the same person watching twice. None of that is bad, but none of it tells you whether anyone nearby wants your service.",
+          "The more a reel is built to chase views, with a trending sound, a joke, something unrelated to what you sell, the less likely the people watching are to be customers. It is entirely possible for your most-viewed reel to be your least useful one.",
+        ],
+      },
+      {
+        heading: "The numbers worth looking at instead",
+        paragraphs: [
+          "Instagram gives every reel its own insights, and a few of them say far more about intent than views do.",
+        ],
+        bullets: [
+          "Shares. Someone sending your reel to a friend or partner is often the first step of a decision: look at this, shall we get this done?",
+          "Saves. Someone keeping it to come back to later, which for a service is often someone planning a job.",
+          "Watch time. Instagram shows how long your reel was played in total and on average. A reel people watch to the end is one that held the right attention.",
+          "Messages and profile visits after it went up. Not always shown against the reel itself, but worth noting in the days after you post.",
+        ],
+      },
+      {
+        heading: "The only number that settles it",
+        paragraphs: [
+          "All of those are signals. The result is an enquiry. When someone messages or rings, ask what made them get in touch, and if it was a reel, ask which one. Write it down alongside the date.",
+          "After a couple of months you will know which kinds of reel bring in work for your business. It will not always be the ones with the biggest numbers.",
+        ],
+      },
+      {
+        heading: "What tends to work for a local service",
+        paragraphs: [
+          "The reels that bring in local work are usually plain and specific. A job from start to finish in thirty seconds. The one question customers always ask, answered properly. What a first visit actually involves. You, on site, in your own words.",
+          "Say where you are, early. A reel that mentions the town or the area in the first few seconds, or shows somewhere people will recognise, is the quickest way to tell a local viewer that this is someone they could actually book.",
+          "If you are unsure whether an idea will land, Instagram has a trial reels feature that shows a reel to people who do not follow you first, before your followers see it, with insights within a day. It is a cheap way to try something different without it sitting at the top of your profile.",
+        ],
+      },
+      {
+        heading: "How often",
+        paragraphs: [
+          "Regularly enough that it becomes a habit, and not so often that it stops you doing the work you are filming. For most local businesses that is somewhere between one a week and one a fortnight. Consistency over months beats a burst of daily posting that stops in February.",
+          "If you want to put money behind the reels that work, that is where organic and paid meet: a reel that already brings in enquiries is usually a strong candidate for an advert. Get in touch if you would like help with either.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "what-google-postmaster-tools-tells-you-about-your-email",
     title: "What Google Postmaster Tools Tells You About Your Email",
     description:

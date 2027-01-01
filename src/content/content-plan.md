@@ -731,10 +731,12 @@ against published titles, descriptions and headings with the multiline-aware che
       promise?" is exactly the mismatch angle. Missed on 2026-12-24 because the check searched
       for "after the click" and "clicks but" rather than reading landing-page headings. Not a
       new post; extend that one if anything.
-- [ ] Instagram Reels for Local Businesses: Judge Them on Enquiries, Not Views — target:
-      "Instagram reels for local business UK", "do reels work for small business" (organic,
-      not ads — reels-feed-or-stories is about ad placements. VERIFY any length rule, such as
-      the reported three-minute limit and recommendation cut-off, on Instagram's own help pages.)
+- [x] Instagram Reels for Local Businesses: Judge Them on Enquiries, Not Views — target:
+      "Instagram reels for local business UK", "do reels work for small business" (written
+      2027-01-01. States no length rule at all. Checked on Instagram's help and creators pages:
+      the views definition, per-reel insights including shares, saves and watch time, and trial
+      reels shown to non-followers first with insights within 24 hours. Makes no claim about how
+      often anything happens for other businesses.)
 - [x] What Google Postmaster Tools Tells You About Your Email — target: "Google Postmaster Tools
       small business", "check email domain reputation" (written 2026-12-31. Checked against
       Google's Postmaster Tools dashboards help page and sender guidelines: compliance status
