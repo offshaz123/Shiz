@@ -549,10 +549,14 @@ optional — several of these topics are unwritable until somebody checks Google
       local business UK", "how AI finds business information" (safe angle: the sources an AI
       answer draws on are the ones you already control — listing, site, reviews. No claims about
       rankings inside AI answers; nothing is published about how they are chosen.)
-- [ ] Messaging Apps vs a Phone Number: Where Should Enquiries Land? — target: "WhatsApp for
-      business enquiries UK", "best way to receive customer enquiries" (VERIFY current
-      WhatsApp-on-Google-Business availability in the UK before claiming any eligibility — one
-      source says it is limited to single-location food and drink businesses.)
+- [x] Messaging Apps vs a Phone Number: Where Should Enquiries Land? — target: "WhatsApp for
+      business enquiries UK", "best way to receive customer enquiries" (written 2027-01-02 as
+      phone-text-or-whatsapp-where-should-enquiries-land. Checked on Google's Business Profile
+      help page "Chat with customers from your Business Profile": verified profile required,
+      select regions only with no published country list, WhatsApp link or SMS number, text
+      shown if both are added. So the post claims no UK eligibility and tells the reader the
+      option may not be there. Links to the reply-speed, WhatsApp app and unified inbox posts
+      rather than repeating them.)
 - [x] Writing Service Page Content When You've Never Written Anything Before — target: "how to
       write a service page", "what to put on a service page small business"
 - [x] The Photos That Actually Get a Trade Hired — target: "business photos that win work",

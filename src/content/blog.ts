@@ -16,6 +16,68 @@ export type BlogPost = {
 // Newest first. Add new posts to the top of this array.
 export const blogPosts: BlogPost[] = [
   {
+    slug: "phone-text-or-whatsapp-where-should-enquiries-land",
+    title: "Phone, Text or WhatsApp: Where Should Your Enquiries Land?",
+    description:
+      "Every way a customer can reach you is a way an enquiry can go missing. How to choose the channels you offer, set them up on Google, and keep them answered.",
+    publishedAt: "2027-01-02",
+    keywords: [
+      "WhatsApp for business enquiries UK",
+      "best way to receive customer enquiries",
+      "add WhatsApp to Google Business Profile",
+      "text message button Google Business Profile",
+    ],
+    sections: [
+      {
+        paragraphs: [
+          "Customers like choice about how they get in touch. Some want to ring, some would rather send a message at eleven at night, and some want to fill in a form and wait. The temptation is to offer every option going.",
+          "The problem is that every way in is also a place an enquiry can sit unanswered. A WhatsApp nobody checks, a Facebook inbox that only gets opened on Fridays, an email form that goes to an address nobody reads. The right number of channels is the number you will actually answer.",
+        ],
+      },
+      {
+        heading: "What each one is good at",
+        bullets: [
+          "The phone. Best for urgent jobs and for customers who want to talk to a person before they decide. Worst when you are on a job all day and cannot pick up, because a missed call often goes straight to the next business on the list.",
+          "Text or WhatsApp. Best for customers who cannot call during the day, and for anything that needs a photo, which for a trade is most things. A picture of the problem often replaces a site visit. Worst when replies are slow, because a message that sits for a day feels ignored in a way an unanswered form does not.",
+          "A web form. Best when you need particular details before you can quote, and for people who want to ask without committing. Worst as the only option, because it is the slowest and least personal.",
+          "Social media messages. Useful if your customers genuinely find you there, but it is the channel most often forgotten.",
+        ],
+        paragraphs: [
+          "Each option suits a different kind of customer and a different kind of job.",
+        ],
+      },
+      {
+        heading: "How many to offer",
+        paragraphs: [
+          "Most local service businesses are well served by two or three of these: the phone, one messaging option, and a form. Pick the ones that suit how you work, not the ones that feel most modern.",
+        ],
+      },
+      {
+        heading: "Putting a message button on your Google listing",
+        paragraphs: [
+          "A lot of enquiries start on your Google Business Profile rather than your website. Google now lets some businesses add a chat option to the contact details: a WhatsApp link or a phone number that can receive text messages, and in some places Facebook Messenger.",
+          "Google's own help page is clear about the limits. You need a claimed and verified profile, and chat options are only available in select regions, so the option may simply not be there for your business yet. If you add both WhatsApp and text, Google says only the text option will be shown to customers.",
+          "If the option is there, it is worth considering, especially for customers who search on their phone in the evening. If it is not, your phone number and website link are still doing the job.",
+        ],
+      },
+      {
+        heading: "The rule that matters more than the channel",
+        paragraphs: [
+          "Whatever you offer, someone has to answer it, quickly and every time. We have written about how fast to reply, and about why speed so often decides who gets the job. The short version is that the first business to reply properly has a real advantage.",
+          "So for every channel you offer, decide three things: who checks it, how often, and what happens when they are on holiday or up a ladder. If the honest answer for any channel is nobody or rarely, take it off your website and your listing until you can answer it. A channel you do not offer loses you nothing. One you offer and ignore costs you the customer and their opinion of you.",
+        ],
+      },
+      {
+        heading: "Make it easy to keep up",
+        paragraphs: [
+          "If messages are arriving in four different places, it helps to bring them together. Use the WhatsApp Business app rather than your personal WhatsApp, so business messages are kept apart and you can set an away message. Send form enquiries to a phone you actually carry. And if volume grows, a shared inbox that gathers every channel in one place stops things falling through the gaps.",
+          "Then keep a note of where each enquiry came from. After a few months you will know which channels your customers actually use, and you can drop the ones that bring nothing.",
+          "If you would like help setting up your enquiry channels so nothing gets missed, get in touch.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "instagram-reels-for-local-businesses-judge-them-on-enquiries",
     title: "Instagram Reels for Local Businesses: Judge Them on Enquiries, Not Views",
     description:
